@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+
+/*
+  Design tokens. The two accents carry meaning across the whole app:
+    job (electric blue)  = what a job asks for, and the main action on a page
+    candidate (violet)   = what a candidate's resume shows
+*/
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+
+  --color-canvas: #0a1230;
+  --color-panel: #101b42;
+  --color-raised: #182654;
+  --color-line: #2b3a70;
+  --color-control: #6577b5;
+  --color-ink: #e9edfb;
+  --color-muted: #a7b3d6;
+
+  --color-job: #5b9dff;
+  --color-action: #2a62ee;
+  --color-action-hover: #3f74f5;
+  --color-candidate: #ab8dff;
+  --color-danger: #ff9a9a;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    @apply outline-job outline-2 outline-offset-2;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Draws the link between a requirement and its evidence, once, when the page opens. */
+@keyframes draw-link {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.link-path {
+  animation: draw-link 700ms cubic-bezier(0.65, 0, 0.35, 1) 250ms backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-path {
+    animation: none;
+  }
+}

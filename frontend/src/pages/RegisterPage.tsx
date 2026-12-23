@@ -1,0 +1,84 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useLocation } from "react-router";
+import { ApiError, type RegisterRequest } from "@/api/client";
+import { Alert } from "@/components/Alert";
+import { Button } from "@/components/Button";
+import { TextField } from "@/components/TextField";
+import { useSession } from "@/features/auth/session";
+
+const FIELDS = ["full_name", "email", "password"] as const;
+
+export function RegisterPage() {
+  const { signUp } = useSession();
+  const location = useLocation();
+  const [failure, setFailure] = useState<string>();
+  const { register, handleSubmit, setError, formState } = useForm<RegisterRequest>();
+  const { errors, isSubmitting } = formState;
+
+  const submit = handleSubmit(async (data) => {
+    setFailure(undefined);
+    try {
+      await signUp(data);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setError("email", { message: error.message }, { shouldFocus: true });
+        return;
+      }
+      const fields = error instanceof ApiError ? error.fields : {};
+      const known = FIELDS.filter((field) => fields[field]);
+      for (const field of known) setError(field, { message: fields[field] });
+      if (known.length === 0) setFailure((error as Error).message);
+    }
+  });
+
+  return (
+    <>
+      <title>Create an account | TalentMatch</title>
+      <h1 className="text-3xl font-semibold tracking-tight">Create an account</h1>
+      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+        {failure && <Alert>{failure}</Alert>}
+        <TextField
+          label="Full name"
+          autoComplete="name"
+          error={errors.full_name?.message}
+          {...register("full_name", {
+            validate: (value) => value.trim() !== "" || "Enter your name.",
+            maxLength: { value: 200, message: "Use 200 characters or fewer." },
+          })}
+        />
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register("email", {
+            required: "Enter your email address.",
+            pattern: { value: /^\s*\S+@\S+\.\S+\s*$/, message: "Enter a valid email address." },
+          })}
+        />
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          hint="At least 12 characters. A few unrelated words work well."
+          error={errors.password?.message}
+          {...register("password", {
+            required: "Choose a password.",
+            minLength: { value: 12, message: "Use at least 12 characters." },
+            maxLength: { value: 128, message: "Use 128 characters or fewer." },
+          })}
+        />
+        <Button type="submit" busy={isSubmitting} className="w-full">
+          Create account
+        </Button>
+      </form>
+      <p className="text-muted mt-6">
+        Already have an account?{" "}
+        <Link to="/login" state={location.state} className="text-job font-semibold underline">
+          Sign in
+        </Link>
+      </p>
+    </>
+  );
+}

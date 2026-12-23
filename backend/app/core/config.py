@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     # repr=False keeps the password out of logs and error messages.
     database_url: str = Field(repr=False)
     test_database_url: str | None = Field(default=None, repr=False)
+    # Signs access tokens. Anyone who knows it can sign in as anyone, so it has no default.
+    jwt_secret: SecretStr = Field(min_length=32)
+    access_token_minutes: int = Field(default=15, ge=1, le=60)
+    session_days: int = Field(default=7, ge=1, le=90)
 
 
 @lru_cache
