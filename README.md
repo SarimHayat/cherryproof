@@ -123,14 +123,20 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
    uv run python scripts/download_model.py
    ```
 
-6. Start the database and create the tables. Run the second command again after every update:
+The installation is now complete. Double-click **`Start TalentMatch.bat`** in the project folder. It starts the database, updates the tables, starts the API and the user interface, and opens <http://localhost:5173> in your browser. Keep its window open while you use the app, and press Q in it to stop everything. If you close the window with the X instead, the database keeps running, which does no harm. If something fails, the window says why, and the details are in `.local\logs`.
+
+#### Starting the parts by hand
+
+This is useful while changing the code, because each part shows its messages in its own terminal. Load the environment as in step 1 first.
+
+1. Start the database and create the tables. Run the second command again after every update:
 
    ```powershell
    .\scripts\db.ps1 start
    uv run alembic -c backend/alembic.ini upgrade head
    ```
 
-7. Start the API:
+2. Start the API:
 
    ```powershell
    uv run uvicorn app.main:app
@@ -138,7 +144,7 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
 
    Press Ctrl+C to stop it. While changing backend code you can add `--reload`, but on Windows uvicorn sometimes stops at "Reloading...". If it does, press Ctrl+C and start it again.
 
-8. In a second terminal, start the user interface, then open <http://localhost:5173>:
+3. In a second terminal, start the user interface, then open <http://localhost:5173>:
 
    ```powershell
    Set-ExecutionPolicy -Scope Process Bypass -Force
