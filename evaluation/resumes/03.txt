@@ -1,0 +1,30 @@
+Oluwaseun Adebayo
+Data Engineer
+oluwaseun.adebayo@example.com | (512) 555-0187 | Austin, TX
+
+EXPERIENCE
+
+Senior Data Engineer
+Tidewater Logistics
+Jan 2022 - Present
+- Lead a team of three that runs 140 Airflow jobs on AWS
+- Replaced nightly batch loads with Kafka and Spark Structured Streaming
+- Cut the warehouse bill by 38% by remodelling tables in dbt
+
+Data Engineer
+Corvid Analytics
+Jun 2019 - Dec 2021
+- Built Python pipelines that load data from 30 customer systems into Redshift
+- Described all infrastructure in Terraform
+
+EDUCATION
+
+B.S. in Computer Science
+Texas State University
+2015 - 2019
+
+TECHNICAL SKILLS
+
+Languages: Python, SQL, Scala
+Data: Spark, Kafka, Airflow, dbt, Redshift, Snowflake
+Platform: AWS, Terraform, Docker, GitHub Actions

@@ -1,0 +1,16 @@
+Product Manager
+
+Brightside Learning builds a reading app for primary schools. We need a product manager for our teacher tools.
+
+What we expect
+- 3+ years of experience in product management
+- Agile ways of working
+- You talk to users regularly and turn what you learn into a roadmap
+- Excellent communication and stakeholder management
+
+Nice to have
+- Experience in education
+- SQL or another way to answer your own data questions
+- Jira
+
+In this role you decide what we build next, write clear requirements, and measure whether it helped.

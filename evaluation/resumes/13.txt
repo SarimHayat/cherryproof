@@ -1,0 +1,26 @@
+Amara Nwosu
+Product Manager
+
+amara.nwosu@example.com | +44 7700 900451 | Bristol
+
+I help teams build less, but the right things.
+
+Experience
+
+Product Manager, Tessellate (software for schools)
+Mar 2020 - Present
+Responsible for the timetable product, used in 1,200 schools.
+Interview teachers every week and share what I hear with the whole team.
+Set the roadmap with engineering, sales and support.
+Reduced support tickets by a third after simplifying the import of pupils.
+
+Business Analyst, Wessex Water
+Jan 2017 - Feb 2020
+Wrote requirements for a new billing system and tested it with users.
+Answered questions about customers with SQL.
+
+Education
+BA in Psychology, University of Exeter, 2013 - 2016
+
+Skills
+Product management, user research, roadmapping, stakeholder management, Agile, Scrum, Jira, SQL, Miro

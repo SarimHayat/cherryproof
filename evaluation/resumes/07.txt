@@ -1,0 +1,41 @@
+Sofia Marchetti
+Frontend Developer
+sofia.marchetti@example.com
++39 351 555 0172
+=== LEFT
+SKILLS
+TypeScript
+JavaScript
+React
+Next.js
+HTML
+CSS
+Tailwind CSS
+Jest
+Cypress
+Figma
+Accessibility
+
+LANGUAGES
+Italian
+English
+
+EDUCATION
+Politecnico di Milano
+BSc in Computer Engineering
+2014 - 2017
+=== RIGHT
+EXPERIENCE
+
+Frontend Developer
+Volta Health, Milan
+May 2020 - Present
+- Build the patient portal in React and TypeScript
+- Made all forms usable with a keyboard and a screen reader
+- Cut the first load from 6 to 2 seconds
+
+Web Developer
+Studio Pennello, Milan
+Sep 2017 - Apr 2020
+- Built 20 marketing websites with HTML, CSS and jQuery
+- Turned Figma designs into reusable components

@@ -1,0 +1,45 @@
+Erik Nyberg
+Platform Engineer
+erik.nyberg@example.com
+=== LEFT
+CONTACT
+Oslo, Norway
++47 406 55 501
+
+TOOLS
+Kubernetes
+Docker
+Helm
+Terraform
+Ansible
+AWS
+GitHub Actions
+Prometheus
+Grafana
+Linux
+Bash
+Go
+Python
+
+CERTIFICATES
+Certified Kubernetes Administrator, 2023
+=== RIGHT
+WORK EXPERIENCE
+
+Platform Engineer
+Fjordpay AS
+Feb 2021 - Present
+- Run eight Kubernetes clusters for 40 product teams
+- Wrote the Terraform modules that every team now uses
+- Lead reviews after incidents, without blame
+
+Systems Administrator
+Oslo Metropolitan Hospital
+Aug 2016 - Jan 2021
+- Looked after 300 Linux servers with Ansible
+- Set up monitoring with Prometheus and Grafana
+
+EDUCATION
+Bachelor in Informatics
+University of Oslo
+2013 - 2016

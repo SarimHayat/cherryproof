@@ -1,0 +1,21 @@
+DevOps Engineer
+
+About the role
+You will run the platform that 60 developers deploy to every day at Altair Games.
+
+Your tasks
+- Automate infrastructure for our game servers
+- Improve our build and release pipelines
+- Set up monitoring and lead incident reviews
+
+Your profile
+- Linux
+- Kubernetes and Docker
+- Terraform or Ansible
+- AWS or Google Cloud
+- CI/CD, for example with GitHub Actions or Jenkins
+- 3 years of experience in operations or DevOps
+
+A plus
+- Python or Go
+- Prometheus and Grafana

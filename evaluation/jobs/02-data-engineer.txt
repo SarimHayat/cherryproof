@@ -1,0 +1,20 @@
+Data Engineer
+
+Meridian Freight moves containers across three continents. Our data team is rebuilding the pipelines behind our tracking and pricing products.
+
+Responsibilities
+- Design and run batch and streaming pipelines
+- Model data in our warehouse so analysts can use it without help
+- Monitor pipelines and fix failures quickly
+
+Requirements
+- 3+ years of experience in data engineering
+- Python and SQL
+- Apache Spark or Kafka
+- Airflow or another scheduler
+- A cloud platform, preferably AWS
+
+Preferred
+- dbt
+- Terraform
+- Docker

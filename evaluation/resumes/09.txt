@@ -1,0 +1,25 @@
+Katarzyna Wójcik
+Senior Software Engineer
+Kraków, Poland
+katarzyna.wojcik@example.com
+
+Experience
+
+Senior Software Engineer, PolPay S.A.
+2019 - present
+Design and run the services behind card payments in Kotlin and Spring Boot.
+Split one large application into 12 microservices that exchange events through Kafka.
+Responsible for PostgreSQL performance. Mentor two junior developers.
+
+Software Engineer, Orlik Software House
+2014 - 2019
+Developed insurance applications in Java with Spring and Hibernate.
+Introduced automated tests with JUnit.
+
+Education
+
+MSc Computer Science, AGH University of Krakow, 2009 - 2014
+
+Technologies
+
+Java, Kotlin, Spring Boot, Hibernate, Kafka, PostgreSQL, Oracle, Docker, Kubernetes, Jenkins, JUnit, REST, gRPC

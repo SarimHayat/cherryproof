@@ -1,0 +1,24 @@
+Rahul Deshpande
+Full Stack Developer
+Pune, India | rahul.deshpande@example.com | +91 98765 55012
+
+PROFESSIONAL EXPERIENCE
+
+Full Stack Developer, Mangrove Technologies
+Aug 2021 – Present
+- Develop an HR platform with Angular and Java (Spring Boot)
+- Designed REST APIs that are used by the web and mobile apps
+- Write and tune MySQL queries
+
+Associate Software Engineer, Infoline Services
+Jul 2019 – Jul 2021
+- Fixed bugs and added features in a Java web shop
+- Wrote unit tests with JUnit and Mockito
+
+EDUCATION
+
+B.Tech in Information Technology, Savitribai Phule Pune University, 2015 – 2019
+
+SKILLS
+
+Java, Spring Boot, Angular, TypeScript, JavaScript, MySQL, REST APIs, JUnit, Mockito, Git, Maven, Jenkins, Scrum

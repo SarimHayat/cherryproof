@@ -1,0 +1,24 @@
+Grace Lim
+Financial Analyst
+Singapore | grace.lim@example.com
+
+SUMMARY
+Finance professional with experience in food manufacturing. Passed ACCA papers up to the strategic level.
+
+PROFESSIONAL EXPERIENCE
+
+Financial Analyst, Golden Lotus Foods Pte Ltd
+July 2020 - Present
+- Prepare the monthly report and explain differences from the budget to plant managers
+- Built the forecast model in Excel that the board uses for investment decisions
+- Moved cost centre reports from SAP exports to Power BI
+
+Audit Associate, Tan & Partners LLP
+August 2018 - June 2020
+- Audited annual accounts of manufacturing clients
+
+EDUCATION
+Bachelor of Accountancy, Nanyang Technological University, 2014 - 2018
+
+SKILLS
+Financial modelling, budgeting, forecasting, variance analysis, Excel, SAP, Power BI, IFRS

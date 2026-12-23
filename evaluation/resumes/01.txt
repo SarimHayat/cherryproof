@@ -1,0 +1,25 @@
+Leila Haddad
+Data Analyst
+Manchester, UK | leila.haddad@example.com | 07700 900214
+
+Summary
+Analyst with four years in online retail. I like finding out why numbers changed, not only that they changed.
+
+Work experience
+
+Data Analyst, Bramble & Rye (online clothing)
+April 2021 - Present
+- Own the Tableau dashboards for returns, stock and delivery times
+- Wrote the SQL behind the weekly buying report, now used by 25 buyers
+- Planned and analysed A/B tests on the checkout page
+
+Junior Analyst, Northgate Energy
+September 2019 - March 2021
+- Cleaned meter data in Python with pandas
+- Prepared monthly reports in Excel
+
+Education
+BSc Economics, University of Sheffield, 2016 - 2019
+
+Skills
+SQL, Python, pandas, Tableau, Excel, A/B testing, Git

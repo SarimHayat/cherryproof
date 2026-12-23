@@ -1,0 +1,20 @@
+Data Analyst
+Harbour & Finch, online homeware retailer
+
+We are looking for a data analyst to help our buying and logistics teams make better decisions.
+
+What you will do
+- Build and maintain dashboards that show stock, returns and delivery times
+- Answer questions from buyers with clear numbers
+- Check the quality of the data we get from suppliers
+
+What you need
+- Strong SQL
+- Python or R for analysis
+- Experience with Tableau or Power BI
+- At least 2 years of experience as an analyst
+- You explain results clearly to people who are not technical
+
+Nice to have
+- Experience with A/B testing
+- Knowledge of retail or e-commerce

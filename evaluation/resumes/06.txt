@@ -1,0 +1,29 @@
+Jamal Whitaker
+jamal.whitaker@example.com
+(404) 555-0139
+
+Data scientist with a statistics background
+
+WORK HISTORY
+
+Data Scientist
+Peachtree Insurance, Atlanta
+2020 to present
+Predict which claims need a closer look, with gradient boosting in Python.
+Present results to the claims board every quarter.
+Put two models into production together with the platform team, using MLflow and Docker.
+
+Statistician
+Georgia Department of Public Health
+2017 to 2020
+Designed surveys and analysed them in R.
+Wrote reports for people without a statistics background.
+
+EDUCATION
+
+M.S. Statistics, Georgia State University, 2017
+B.A. Mathematics, Morehouse College, 2015
+
+SKILLS
+
+Python, R, SQL, scikit-learn, XGBoost, MLflow, Docker, Tableau, statistics, machine learning

@@ -1,0 +1,23 @@
+Marcus Lindqvist
+marcus.lindqvist@example.com
++46 70 174 06 21
+Gothenburg, Sweden
+
+EXPERIENCE
+
+Business Intelligence Developer | Skandia Timber AB | 2018 – 2024
+• Moved reporting from spreadsheets to Power BI for five sawmills
+• Built the SQL Server data warehouse and its nightly loads in SSIS
+• Trained sales managers to answer their own questions
+
+Controller's Assistant | Skandia Timber AB | 2015 – 2018
+• Closed the monthly books and reported deviations against budget
+• Introduced Excel templates with Power Query
+
+EDUCATION
+
+Bachelor's degree in Business Administration, University of Gothenburg, 2012 – 2015
+
+SKILLS
+
+Power BI, DAX, SQL Server, SSIS, Excel, Power Query, data modelling

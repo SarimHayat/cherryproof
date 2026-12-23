@@ -1,0 +1,19 @@
+Machine Learning Engineer
+
+Join Lumen Diagnostics and help radiologists find problems earlier. You will take models from research into a product that is used in hospitals.
+
+You will
+- Train and evaluate deep learning models on medical images
+- Put models into production and watch how they perform
+- Work with doctors to understand mistakes
+
+You have
+- A degree in Computer Science, Mathematics or a similar field
+- Good knowledge of Python
+- Experience with PyTorch or TensorFlow
+- Experience with computer vision
+- 2 or more years of experience in machine learning
+
+It helps if you know
+- Docker and Kubernetes
+- MLOps

@@ -1,0 +1,19 @@
+Frontend Developer (React)
+
+Cedar Street makes booking software for small clinics. Thousands of receptionists use it all day, so details matter to us.
+
+Must have
+- JavaScript and TypeScript
+- React
+- HTML and CSS
+- 2+ years of experience building web applications
+
+Good to have
+- Accessibility
+- Testing with Jest or Cypress
+- Figma
+
+Your work
+- Build new screens together with our designer
+- Keep the application fast and easy to use
+- Review code from colleagues

@@ -1,0 +1,24 @@
+Denise Okoro
+denise.okoro@example.com
+07700 900377
+
+IT support engineer who wants to move into DevOps
+
+Career history
+
+IT Support Engineer, Calder Valley Council, June 2019 to date
+- First contact for 700 colleagues
+- Wrote PowerShell and Bash scripts that set up new laptops automatically
+- Look after 40 Windows and Linux servers together with one colleague
+
+Shop Assistant, Hollins Electronics, 2017 to 2019
+
+Training
+AWS Certified Cloud Practitioner, 2024
+Docker and Kubernetes online course, 2024
+
+Education
+Higher National Diploma in Computing, Calderdale College, 2017 to 2019
+
+Skills
+Linux, Windows Server, PowerShell, Bash, Active Directory, networking, Docker (basic), customer service

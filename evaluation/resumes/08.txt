@@ -1,0 +1,26 @@
+Tyler Brandt
+tyler.brandt@example.com | github.com/tbrandt-example
+
+I finished a coding bootcamp in 2025 and I am looking for my first developer job. Before that I managed a restaurant for six years.
+
+Projects
+
+Recipe planner (2025)
+A React app with a Node.js and Express backend. Data is stored in MongoDB. Tested with Jest.
+
+Weather map (2025)
+A small page in JavaScript, HTML and CSS that shows data from a public API.
+
+Experience
+
+Restaurant Manager, The Copper Pot, Denver
+2018 - 2024
+- Led a team of 14 people
+- Planned rotas and controlled a yearly budget of $900,000
+
+Education
+
+Full-Stack Web Development Bootcamp, Front Range Code School, 2025
+
+Skills
+JavaScript, React, Node.js, Express, MongoDB, HTML, CSS, Git, Jest, team leadership

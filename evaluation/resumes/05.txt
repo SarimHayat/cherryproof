@@ -1,0 +1,26 @@
+Dr. Ines Carvalho
+ines.carvalho@example.com | +351 912 555 018 | Porto, Portugal
+
+About me
+Researcher in medical image analysis. I want to see my models used by doctors instead of only being published.
+
+Positions
+
+Postdoctoral Researcher, Institute for Biomedical Imaging, Porto
+Since October 2022
+- Train segmentation models for chest CT scans in PyTorch
+- Compare model mistakes with radiologists every month
+- Published four papers, two of them at MICCAI
+
+Machine Learning Engineer, Visto Labs
+February 2018 - September 2018
+- Trained object detection models with TensorFlow and OpenCV
+- Wrapped them in a Flask service
+
+Education
+
+PhD in Electrical Engineering, University of Porto, 2018 - 2022
+MSc in Biomedical Engineering, University of Minho, 2015 - 2017
+
+Tools
+Python, PyTorch, TensorFlow, OpenCV, NumPy, scikit-learn, Docker, Linux, LaTeX

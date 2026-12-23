@@ -1,0 +1,18 @@
+Backend Developer
+
+Our payment service handles a million transactions a week. We need someone who enjoys making things reliable.
+
+Requirements:
+- 4+ years of experience in backend development
+- Java or Kotlin
+- Spring Boot
+- PostgreSQL or MySQL
+- REST APIs
+- Experience with microservices
+
+Preferred:
+- Kafka
+- Docker and Kubernetes
+- Knowledge of payments or banking
+
+You will design and build services, take part in the on-call rota, and mentor junior developers.

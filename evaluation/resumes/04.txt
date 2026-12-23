@@ -1,0 +1,22 @@
+Hana Kobayashi
+hana.kobayashi@example.com
+
+Profile
+Backend developer moving into data engineering. For the past year half of my work has been building data pipelines.
+
+Employment
+
+Software Engineer, Papertrail Systems, 03/2020 - present
+- Maintain REST APIs in Python (FastAPI) on top of PostgreSQL
+- Took over the reporting pipeline and moved it from cron jobs to Airflow
+- Package services with Docker and deploy them to Google Cloud
+
+Education
+
+BEng Software Engineering, University of Edinburgh, 2016 - 2020
+
+Skills
+Python, FastAPI, PostgreSQL, SQL, Docker, Google Cloud, Airflow, Git, pytest
+
+Languages
+Japanese (native), English (fluent)
