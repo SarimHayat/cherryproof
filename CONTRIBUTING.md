@@ -1,0 +1,17 @@
+# Contributing
+
+1. Follow the installation steps in [README.md](README.md).
+2. Create a branch for your change.
+3. Write a failing test first, then the code that makes it pass.
+4. Before committing, run `uv run ruff check .`, `uv run ruff format .` and `uv run pytest`.
+5. Open a pull request that explains what changed and why.
+
+## Rules
+
+- Never commit real resumes, personal data, passwords or API keys. Use synthetic data.
+- `nlp/` must not import FastAPI, SQLAlchemy or `app`. A test enforces this.
+- Every schema change needs an Alembic migration. A test fails if one is missing.
+- Never use names, photos, age, gender, nationality or other protected characteristics in matching.
+- Do not report a metric that was not measured.
+
+By contributing, you agree that your work is licensed under AGPL-3.0.

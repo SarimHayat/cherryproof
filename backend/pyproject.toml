@@ -1,0 +1,22 @@
+[project]
+name = "talentmatch-backend"
+version = "0.1.0"
+description = "TalentMatch REST API"
+requires-python = ">=3.13,<3.14"
+license = "AGPL-3.0-only"
+dependencies = [
+    "alembic>=1.20,<2",
+    "fastapi>=0.168,<0.169",
+    "psycopg[binary]>=3.3,<4",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.6,<3",
+    "sqlalchemy>=2.1,<2.2",
+    "uvicorn[standard]>=0.58,<0.59",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

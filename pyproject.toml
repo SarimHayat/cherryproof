@@ -1,0 +1,43 @@
+# Workspace root: one lock file and one virtual environment for both Python packages.
+[project]
+name = "talentmatch-workspace"
+version = "0.1.0"
+description = "TalentMatch: explainable recruitment intelligence platform"
+requires-python = ">=3.13,<3.14"
+license = "AGPL-3.0-only"
+dependencies = ["talentmatch-backend", "talentmatch-nlp"]
+
+[dependency-groups]
+dev = ["pytest>=9.2,<10", "httpx>=0.28,<1", "ruff>=0.17,<0.18"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["backend", "nlp"]
+
+[tool.uv.sources]
+talentmatch-backend = { workspace = true }
+talentmatch-nlp = { workspace = true }
+torch = { index = "pytorch-cpu" }
+
+# The default PyTorch build bundles several GB of GPU libraries; this one does not.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [".local"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "nlp/tests"]
+addopts = "--import-mode=importlib"

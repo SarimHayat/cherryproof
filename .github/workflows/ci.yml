@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Throwaway credentials for a database that exists only during this job.
+          POSTGRES_USER: talentmatch
+          POSTGRES_PASSWORD: talentmatch
+          POSTGRES_DB: talentmatch_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U talentmatch"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TALENTMATCH_ENVIRONMENT: test
+      TALENTMATCH_DATABASE_URL: postgresql+psycopg://talentmatch:talentmatch@localhost:5432/talentmatch_test
+      TALENTMATCH_TEST_DATABASE_URL: postgresql+psycopg://talentmatch:talentmatch@localhost:5432/talentmatch_test
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest

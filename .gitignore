@@ -1,0 +1,28 @@
+# Local tools, caches, database, models and temp files (large, machine-specific)
+.local/
+.venv/
+
+# Secrets and private data
+.env
+.env.*
+!.env.example
+storage/
+uploads/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
