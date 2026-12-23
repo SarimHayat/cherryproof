@@ -1,0 +1,233 @@
+"""Reads and edits candidate profiles."""
+
+import uuid
+from datetime import UTC, date, datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
+from talentmatch_nlp.extraction import DateRange, months_worked, role_months
+
+from app.models import (
+    Candidate,
+    CandidateSkill,
+    DatePrecision,
+    Education,
+    Source,
+    WorkExperience,
+)
+from app.schemas.candidates import (
+    CandidateDetail,
+    CandidateLink,
+    CandidateSummary,
+    CandidateUpdate,
+    EducationResponse,
+    SkillResponse,
+    WorkResponse,
+)
+from app.schemas.dates import precision_of, to_date, to_partial
+from app.schemas.resumes import ResumeResponse
+from app.services import audit, storage
+from app.services import skills as skill_service
+from app.services.resumes import CONTACT_FIELDS
+
+
+class UnknownEntryError(Exception):
+    """An edit named an entry that is not part of this candidate."""
+
+
+def _today() -> date:
+    return datetime.now(UTC).date()
+
+
+def _range(job: WorkExperience) -> DateRange:
+    return DateRange(
+        job.start_date, job.end_date, job.is_current, job.date_precision or DatePrecision.MONTH
+    )
+
+
+def _newest_first(items: list) -> list:
+    """Current first, then by end date. Undated entries go last."""
+
+    def order(item):
+        end = date.max if getattr(item, "is_current", False) else item.end_date or date.min
+        return end, item.start_date or date.min
+
+    return sorted(items, key=order, reverse=True)
+
+
+def _experience(jobs: list[WorkExperience], today: date) -> dict[str, int | bool]:
+    counted = [job for job in jobs if role_months(_range(job), today)]
+    return {
+        "total_months": months_worked(map(_range, jobs), today),
+        "total_is_approximate": any(job.date_precision == DatePrecision.YEAR for job in counted),
+    }
+
+
+def list_page(
+    db: Session, owner_id: uuid.UUID, limit: int, offset: int
+) -> tuple[list[CandidateSummary], int]:
+    mine = Candidate.owner_id == owner_id
+    total = db.scalar(select(func.count()).select_from(Candidate).where(mine)) or 0
+    candidates = db.scalars(
+        select(Candidate)
+        .where(mine)
+        .order_by(Candidate.created_at.desc(), Candidate.id)
+        .limit(limit)
+        .offset(offset)
+        .options(selectinload(Candidate.skills), selectinload(Candidate.work_experience))
+    )
+    return [_summary(candidate) for candidate in candidates], total
+
+
+def _summary(candidate: Candidate) -> CandidateSummary:
+    jobs = _newest_first(candidate.work_experience)
+    return CandidateSummary(
+        id=candidate.id,
+        full_name=candidate.full_name,
+        location=candidate.location,
+        latest_title=jobs[0].title if jobs else None,
+        latest_company=jobs[0].company if jobs else None,
+        skills=sorted((item.skill.name for item in candidate.skills), key=str.lower),
+        **_experience(jobs, _today()),
+        created_at=candidate.created_at,
+    )
+
+
+def detail(db: Session, candidate: Candidate) -> CandidateDetail:
+    today = _today()
+    jobs = _newest_first(candidate.work_experience)
+    same_email = []
+    if candidate.email:
+        same_email = db.scalars(
+            select(Candidate).where(
+                Candidate.owner_id == candidate.owner_id,
+                Candidate.id != candidate.id,
+                func.lower(Candidate.email) == candidate.email.lower(),
+            )
+        ).all()
+
+    def origin(item) -> dict:
+        return {"evidence": item.evidence, "confidence": item.confidence, "source": item.source}
+
+    return CandidateDetail(
+        id=candidate.id,
+        **{name: getattr(candidate, name) for name in CONTACT_FIELDS},
+        field_evidence=candidate.field_evidence,
+        skills=[
+            SkillResponse(
+                id=item.id, name=item.skill.name, category=item.skill.category, **origin(item)
+            )
+            for item in sorted(candidate.skills, key=lambda item: item.skill.name.lower())
+        ],
+        education=[
+            EducationResponse(
+                id=item.id,
+                institution=item.institution,
+                degree=item.degree,
+                field_of_study=item.field_of_study,
+                start=to_partial(item.start_date, item.date_precision),
+                end=to_partial(item.end_date, item.date_precision),
+                **origin(item),
+            )
+            for item in _newest_first(candidate.education)
+        ],
+        work_experience=[
+            WorkResponse(
+                id=job.id,
+                title=job.title,
+                company=job.company,
+                start=to_partial(job.start_date, job.date_precision),
+                end=to_partial(job.end_date, job.date_precision),
+                is_current=job.is_current,
+                description=job.description,
+                months=role_months(_range(job), today),
+                **origin(job),
+            )
+            for job in jobs
+        ],
+        **_experience(jobs, today),
+        resumes=[ResumeResponse.model_validate(resume) for resume in candidate.resumes],
+        same_email=[CandidateLink(id=other.id, full_name=other.full_name) for other in same_email],
+        created_at=candidate.created_at,
+    )
+
+
+def edit(db: Session, candidate: Candidate, changes: CandidateUpdate) -> None:
+    sent = changes.model_fields_set
+    evidence = dict(candidate.field_evidence)
+    for name in CONTACT_FIELDS:
+        value = getattr(changes, name)
+        if name in sent and value != getattr(candidate, name):
+            setattr(candidate, name, value)
+            # Keep the original line, so the recruiter can still compare against it.
+            original = evidence.get(name, {}).get("evidence")
+            evidence[name] = {"evidence": original, "confidence": None, "source": Source.EDITED}
+    candidate.field_evidence = evidence
+
+    if "skills" in sent:
+        wanted = {skill.id: skill for skill in skill_service.get_or_create(db, changes.skills)}
+        kept = [item for item in candidate.skills if item.skill_id in wanted]
+        known = {item.skill_id for item in kept}
+        added = [
+            CandidateSkill(skill_id=skill.id, skill=skill, source=Source.EDITED)
+            for skill in wanted.values()
+            if skill.id not in known
+        ]
+        candidate.skills = kept + added
+    if "education" in sent:
+        candidate.education = _merge(
+            candidate.education,
+            changes.education,
+            Education,
+            ("institution", "degree", "field_of_study"),
+        )
+    if "work_experience" in sent:
+        candidate.work_experience = _merge(
+            candidate.work_experience,
+            changes.work_experience,
+            WorkExperience,
+            ("title", "company", "is_current", "description"),
+        )
+    audit.record(db, candidate.owner_id, "candidate.edited", candidate.id)
+    db.commit()
+
+
+def _merge(current: list, inputs: list, model: type, names: tuple[str, ...]) -> list:
+    """Update entries that have an id, add those that do not, and drop the rest."""
+    by_id = {item.id: item for item in current}
+    result = []
+    for entry in inputs:
+        values = {name: getattr(entry, name) for name in names} | {
+            "start_date": to_date(entry.start),
+            "end_date": to_date(entry.end),
+        }
+        if entry.id is None:
+            item = model(source=Source.EDITED, **values)
+            item.date_precision = precision_of(entry.start, entry.end)
+        else:
+            item = by_id.pop(entry.id, None)
+            if item is None:
+                raise UnknownEntryError
+            shown = tuple(
+                to_partial(d, item.date_precision) for d in (item.start_date, item.end_date)
+            )
+            if shown != (entry.start, entry.end):
+                item.date_precision = precision_of(entry.start, entry.end)
+            if shown != (entry.start, entry.end) or any(
+                getattr(item, name) != value for name, value in values.items()
+            ):
+                for name, value in values.items():
+                    setattr(item, name, value)
+                item.source, item.confidence = Source.EDITED, None
+        result.append(item)
+    return result
+
+
+def delete(db: Session, candidate: Candidate) -> None:
+    """Remove a candidate, everything extracted about them, and their files."""
+    keys = [resume.storage_key for resume in candidate.resumes]
+    audit.record(db, candidate.owner_id, "candidate.deleted", candidate.id)
+    db.delete(candidate)
+    db.commit()
+    for key in keys:
+        storage.delete(key)

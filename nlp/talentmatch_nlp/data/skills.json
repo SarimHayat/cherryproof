@@ -1,0 +1,86 @@
+{
+  "programming language": [
+    "Python", {"name": "JavaScript", "aliases": ["JS", "ECMAScript"]}, {"name": "TypeScript"},
+    "Java", {"name": "C++", "aliases": ["cpp"]}, {"name": "C#", "aliases": ["C Sharp"]},
+    {"name": "C", "ambiguous": true}, {"name": "R", "ambiguous": true},
+    {"name": "Go", "aliases": ["Golang"], "ambiguous": true},
+    {"name": "Rust", "exact": true}, {"name": "Swift", "exact": true}, "Kotlin", "PHP",
+    {"name": "Ruby", "exact": true}, {"name": "Scala", "exact": true}, "MATLAB",
+    {"name": "Perl", "exact": true}, {"name": "Dart", "exact": true},
+    {"name": "Bash", "aliases": ["Shell scripting"], "exact": true}, "PowerShell", "VBA",
+    {"name": "SAS", "exact": true}, {"name": "Julia", "ambiguous": true}, "SQL",
+    {"name": "HTML", "aliases": ["HTML5"]}, {"name": "CSS", "aliases": ["CSS3"]}
+  ],
+  "framework": [
+    {"name": "React", "aliases": ["React.js", "ReactJS"], "exact": true}, "React Native",
+    {"name": "Angular", "aliases": ["AngularJS"], "exact": true},
+    {"name": "Vue.js", "aliases": ["Vue", "VueJS"]}, "Svelte",
+    {"name": "Next.js", "aliases": ["NextJS"]}, {"name": "Node.js", "aliases": ["NodeJS", "Node JS"]},
+    {"name": "Express", "aliases": ["Express.js", "ExpressJS"], "exact": true},
+    "Django", {"name": "Flask", "exact": true}, "FastAPI",
+    {"name": "Spring Boot", "aliases": ["Spring Framework"]},
+    {"name": ".NET", "aliases": ["ASP.NET", "dotnet", ".NET Core"]}, "Laravel",
+    {"name": "Ruby on Rails", "aliases": ["Rails"]}, {"name": "Tailwind CSS", "aliases": ["TailwindCSS"]},
+    "Bootstrap", "jQuery", {"name": "Flutter", "exact": true}, "GraphQL",
+    {"name": "REST APIs", "aliases": ["REST API", "RESTful API", "RESTful APIs"]}
+  ],
+  "data and machine learning": [
+    "pandas", "NumPy", "SciPy", {"name": "scikit-learn", "aliases": ["sklearn", "scikit learn"]},
+    "TensorFlow", "PyTorch", "Keras", "XGBoost", "Matplotlib", "Seaborn", "Plotly", "spaCy", "NLTK",
+    {"name": "Machine Learning", "aliases": ["ML"]}, "Deep Learning",
+    {"name": "Natural Language Processing", "aliases": ["NLP"]}, "Computer Vision",
+    {"name": "Large Language Models", "aliases": ["LLM", "LLMs"]},
+    {"name": "Statistics", "aliases": ["Statistical analysis", "Statistical modeling", "Statistical modelling"]},
+    {"name": "A/B Testing", "aliases": ["AB testing", "Split testing"]},
+    "Data Analysis", {"name": "Data Visualization", "aliases": ["Data visualisation"]},
+    "Data Modeling", "Data Warehousing", "Data Cleaning", {"name": "ETL", "aliases": ["ELT"]},
+    {"name": "Time Series Analysis", "aliases": ["Time series forecasting"]},
+    {"name": "Apache Spark", "aliases": ["PySpark", "Spark"], "exact": true},
+    {"name": "Hadoop", "aliases": ["Apache Hadoop"]}, {"name": "Apache Kafka", "aliases": ["Kafka"]},
+    {"name": "Apache Airflow", "aliases": ["Airflow"]}, {"name": "dbt", "exact": true},
+    {"name": "Power BI", "aliases": ["PowerBI"]}, {"name": "Tableau"}, {"name": "Looker"},
+    {"name": "Microsoft Excel", "aliases": ["Excel", "MS Excel", "Advanced Excel"], "exact": true},
+    {"name": "Google Analytics", "aliases": ["GA4"]}, {"name": "SPSS"}, {"name": "Jupyter"}
+  ],
+  "database": [
+    {"name": "PostgreSQL", "aliases": ["Postgres"]}, "MySQL", "SQLite", "MongoDB", "Redis",
+    {"name": "Microsoft SQL Server", "aliases": ["SQL Server", "MSSQL", "T-SQL"]},
+    {"name": "Oracle Database", "aliases": ["Oracle DB", "PL/SQL"]}, "DynamoDB", "Cassandra",
+    "Elasticsearch", {"name": "Snowflake"}, {"name": "BigQuery", "aliases": ["Google BigQuery"]},
+    {"name": "Amazon Redshift", "aliases": ["Redshift"]}, "NoSQL", "Firebase"
+  ],
+  "cloud and devops": [
+    {"name": "AWS", "aliases": ["Amazon Web Services"]},
+    {"name": "Microsoft Azure", "aliases": ["Azure"]},
+    {"name": "Google Cloud", "aliases": ["GCP", "Google Cloud Platform"]},
+    "Docker", {"name": "Kubernetes", "aliases": ["K8s"]}, "Terraform", {"name": "Ansible"},
+    "Jenkins", "GitHub Actions", "GitLab CI",
+    {"name": "CI/CD", "aliases": ["Continuous integration", "Continuous delivery", "Continuous deployment"]},
+    "Git", "GitHub", "GitLab", "Linux", {"name": "Nginx"}, "Microservices", "DevOps"
+  ],
+  "testing and tools": [
+    {"name": "Unit Testing", "aliases": ["Unit tests"]}, "Test Automation", "Selenium", "Cypress",
+    "Pytest", "JUnit", "Jest", "Jira", "Confluence", "Figma",
+    {"name": "Adobe Photoshop", "aliases": ["Photoshop"]}, {"name": "AutoCAD"}, "Salesforce",
+    {"name": "SAP", "exact": true}, "HubSpot", "QuickBooks"
+  ],
+  "professional": [
+    {"name": "Agile", "aliases": ["Agile methodologies", "Agile methodology"]}, {"name": "Scrum"},
+    {"name": "Kanban"}, "Project Management", "Product Management", "Program Management",
+    "Stakeholder Management", {"name": "Communication", "aliases": ["Communication skills"]},
+    {"name": "Leadership", "aliases": ["Team leadership"]}, {"name": "Teamwork", "aliases": ["Team work"]},
+    {"name": "Problem Solving"}, "Critical Thinking", "Time Management", "Negotiation",
+    {"name": "Public Speaking", "aliases": ["Presentation skills"]}, "Mentoring", "Budgeting",
+    "Forecasting", "Risk Management", "Change Management", "Business Analysis",
+    "Requirements Gathering", "Customer Service", {"name": "Account Management"},
+    "Technical Writing", {"name": "UX Design", "aliases": ["User experience design", "UX"]},
+    {"name": "UI Design", "aliases": ["User interface design"]}, "User Research"
+  ],
+  "business and healthcare": [
+    "Recruitment", "Financial Analysis", "Financial Modeling", "Accounting", "Bookkeeping", "Auditing",
+    {"name": "SEO", "aliases": ["Search engine optimization", "Search engine optimisation"]},
+    "Digital Marketing", "Content Marketing", "Social Media Marketing", "Market Research",
+    "Supply Chain Management", "Procurement", "Quality Assurance", "Patient Care", "Triage",
+    {"name": "Electronic Health Records", "aliases": ["EHR", "EMR"]}
+  ]
+}

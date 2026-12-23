@@ -22,6 +22,7 @@
   --color-action-hover: #3f74f5;
   --color-candidate: #ab8dff;
   --color-danger: #ff9a9a;
+  --color-warning: #f5c26b;
 }
 
 @layer base {

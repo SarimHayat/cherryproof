@@ -1,25 +1,13 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { screen } from "@testing-library/react";
+import type userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { routes } from "@/routes";
-import { ana, failure, fakeApi, session } from "@/test/fakeApi";
-import { SessionProvider } from "./SessionProvider";
+import { ana, emptyList, failure, fakeApi as fakeNetwork, session } from "@/test/fakeApi";
+import { open } from "@/test/open";
+
+const fakeApi: typeof fakeNetwork = (handlers) =>
+  fakeNetwork({ "GET /candidates": emptyList, ...handlers });
 
 const signedOut = { "POST /auth/refresh": () => failure(401, "Your session has ended.") };
-
-function open(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <SessionProvider>
-        <RouterProvider router={router} />
-      </SessionProvider>
-    </QueryClientProvider>,
-  );
-  return { router, user: userEvent.setup() };
-}
 
 describe("signing in", () => {
   it("sends signed-out visitors to sign in, then back to the page they wanted", async () => {
@@ -30,7 +18,7 @@ describe("signing in", () => {
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Welcome, Ana Silva" })).toBeVisible();
     expect(router.state.location.search).toBe("?tab=1");
-    expect(calls.at(-1)?.body).toEqual({ email: ana.email, password: "correct horse battery" });
+    expect(calls.find((c) => c.endpoint === "POST /auth/login")?.body).toEqual({ email: ana.email, password: "correct horse battery" });
   });
 
   it("shows why sign-in failed and keeps what was typed", async () => {

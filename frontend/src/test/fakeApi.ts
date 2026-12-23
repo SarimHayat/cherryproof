@@ -13,10 +13,10 @@ type Handler = (init: RequestInit) => Response | Promise<Response>;
 export function fakeApi(handlers: Record<string, Handler>) {
   const calls: { endpoint: string; body: unknown; token: string | undefined }[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    const endpoint = `${init.method} ${url.replace("/api/v1", "")}`;
+    const endpoint = `${init.method} ${url.replace("/api/v1", "").split("?")[0]}`;
     calls.push({
       endpoint,
-      body: init.body ? JSON.parse(init.body as string) : undefined,
+      body: typeof init.body === "string" ? JSON.parse(init.body) : init.body,
       token: (init.headers as Record<string, string>).Authorization,
     });
     const handler = handlers[endpoint];
@@ -25,3 +25,5 @@ export function fakeApi(handlers: Record<string, Handler>) {
   });
   return calls;
 }
+
+export const emptyList = () => Response.json({ items: [], total: 0 });

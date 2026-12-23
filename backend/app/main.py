@@ -5,15 +5,25 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api import auth, health
+from app.api import auth, candidates, health, resumes
+from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
+from app.worker.runner import ResumeWorker
+
+# Room for a full batch: 20 files of 10 MB, plus the form around them.
+MAX_REQUEST_BYTES = 210 * 1024 * 1024
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    get_settings()  # stop at startup, not on the first request, if a setting is missing
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()  # stop at startup, not on the first request, if one is missing
+    if settings.environment == "test":
+        yield  # tests process resumes themselves, one step at a time
+        return
+    app.state.worker.start()
     yield
+    app.state.worker.stop()
 
 
 async def validation_error(_: Request, error: Exception) -> JSONResponse:
@@ -32,9 +42,13 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.state.login_failures = RateLimiter(auth.FAILURE_WINDOW_SECONDS)
+    app.state.worker = ResumeWorker()
+    app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_REQUEST_BYTES)
     app.add_exception_handler(RequestValidationError, validation_error)
     app.include_router(health.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(resumes.router, prefix="/api/v1")
+    app.include_router(candidates.router, prefix="/api/v1")
     return app
 
 

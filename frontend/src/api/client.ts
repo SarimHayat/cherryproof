@@ -34,7 +34,10 @@ async function toError(response: Response): Promise<ApiError> {
   if (typeof detail === "string") return new ApiError(response.status, detail);
   if (Array.isArray(detail)) {
     const fields = Object.fromEntries(
-      detail.map((item: { loc: unknown[]; msg: string }) => [String(item.loc.at(-1)), item.msg]),
+      detail.map((item: { loc: unknown[]; msg: string }) => [
+        item.loc.slice(1).join("."),
+        item.msg.replace(/^Value error, /, ""),
+      ]),
     );
     return new ApiError(response.status, "Check the highlighted fields.", fields);
   }
@@ -46,27 +49,41 @@ async function toError(response: Response): Promise<ApiError> {
 }
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await call(method, path, body);
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+async function call(method: string, path: string, body?: unknown): Promise<Response> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = body instanceof FormData;
+  // For a form, the browser adds this header itself, with the separator it chose.
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: isForm || body === undefined ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, UNREACHABLE);
   }
   if (!response.ok) throw await toError(response);
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  return response;
 }
 
 /** Call a protected endpoint. An expired access token is renewed once, then the call is retried. */
-export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+export const request = <T>(method: string, path: string, body?: unknown) =>
+  withRenewal(() => send<T>(method, path, body));
+
+/** Download a protected file. A plain link would not include the access token. */
+export const requestFile = (path: string) =>
+  withRenewal(async () => (await call("GET", path)).blob());
+
+async function withRenewal<T>(attempt: () => Promise<T>): Promise<T> {
   try {
-    return await send<T>(method, path, body);
+    return await attempt();
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
   }
@@ -76,7 +93,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
     if (error instanceof ApiError && error.status === 401) onSessionEnd();
     throw error;
   }
-  return send<T>(method, path, body);
+  return attempt();
 }
 
 function keep(session: Session): Session {

@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(min_length=32)
     access_token_minutes: int = Field(default=15, ge=1, le=60)
     session_days: int = Field(default=7, ge=1, le=90)
+    # Uploaded resumes. Never put this inside a folder that a web server publishes.
+    storage_dir: Path = REPO_ROOT / "storage"
+    # Tesseract language data. Without it, scanned resumes are flagged instead of read.
+    tessdata_dir: Path = REPO_ROOT / ".local" / "tessdata"
+    max_upload_mb: int = Field(default=10, ge=1, le=50)
+    max_files_per_upload: int = Field(default=20, ge=1, le=100)
+    parse_timeout_seconds: int = Field(default=120, ge=5, le=600)
 
 
 @lru_cache

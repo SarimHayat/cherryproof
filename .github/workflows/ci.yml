@@ -37,6 +37,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: uv sync --locked
+      - name: Download the OCR language file
+        run: |
+          mkdir -p .local/tessdata
+          curl -fsSL --retry 3 -o .local/tessdata/eng.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/eng.traineddata
+          echo "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2  .local/tessdata/eng.traineddata" | sha256sum --check
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest

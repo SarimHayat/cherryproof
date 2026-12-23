@@ -6,8 +6,8 @@ Last updated: 2026-12-23
 |---|---|
 | 1. Setup and database schema | Built; CI has not run yet |
 | 2. Backend foundation and authentication | Built; CI has not run yet |
-| 3. Resume upload and extraction | Next |
-| 4. Job description processing | Not started |
+| 3. Resume upload and extraction | Built; CI has not run yet |
+| 4. Job description processing | Next |
 | 5. Matching engine | Not started |
 | 6. Candidate management | Not started |
 | 7. Dashboard and analytics | Not started |
@@ -31,8 +31,19 @@ Last updated: 2026-12-23
 - A test that fails if any new endpoint is left open to signed-out visitors.
 - React app: sign-in, registration, protected dashboard, not-found page, and a retry screen for when the API is down.
 - TypeScript types generated from the API, with checks that they stay up to date.
-- 93 automated tests in the project: 71 backend, 16 frontend and 6 NLP.
 - Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the sign-in page and dashboard.
+
+## Completed in Phase 3
+
+- Upload of PDF and Word resumes, up to 20 at a time, with a separate result for each file. Empty, oversized, unsupported, damaged, password-protected and duplicate files are refused or reported with a reason.
+- Private file storage under random names. Only the recruiter who uploaded a file can download it, and deleting a candidate deletes the file.
+- Text extraction with column detection, tables and page headers. Scanned PDFs are read with Tesseract OCR.
+- A background worker that reads each file in a separate process with a time limit, and picks up interrupted files after a restart.
+- Extraction of contact details, jobs, dates, education and skills. Each detail keeps the line it came from and a confidence level. Missing details stay empty.
+- Total experience that counts overlapping jobs once and is marked "About" when dates give only a year.
+- Screens for uploading, the candidate list, the profile, editing and deleting.
+- 265 automated tests in the project: 125 backend, 30 frontend and 110 NLP.
+- Checked in a real browser on desktop and phone sizes with the four sample resumes, including the scan. Lighthouse accessibility score: 100 on the candidate list and profile.
 
 ## Outstanding
 
@@ -50,6 +61,16 @@ Last updated: 2026-12-23
 - Behind a proxy (Phase 10), the API must be told to trust it, or all visitors will share one address for sign-in limits.
 
 - The database does not check that a job and candidate in one match belong to the same recruiter. The service layer must check this, with tests, from Phase 3 onwards.
+- **Extraction accuracy has not been measured.** The sample resumes and the rules have the same author, so good results on the samples say little about real resumes. Measuring it is part of Phase 9.
+- Only skills in the built-in dictionary (`nlp/talentmatch_nlp/data/skills.json`) are found automatically. Others can be added by hand.
+- "R", "C" and "Go" are only recognised inside a skills list, because they are also ordinary letters and words.
+- Dates such as "Summer 2023" are not recognised.
+- OCR is English only, and can misread letters. In the sample scan it reads `daniel.osei` as `daniel.ocsei`, so contact details from scans are always marked "Check this".
+- Word files that contain only pictures are not read with OCR.
+- A "Check this" mark stays until the value is changed. There is no way to confirm that a value is already right.
+- The background worker assumes one API process. Running several needs a different way to recover interrupted files.
+- Download managers such as Internet Download Manager take over PDF downloads in the browser. The app detects this and says so.
+- `uvicorn --reload` can stop at "Reloading..." on Windows. This also happens with an empty app, so it is not caused by TalentMatch.
 - Embeddings are cached by text, not linked to a candidate, so the service layer must remove them when a candidate is deleted.
 - NLP tests are slow the first time after installation because large libraries load from disk.
 

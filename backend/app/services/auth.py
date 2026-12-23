@@ -14,15 +14,12 @@ from app.core.security import (
     new_session_token,
     verify_password,
 )
-from app.models import AuditLog, RefreshToken, User
+from app.models import RefreshToken, User
+from app.services import audit
 
 
 class EmailTakenError(Exception):
     pass
-
-
-def _audit(db: Session, user: User, action: str) -> None:
-    db.add(AuditLog(user_id=user.id, action=action, entity_type="user", entity_id=user.id))
 
 
 def register(db: Session, email: str, password: str, full_name: str) -> User:
@@ -34,7 +31,7 @@ def register(db: Session, email: str, password: str, full_name: str) -> User:
     except IntegrityError as error:
         db.rollback()
         raise EmailTakenError from error
-    _audit(db, user, "user.registered")
+    audit.record(db, user.id, "user.registered", user.id)
     return user
 
 
@@ -42,7 +39,7 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     user = db.scalar(select(User).where(User.email == email))
     if not verify_password(password, user.password_hash if user else None):
         return None
-    _audit(db, user, "user.logged_in")
+    audit.record(db, user.id, "user.logged_in", user.id)
     return user
 
 
@@ -89,5 +86,5 @@ def close_session(db: Session, token: str) -> None:
     if found := find_session(db, token):
         session, user = found
         session.revoked_at = datetime.now(UTC)
-        _audit(db, user, "user.logged_out")
+        audit.record(db, user.id, "user.logged_out", user.id)
         db.commit()

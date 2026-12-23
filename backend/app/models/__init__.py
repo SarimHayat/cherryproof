@@ -1,6 +1,6 @@
 """All tables. Importing this package registers every model with Base.metadata."""
 
-from app.models.base import Base, Confidence, Source
+from app.models.base import Base, Confidence, DatePrecision, Source
 from app.models.candidate import (
     Application,
     Candidate,
@@ -23,6 +23,7 @@ __all__ = [
     "CandidateSkill",
     "ComponentName",
     "Confidence",
+    "DatePrecision",
     "Education",
     "Embedding",
     "Importance",

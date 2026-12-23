@@ -2,12 +2,14 @@ import { LoaderCircle } from "lucide-react";
 import type { ComponentProps } from "react";
 
 interface ButtonProps extends ComponentProps<"button"> {
-  variant?: "primary" | "quiet";
+  variant?: "primary" | "outline" | "danger" | "quiet";
   busy?: boolean;
 }
 
 const variants = {
   primary: "bg-action text-white enabled:hover:bg-action-hover",
+  outline: "border border-control enabled:hover:bg-raised",
+  danger: "border border-danger/60 text-danger enabled:hover:bg-danger/10",
   quiet: "text-muted enabled:hover:bg-raised enabled:hover:text-ink",
 };
 

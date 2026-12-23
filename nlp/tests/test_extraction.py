@@ -1,0 +1,319 @@
+from datetime import date
+from pathlib import Path
+
+import pytest
+from talentmatch_nlp import samples
+from talentmatch_nlp.extraction import (
+    DateRange,
+    canonical_skill,
+    extract_profile,
+    months_worked,
+    role_months,
+)
+from talentmatch_nlp.extraction.dates import RANGE, parse_range
+from talentmatch_nlp.extraction.skills import find_skills
+from talentmatch_nlp.parsing import parse_document
+
+TODAY = date(2026, 12, 15)
+
+
+def jobs(section: str):
+    return [
+        (job.title, job.company) for job in extract_profile(f"A B\n\nExperience\n{section}").jobs
+    ]
+
+
+def education(section: str):
+    return extract_profile(f"A B\n\nEducation\n{section}").education
+
+
+def names(line: str, in_skill_list: bool = False) -> set[str]:
+    return {hit.skill.name for hit in find_skills([line], in_skill_list)}
+
+
+# Dates
+
+
+@pytest.mark.parametrize(
+    ("text", "start", "end", "precision"),
+    [
+        ("Jan 2020 - Mar 2021", (2020, 1), (2021, 3), "month"),
+        ("January 2020 – Present", (2020, 1), None, "month"),
+        ("Sept. 2019 to Oct. 2020", (2019, 9), (2020, 10), "month"),
+        ("01/2020 — 12/2020", (2020, 1), (2020, 12), "month"),
+        ("2020-03 - 2021-04", (2020, 3), (2021, 4), "month"),
+        ("Jan '19 - Feb '20", (2019, 1), (2020, 2), "month"),
+        ("Jan - Mar 2020", (2020, 1), (2020, 3), "month"),
+        ("2019-2021", (2019, 1), (2021, 1), "year"),
+        ("2019 - current", (2019, 1), None, "year"),
+        ("Since May 2022", (2022, 5), None, "month"),
+    ],
+)
+def test_date_ranges(text, start, end, precision):
+    assert parse_range(RANGE.search(text)) == DateRange(
+        date(*start, 1), end and date(*end, 1), end is None, precision
+    )
+
+
+def test_impossible_dates_are_not_corrected():
+    assert parse_range(RANGE.search("2021 - 2019")) is None
+    assert RANGE.search("13/2020 - 14/2020") is None
+
+
+@pytest.mark.parametrize("text", ["555-0142", "maybe 2020", "3-5 years", "ISO 27001-2013"])
+def test_other_numbers_are_not_date_ranges(text):
+    assert RANGE.search(text) is None
+
+
+def month_range(start, end, precision="month"):
+    return DateRange(date(*start, 1), end and date(*end, 1), end is None, precision)
+
+
+def test_role_length():
+    assert role_months(month_range((2020, 1), (2020, 12)), TODAY) == 12
+    assert role_months(month_range((2026, 11), None), TODAY) == 2
+    assert role_months(month_range((2019, 1), (2021, 1), "year"), TODAY) == 24
+    # "2020 - 2020" could be any length, so none is claimed.
+    assert role_months(month_range((2020, 1), (2020, 1), "year"), TODAY) is None
+    assert role_months(DateRange(None, date(2020, 1, 1), False, "month"), TODAY) is None
+
+
+def test_overlapping_jobs_are_counted_once():
+    first, second = month_range((2020, 1), (2020, 12)), month_range((2020, 7), (2021, 6))
+    inside = month_range((2020, 3), (2020, 4))
+    assert months_worked([second, inside, first], TODAY) == 18
+    assert months_worked([], TODAY) == 0
+
+
+# Jobs
+
+
+@pytest.mark.parametrize(
+    "section",
+    [
+        "Data Analyst, Contoso\tJan 2020 - Present\n• Did things",
+        "Data Analyst | Contoso | Jan 2020 - Present\n• Did things",
+        "Contoso\tJan 2020 - Present\nData Analyst\n• Did things",
+        "Contoso\nData Analyst\tJan 2020 - Present\n• Did things",
+        "Data Analyst\tJan 2020 - Present\nContoso\n• Did things",
+        "Data Analyst\nContoso\nJan 2020 - Present\n• Did things",
+        "Data Analyst at Contoso (Jan 2020 - Present)\nDid things for people.",
+        "Contoso - Data Analyst\nJan 2020 - Present",
+        "Jan 2020 - Present\tData Analyst\nContoso, Boston, MA\n• Did things",
+        "Data Analyst\tJan 2020 - Present\nContoso\tAustin, TX\n• Did things",
+        "Jan 2020 - Present\nContoso\nData Analyst\nDid things for people.",
+        "Contoso, Remote\nData Analyst\tJan 2020 - Present\n• Did things",
+    ],
+)
+def test_common_job_layouts(section):
+    assert jobs(section) == [("Data Analyst", "Contoso")]
+
+
+def test_consecutive_jobs_do_not_swallow_each_other():
+    section = """Contoso
+Data Analyst\tJan 2020 - Present
+• Built reports
+Fabrikam, Inc.
+Junior Developer\tJan 2018 - Dec 2019
+• Fixed bugs"""
+    found = extract_profile(f"A B\nExperience\n{section}").jobs
+    assert [(job.title, job.company) for job in found] == [
+        ("Data Analyst", "Contoso"),
+        ("Junior Developer", "Fabrikam, Inc."),
+    ]
+    assert [job.description for job in found] == ["• Built reports", "• Fixed bugs"]
+
+
+def test_dates_inside_a_bullet_do_not_create_a_job():
+    section = "Data Analyst, Contoso\tJan 2020 - Present\n• Ran the 2021 - 2022 migration"
+    assert len(jobs(section)) == 1
+
+
+def test_unknown_job_title_is_kept_with_low_confidence():
+    [job] = extract_profile("A B\nExperience\nChief Happiness Hero | Contoso | 2019 - 2020").jobs
+    assert (job.title, job.confidence) == ("Chief Happiness Hero", "low")
+
+
+def test_job_without_dates_is_not_invented():
+    assert jobs("I have done many things over the years.") == []
+
+
+# Education
+
+
+@pytest.mark.parametrize(
+    ("section", "degree", "field", "institution"),
+    [
+        ("BS in Data Science, MIT University, 2020", "BS", "Data Science", "MIT University"),
+        (
+            "Boston College, Boston, MA\nB.A. Economics\t2014 - 2018",
+            "B.A.",
+            "Economics",
+            "Boston College",
+        ),
+        (
+            "Master of Science in Physics\nUniversity of California, Berkeley\n2019",
+            "Master of Science",
+            "Physics",
+            "University of California, Berkeley",
+        ),
+        ("BSc Maths, York University (Expected May 2027)", "BSc", "Maths", "York University"),
+        ("Bachelor's degree, Oslo University", "Bachelor's degree", None, "Oslo University"),
+        ("MBA\nLondon Business School\nGPA 3.9", "MBA", None, "London Business School"),
+    ],
+)
+def test_education_layouts(section, degree, field, institution):
+    [entry] = education(section)
+    assert (entry.degree, entry.field_of_study, entry.institution) == (degree, field, institution)
+
+
+def test_state_abbreviation_is_not_a_degree():
+    [entry] = education("Boston College, Boston, MA")
+    assert entry.degree is None
+
+
+def test_two_degrees_stay_separate():
+    entries = education("Leeds University\nMSc Statistics\t2019\nYork University\nBSc Maths\t2018")
+    assert [(e.institution, e.degree) for e in entries] == [
+        ("Leeds University", "MSc"),
+        ("York University", "BSc"),
+    ]
+
+
+def test_single_date_is_when_the_course_finished():
+    [entry] = education("BSc Maths, York University, June 2018")
+    assert (entry.dates.start, entry.dates.end) == (None, date(2018, 6, 1))
+
+
+# Skills
+
+
+@pytest.mark.parametrize(
+    ("alias", "name"),
+    [("js", "JavaScript"), (" K8S ", "Kubernetes"), ("Postgres", "PostgreSQL"), ("c++", "C++")],
+)
+def test_aliases_become_one_name(alias, name):
+    assert canonical_skill(alias).name == name
+
+
+def test_unknown_skill_is_not_matched_to_something_similar():
+    assert canonical_skill("Javanese") is None
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("Python/SQL, C++ and C#.", {"Python", "SQL", "C++", "C#"}),
+        ("JavaScript developer", {"JavaScript"}),
+        ("Microsoft SQL Server", {"Microsoft SQL Server"}),
+        ("React Native apps", {"React Native"}),
+        ("Node.js, Vue.js", {"Node.js", "Vue.js"}),
+        ("Ready to go and excel at rust removal", set()),
+        ("R. Smith scored a C in R&D", set()),
+        ("contact me at sql@example.com", set()),
+        ("No prior experience with Docker", set()),
+        ("problem-solving", {"Problem Solving"}),
+    ],
+)
+def test_skill_recognition(line, expected):
+    assert names(line) == expected
+
+
+def test_one_letter_languages_count_only_in_a_skill_list():
+    assert names("Python, R, C, Go", in_skill_list=True) == {"Python", "R", "C", "Go"}
+    assert names("Python, R, C, Go") == {"Python"}
+
+
+def test_evidence_prefers_use_at_work():
+    text = "A B\nSkills\nPython\nExperience\nAnalyst, Contoso\t2019 - 2020\n• Built Python tools"
+    [skill] = extract_profile(text).skills
+    assert skill.evidence == "Built Python tools"
+
+
+def test_skills_of_referees_are_ignored():
+    assert extract_profile("A B\nReferences\nJo Li, Python lead, jo@example.com").skills == []
+
+
+# Contact details
+
+
+@pytest.mark.parametrize(
+    "name", ["Ana Silva", "JOHN SMITH", "Ludwig van der Berg", "Seán O'Brien-Łukasz", "J. R. Patel"]
+)
+def test_names(name):
+    assert extract_profile(f"{name}\nana@example.com").full_name.value == name
+
+
+@pytest.mark.parametrize(
+    "first_line", ["Curriculum Vitae", "Data Analyst", "Machine Learning", "12 Main Street", "Ana"]
+)
+def test_a_first_line_that_is_not_a_name_is_not_used(first_line):
+    assert extract_profile(first_line).full_name is None
+
+
+def test_contact_line():
+    profile = extract_profile(
+        "Ana Silva | ana+jobs@mail.example.co.uk | +1 (212) 555-0188 | Remote"
+    )
+    assert profile.email.value == "ana+jobs@mail.example.co.uk"
+    assert profile.phone.value == "+1 (212) 555-0188"
+    assert profile.location.value == "Remote"
+
+
+def test_a_referees_contact_details_are_not_the_candidates():
+    text = "Ana Silva\n\nReferences\nJo Li, jo@example.com, +44 7700 900999"
+    profile = extract_profile(text)
+    assert profile.email is None
+    assert profile.phone is None
+
+
+def test_years_are_not_a_phone_number():
+    assert extract_profile("Ana Silva\n2015 - 2019 2020 - 2021").phone is None
+
+
+# Whole documents
+
+
+def test_missing_information_stays_empty():
+    profile = extract_profile("A short note about nothing in particular.")
+    assert (profile.full_name, profile.email, profile.phone, profile.location) == (None,) * 4
+    assert (profile.skills, profile.education, profile.jobs) == ([], [], [])
+
+
+def test_every_detail_is_backed_by_text_in_the_document():
+    for build in (samples.analyst_pdf, samples.engineer_pdf, samples.nurse_docx):
+        text = parse_document(build()).text
+        flat = " ".join(text.split())
+        profile = extract_profile(text)
+        contact = [profile.full_name, profile.email, profile.phone, profile.location]
+        found = [item for item in contact if item]
+        assert all(item.value in item.evidence for item in found)
+        for item in (*found, *profile.skills, *profile.education, *profile.jobs):
+            assert " ".join(item.evidence.split()) in flat
+
+
+def test_ocr_results_are_never_marked_high_confidence():
+    profile = extract_profile(samples.SCANNED, used_ocr=True)
+    assert profile.email.confidence == "low"
+    assert {item.confidence for item in (*profile.skills, *profile.jobs)} == {"medium"}
+
+
+def test_protected_details_are_not_extracted():
+    text = "Ana Silva\nAge: 29\nGender: Female\nNationality: Brazilian\nMarried"
+    values = str(extract_profile(text))
+    assert not any(word in values for word in ("29", "Female", "Brazilian", "Married"))
+
+
+@pytest.mark.parametrize("text", ["a" * 200_000, "2020 - " * 20_000, "A, " * 50_000, "@." * 50_000])
+def test_hostile_text_does_not_hang(text):
+    import time
+
+    started = time.perf_counter()
+    extract_profile(f"Experience\n{text}\nEducation\n{text}\nSkills\n{text}")
+    extract_profile(text)
+    assert time.perf_counter() - started < 10
+
+
+def test_samples_need_no_real_people():
+    assert all("example.com" in text for text in (samples.ANALYST, samples.ENGINEER_LEFT))
+    assert Path(samples.__file__).is_file()

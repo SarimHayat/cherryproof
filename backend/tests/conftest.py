@@ -1,6 +1,10 @@
 """Shared fixtures. Tests run on real PostgreSQL, in a database used for nothing else."""
 
+import os
 from collections.abc import Iterator
+
+# Set before the app loads, so tests never start the background worker on real data.
+os.environ["TALENTMATCH_ENVIRONMENT"] = "test"
 
 import pytest
 from alembic import command
@@ -45,6 +49,13 @@ def db(engine: Engine) -> Iterator[Session]:
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             yield session
         transaction.rollback()
+
+
+@pytest.fixture(autouse=True)
+def storage_dir(tmp_path, monkeypatch):
+    """Keep uploaded files in a folder that belongs to one test."""
+    monkeypatch.setattr(get_settings(), "storage_dir", tmp_path / "storage")
+    return tmp_path / "storage"
 
 
 @pytest.fixture

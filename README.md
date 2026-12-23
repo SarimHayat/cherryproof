@@ -2,7 +2,7 @@
 
 An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
 
-> **In development.** Phases 1 and 2 of 10 are built: the database, accounts and sign-in, and the first screens. Resume processing and matching do not exist yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> **In development.** Phases 1 to 3 of 10 are built: the database, accounts and sign-in, and turning uploaded resumes into profiles you can check and correct. Job descriptions and matching do not exist yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
@@ -12,8 +12,10 @@ Scores describe relevance to a job description. They are not hiring recommendati
 flowchart LR
     UI[React app] -->|REST| API[FastAPI backend]
     API --> DB[(PostgreSQL)]
-    API --> Files[Private file storage<br/>planned]
-    API --> NLP[talentmatch_nlp<br/>pure Python engine]
+    API --> Files[Private file storage]
+    API --> Worker[Background worker]
+    Worker --> NLP[talentmatch_nlp<br/>pure Python engine]
+    Worker --> DB
     Bench[Evaluation<br/>planned] --> NLP
 ```
 
@@ -53,20 +55,31 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
 
 3. Download the PostgreSQL 18 Windows x64 **zip archive** from [EDB](https://www.enterprisedb.com/download-postgresql-binaries), and extract its `pgsql` folder to `.local\pgsql`.
 
-4. Start the database and create the tables:
+4. Download the English language file for OCR (4 MB). It lets TalentMatch read scanned resumes. The Tesseract OCR engine itself is already inside PyMuPDF, so there is no separate installer:
+
+   ```powershell
+   New-Item -ItemType Directory -Force .local\tessdata | Out-Null
+   curl.exe -L -o .local\tessdata\eng.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/eng.traineddata
+   ```
+
+   Without this file everything else works, and scanned resumes are reported as needing OCR.
+
+5. Start the database and create the tables. Run the second command again after every update:
 
    ```powershell
    .\scripts\db.ps1 start
    uv run alembic -c backend/alembic.ini upgrade head
    ```
 
-5. Start the API:
+6. Start the API:
 
    ```powershell
-   uv run uvicorn app.main:app --reload
+   uv run uvicorn app.main:app
    ```
 
-6. In a second terminal, start the user interface, then open <http://localhost:5173>:
+   Press Ctrl+C to stop it. While changing backend code you can add `--reload`, but on Windows uvicorn sometimes stops at "Reloading...". If it does, press Ctrl+C and start it again.
+
+7. In a second terminal, start the user interface, then open <http://localhost:5173>:
 
    ```powershell
    Set-ExecutionPolicy -Scope Process Bypass -Force
@@ -78,6 +91,12 @@ The API documentation is at <http://127.0.0.1:8000/docs>.
 
 Stop the database with `.\scripts\db.ps1 stop`.
 
+To try the app without real personal data, create four invented resumes in `samples/` and upload them:
+
+```powershell
+uv run python scripts/make_sample_resumes.py
+```
+
 ## Configuration
 
 | Variable | Purpose |
@@ -88,6 +107,11 @@ Stop the database with `.\scripts\db.ps1 stop`.
 | `TALENTMATCH_JWT_SECRET` | Signs access tokens. Required, at least 32 characters |
 | `TALENTMATCH_ACCESS_TOKEN_MINUTES` | Access token lifetime. Default 15 |
 | `TALENTMATCH_SESSION_DAYS` | Days until a user must sign in again. Default 7 |
+| `TALENTMATCH_STORAGE_DIR` | Where uploaded files are kept. Default `storage`, which Git ignores |
+| `TALENTMATCH_TESSDATA_DIR` | Folder with the OCR language file. Default `.local/tessdata` |
+| `TALENTMATCH_MAX_UPLOAD_MB` | Largest accepted resume. Default 10 |
+| `TALENTMATCH_MAX_FILES_PER_UPLOAD` | Most resumes in one upload. Default 20 |
+| `TALENTMATCH_PARSE_TIMEOUT_SECONDS` | Time allowed to read one resume. Default 120 |
 
 ## Tests
 
@@ -114,6 +138,17 @@ npm --prefix frontend run api:types
 3. When the access token expires, the page uses the cookie to get another one.
 4. Every request checks that the session is still active, so signing out takes effect immediately.
 5. After 10 failed attempts on one account from one address, sign-in is blocked for up to 15 minutes.
+
+## How resumes are read
+
+1. An upload is checked by its content, not its name. Exact duplicates, empty, oversized and unsupported files are refused with a reason.
+2. The file is stored under a random name in a private folder. It can only be downloaded through the API by the recruiter who uploaded it.
+3. A background worker reads it in a separate process with a time limit, so a damaged or hostile file cannot stop the app.
+4. Pages without text go through OCR.
+5. Rules find contact details, jobs, dates, education and skills. Each one is saved with the line it came from and a confidence level. Anything not found stays empty.
+6. The recruiter can correct every detail. Corrections are marked as edited, and the original evidence is kept.
+
+Resume text is only ever treated as data. No language model is involved.
 
 ## Documentation
 

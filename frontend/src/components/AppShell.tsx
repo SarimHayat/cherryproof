@@ -1,13 +1,17 @@
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { FileUp, LayoutDashboard, LogOut, Users } from "lucide-react";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { useSession } from "@/features/auth/session";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
 import { Logo } from "./Logo";
 
 // Only pages that exist. Each phase adds its own.
-const pages = [{ to: "/", label: "Dashboard", icon: LayoutDashboard }];
+const pages = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/candidates", label: "Candidates", icon: Users },
+  { to: "/resumes", label: "Upload resumes", icon: FileUp },
+];
 
 export function AppShell() {
   const { state, signOut } = useSession();
@@ -30,15 +34,15 @@ export function AppShell() {
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
       <header className="border-line bg-panel flex flex-wrap items-center gap-x-4 gap-y-2 border-b p-4 md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:gap-6 md:border-r md:border-b-0 md:p-5">
         <Logo />
-        <nav aria-label="Main" className="order-last w-full md:order-none">
+        <nav aria-label="Main" className="order-last -mx-2 flex w-[calc(100%+1rem)] overflow-x-auto sm:gap-1 md:order-none md:mx-0 md:w-full md:flex-col">
           {pages.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
-              end
-              className="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium"
+              end={to === "/"}
+              className="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 font-medium sm:px-3 md:gap-3"
             >
-              <Icon aria-hidden className="size-5" />
+              <Icon aria-hidden className="hidden size-5 sm:block" />
               {label}
             </NavLink>
           ))}
@@ -58,6 +62,7 @@ export function AppShell() {
         {failure && <Alert>{failure}</Alert>}
         <Outlet />
       </main>
+      <ScrollRestoration />
     </div>
   );
 }

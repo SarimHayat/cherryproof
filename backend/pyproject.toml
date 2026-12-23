@@ -13,7 +13,9 @@ dependencies = [
     "pydantic-settings>=2.6,<3",
     "pwdlib[argon2]>=0.4,<0.5",
     "pyjwt>=2.15,<3",
+    "python-multipart>=0.0.20,<1",
     "sqlalchemy>=2.1,<2.2",
+    "talentmatch-nlp",
     "uvicorn[standard]>=0.58,<0.59",
 ]
 

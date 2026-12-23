@@ -57,6 +57,13 @@ class Source(StrEnum):
     EDITED = "edited"
 
 
+class DatePrecision(StrEnum):
+    """Whether a resume gave months or only years. Stored dates always use the first day."""
+
+    MONTH = "month"
+    YEAR = "year"
+
+
 class EvidenceMixin:
     """Where a value came from. Evidence is the text it was read from, if any."""
 

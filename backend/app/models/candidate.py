@@ -1,11 +1,14 @@
 import uuid
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, func, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, EvidenceMixin, RecordMixin, choice
+from app.models.base import Base, DatePrecision, EvidenceMixin, RecordMixin, choice
+from app.models.skill import Skill
 
 
 class ResumeStatus(StrEnum):
@@ -29,8 +32,14 @@ class Candidate(RecordMixin, Base):
     phone: Mapped[str | None] = mapped_column(String(50))
     location: Mapped[str | None] = mapped_column(String(200))
     summary: Mapped[str | None]
+    # For each detail above: its evidence, confidence and source.
+    field_evidence: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )
 
-    resumes: Mapped[list["Resume"]] = relationship(cascade="all, delete", passive_deletes=True)
+    resumes: Mapped[list["Resume"]] = relationship(
+        cascade="all, delete", passive_deletes=True, order_by="Resume.created_at"
+    )
     skills: Mapped[list["CandidateSkill"]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True
     )
@@ -67,6 +76,10 @@ class Resume(RecordMixin, Base):
     error_code: Mapped[str | None] = mapped_column(String(64))
     extracted_text: Mapped[str | None]
     processed_at: Mapped[datetime | None]
+    page_count: Mapped[int | None]
+    used_ocr: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
+    # Counts tries, so a file that crashes the program is not retried forever.
+    attempts: Mapped[int] = mapped_column(default=0, server_default=text("0"))
 
 
 class CandidateSkill(EvidenceMixin, RecordMixin, Base):
@@ -77,6 +90,8 @@ class CandidateSkill(EvidenceMixin, RecordMixin, Base):
     skill_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("skills.id", ondelete="CASCADE"), index=True
     )
+
+    skill: Mapped[Skill] = relationship(lazy="joined")
 
 
 class Education(EvidenceMixin, RecordMixin, Base):
@@ -91,6 +106,9 @@ class Education(EvidenceMixin, RecordMixin, Base):
     field_of_study: Mapped[str | None] = mapped_column(String(255))
     start_date: Mapped[date | None]
     end_date: Mapped[date | None]
+    date_precision: Mapped[DatePrecision | None] = mapped_column(
+        choice(DatePrecision, "date_precision")
+    )
 
 
 class WorkExperience(EvidenceMixin, RecordMixin, Base):
@@ -107,6 +125,9 @@ class WorkExperience(EvidenceMixin, RecordMixin, Base):
     company: Mapped[str | None] = mapped_column(String(255))
     start_date: Mapped[date | None]
     end_date: Mapped[date | None]
+    date_precision: Mapped[DatePrecision | None] = mapped_column(
+        choice(DatePrecision, "date_precision")
+    )
     is_current: Mapped[bool] = mapped_column(default=False)
     description: Mapped[str | None]
 
