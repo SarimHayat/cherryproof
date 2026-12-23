@@ -65,6 +65,7 @@ def storage_dir(tmp_path, monkeypatch):
 def client(db: Session) -> Iterator[TestClient]:
     app = create_app()
     app.dependency_overrides[get_db] = lambda: db
+    app.state.question_model = None  # even when .env names one
     with TestClient(app) as client:
         yield client
 

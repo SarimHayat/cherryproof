@@ -547,10 +547,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Answer a question from your own records. Questions and answers are not stored.
+         */
+        post: operations["ask_api_v1_assistant_query_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Answer */
+        Answer: {
+            /**
+             * Intent
+             * @description What the question was understood to ask for
+             * @enum {string}
+             */
+            intent: "find" | "check" | "compare" | "rank" | "summarize" | "missing" | "explain" | "common_skills" | "jobs" | "unknown";
+            /** Text */
+            text: string;
+            /**
+             * Notes
+             * @description What to keep in mind, or what was ignored
+             * @default []
+             */
+            notes: string[];
+            /**
+             * Records
+             * @default []
+             */
+            records: components["schemas"]["Record"][];
+            /**
+             * Choices
+             * @default []
+             */
+            choices: components["schemas"]["Choice"][];
+            search?: components["schemas"]["CandidateSearch"] | null;
+            /**
+             * Job Id
+             * @description Send this with the next question
+             */
+            job_id?: string | null;
+            /**
+             * Candidate Ids
+             * @description Send these with the next one
+             * @default []
+             */
+            candidate_ids: string[];
+            /**
+             * Read By Model
+             * @description True when a language model helped to understand the question
+             * @default false
+             */
+            read_by_model: boolean;
+        };
         /** ApplicantsAdd */
         ApplicantsAdd: {
             /** Candidate Ids */
@@ -567,6 +632,18 @@ export interface components {
             added: number;
             /** Already There */
             already_there: number;
+        };
+        /** AssistantQuestion */
+        AssistantQuestion: {
+            /** Question */
+            question: string;
+            /** Job Id */
+            job_id?: string | null;
+            /**
+             * Candidate Ids
+             * @default []
+             */
+            candidate_ids: string[];
         };
         /** Body_upload_resumes_api_v1_resumes_post */
         Body_upload_resumes_api_v1_resumes_post: {
@@ -675,6 +752,18 @@ export interface components {
              */
             unknown_experience: number;
         };
+        /**
+         * CandidateSearch
+         * @description The same search for the candidate list, when the list can show it.
+         */
+        CandidateSearch: {
+            /** Q */
+            q: string;
+            /** Skills */
+            skills: string[];
+            /** Job Id */
+            job_id: string | null;
+        };
         /** CandidateSummary */
         CandidateSummary: {
             /**
@@ -738,6 +827,20 @@ export interface components {
              * @default []
              */
             work_experience: components["schemas"]["WorkInput"][];
+        };
+        /**
+         * Choice
+         * @description Something the question could mean. Ask again with its id to choose it.
+         */
+        Choice: {
+            /** Label */
+            label: string;
+            /** Detail */
+            detail?: string | null;
+            /** Job Id */
+            job_id?: string | null;
+            /** Candidate Id */
+            candidate_id?: string | null;
         };
         /** ClosestText */
         ClosestText: {
@@ -902,6 +1005,21 @@ export interface components {
         ExperienceDetail: {
             /** Checks */
             checks: components["schemas"]["ExperienceCheck"][];
+        };
+        /** Fact */
+        Fact: {
+            /** Text */
+            text: string;
+            /**
+             * Quote
+             * @description The line in the resume that shows this
+             */
+            quote?: string | null;
+            /**
+             * Found
+             * @description For a skill: is it in the resume?
+             */
+            found?: boolean | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1254,6 +1372,27 @@ export interface components {
             start: string;
             /** Applications */
             applications: number;
+        };
+        /**
+         * Record
+         * @description One stored record that the answer is based on.
+         */
+        Record: {
+            /** Title */
+            title: string;
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Facts
+             * @default []
+             */
+            facts: components["schemas"]["Fact"][];
+            /** Candidate Id */
+            candidate_id?: string | null;
+            /** Match Id */
+            match_id?: string | null;
+            /** Job Id */
+            job_id?: string | null;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -3293,6 +3432,48 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_assistant_query_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

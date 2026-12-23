@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareText,
   SlidersHorizontal,
   Users,
   X,
@@ -23,6 +24,7 @@ const pages = [
   { to: "/candidates", label: "Candidates", icon: Users },
   { to: "/resumes", label: "Resumes", icon: FileUp },
   { to: "/analytics", label: "Analytics", icon: ChartColumn },
+  { to: "/assistant", label: "Assistant", icon: MessageSquareText },
   { to: "/settings/scoring", label: "Scoring weights", icon: SlidersHorizontal },
 ];
 

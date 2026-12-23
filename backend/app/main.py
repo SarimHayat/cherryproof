@@ -8,10 +8,21 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from talentmatch_nlp.matching import ModelMissingError, SentenceModel
 
-from app.api import analytics, applications, auth, candidates, health, jobs, matching, resumes
+from app.api import (
+    analytics,
+    applications,
+    assistant,
+    auth,
+    candidates,
+    health,
+    jobs,
+    matching,
+    resumes,
+)
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
+from app.services.question_model import QuestionModel
 from app.worker.reader import HelperProcess, draw_page
 from app.worker.runner import ResumeWorker
 
@@ -44,6 +55,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
     app.state.page_drawer.close()
     app.state.worker.stop()
+    if app.state.question_model:
+        app.state.question_model.close()
 
 
 async def validation_error(_: Request, error: Exception) -> JSONResponse:
@@ -54,6 +67,7 @@ async def validation_error(_: Request, error: Exception) -> JSONResponse:
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
     app = FastAPI(
         title="TalentMatch API",
         version="0.1.0",
@@ -64,7 +78,10 @@ def create_app() -> FastAPI:
     app.state.login_failures = RateLimiter(auth.FAILURE_WINDOW_SECONDS)
     app.state.worker = ResumeWorker()
     app.state.page_drawer = HelperProcess(draw_page, DRAW_TIMEOUT_SECONDS)
-    app.state.language_model = SentenceModel(get_settings().model_dir)
+    app.state.language_model = SentenceModel(settings.model_dir)
+    app.state.question_model = (
+        QuestionModel(settings.ollama_url, settings.ollama_model) if settings.ollama_model else None
+    )
     app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_REQUEST_BYTES)
     app.add_exception_handler(RequestValidationError, validation_error)
     app.include_router(health.router, prefix="/api/v1")
@@ -75,6 +92,7 @@ def create_app() -> FastAPI:
     app.include_router(matching.router, prefix="/api/v1")
     app.include_router(applications.router, prefix="/api/v1")
     app.include_router(analytics.router, prefix="/api/v1")
+    app.include_router(assistant.router, prefix="/api/v1")
     return app
 
 

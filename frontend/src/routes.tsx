@@ -3,6 +3,7 @@ import { AppShell } from "@/components/AppShell";
 import { FullPageMessage } from "@/components/FullPageMessage";
 import { AuthLayout } from "@/features/auth/AuthLayout";
 import { RequireSession, RequireSignedOut } from "@/features/auth/guards";
+import { AssistantPage } from "@/pages/AssistantPage";
 import { BrokenPage } from "@/pages/BrokenPage";
 import { CandidatePage } from "@/pages/CandidatePage";
 import { CandidatesPage } from "@/pages/CandidatesPage";
@@ -51,6 +52,7 @@ export const routes: RouteObject[] = [
                 // The chart library is large, so it is only loaded when someone opens this page.
                 lazy: async () => ({ Component: (await import("@/pages/AnalyticsPage")).AnalyticsPage }),
               },
+              { path: "/assistant", element: <AssistantPage /> },
               { path: "/compare", element: <ComparePage /> },
               { path: "/candidates", element: <CandidatesPage /> },
               { path: "/candidates/:id", element: <CandidatePage /> },

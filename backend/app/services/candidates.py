@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from functools import partial
 
-from sqlalchemy import ColumnElement, exists, func, or_, select
+from sqlalchemy import ColumnElement, case, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 from talentmatch_nlp.extraction import DateRange, canonical_skill, months_worked, role_months
 
@@ -77,6 +77,9 @@ class Filters:
     min_years: float | None = None
     under_years: float | None = None
     job_id: uuid.UUID | None = None
+    any_skill: bool = False  # one of the skills is enough
+    among: tuple[uuid.UUID, ...] | None = None  # only look at these candidates
+    most_experience: bool = False  # sort by experience instead of newest first
 
     @property
     def by_experience(self) -> bool:
@@ -96,10 +99,14 @@ def _conditions(owner_id: uuid.UUID, wanted: Filters) -> list[ColumnElement[bool
                 Candidate.skills.any(CandidateSkill.skill.has(has(Skill.name))),
             )
         )
+    has_skill = []
     for name in wanted.skills:
         known = canonical_skill(name)
         same = func.lower(Skill.name) == (known.name if known else name.strip()).lower()
-        conditions.append(Candidate.skills.any(CandidateSkill.skill.has(same)))
+        has_skill.append(Candidate.skills.any(CandidateSkill.skill.has(same)))
+    conditions += [or_(*has_skill)] if wanted.any_skill and has_skill else has_skill
+    if wanted.among is not None:
+        conditions.append(Candidate.id.in_(wanted.among))
     if wanted.job_id:
         applied = exists().where(
             Application.job_id == wanted.job_id, Application.candidate_id == Candidate.id
@@ -113,18 +120,22 @@ def list_page(
 ) -> CandidateList:
     conditions = _conditions(owner_id, wanted)
     unknown = 0
-    if wanted.by_experience:
+    order = [Candidate.created_at.desc(), Candidate.id]
+    if wanted.by_experience or wanted.most_experience:
         months = months_worked_by(db, conditions)
         unknown = sum(1 for total in months.values() if total == 0)
         low = (wanted.min_years or 0) * 12
         high = float("inf") if wanted.under_years is None else wanted.under_years * 12
         fitting = [key for key, total in months.items() if total and low <= total < high]
         conditions = [Candidate.id.in_(fitting)]
+        if wanted.most_experience and fitting:
+            longest = sorted(fitting, key=lambda key: (-months[key], key))[: offset + limit]
+            order.insert(0, case({key: n for n, key in enumerate(longest)}, value=Candidate.id))
     total = db.scalar(select(func.count()).select_from(Candidate).where(*conditions)) or 0
     page = db.scalars(
         select(Candidate)
         .where(*conditions)
-        .order_by(Candidate.created_at.desc(), Candidate.id)
+        .order_by(*order)
         .limit(limit)
         .offset(offset)
         .options(selectinload(Candidate.skills), selectinload(Candidate.work_experience))

@@ -10,9 +10,9 @@ Last updated: 2026-12-23
 | 4. Job description processing | Built; CI passed on 2026-12-23 |
 | 5. Matching engine | Built; CI passed on 2026-12-23 |
 | 6. Candidate management | Built; CI passed on 2026-12-23 |
-| 7. Dashboard and analytics | Built; not yet run in CI |
-| 8. AI assistant | Next |
-| 9. Evaluation and security review | Not started |
+| 7. Dashboard and analytics | Built; CI passed on 2026-12-23 |
+| 8. AI assistant | Built; not yet run in CI |
+| 9. Evaluation and security review | Next |
 | 10. Docker, deployment and documentation | Not started |
 
 ## Completed in Phase 1
@@ -93,9 +93,20 @@ Last updated: 2026-12-23
 - 610 automated tests in the project: 218 backend, 93 frontend and 299 NLP.
 - Checked in a real browser on desktop and phone sizes, with 44 invented candidates and with an empty account. Lighthouse accessibility score: 100 on the analytics page.
 
+## Completed in Phase 8
+
+- An assistant that answers questions such as "Find candidates with Python and SQL", "Compare candidates for a job" and "Explain Priya's score". It understands follow-up questions such as "Which of them know SQL?".
+- Every answer is built from the recruiter's own records, links to them, and quotes the resume line behind each skill. No sentence is written by a language model.
+- When a name or job is unclear, it asks which one is meant. Words it did not use are shown.
+- It refuses questions about personal characteristics, does not list people who seem to lack a skill, and cannot change or delete anything.
+- An optional model in Ollama helps with questions the rules do not understand. It receives only the question, never candidate data, and only chooses what to look up. Everything works without it. Tried with `llama3.2:3b` on the development machine: 2 to 12 seconds for those questions, against less than half a second for the rules.
+- Questions and answers are not stored. The conversation is kept in the page until it is reloaded or the recruiter signs out.
+- 758 automated tests in the project: 266 backend, 102 frontend and 390 NLP.
+- Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the assistant page.
+
 ## Outstanding
 
-- CI has not run on Phase 7 yet.
+- CI has not run on Phase 8 yet.
 - The benchmark needs about 200 resume-job pairs labelled by the project owner before Phase 9, without looking at any scores.
 - Docker cannot be tested on the development machine. It will be built and tested in CI in Phase 10.
 
@@ -120,6 +131,8 @@ Last updated: 2026-12-23
 - Search finds words exactly as written. It does not correct spelling mistakes.
 - Skill coverage and the spread of scores use the newest saved score for each candidate and job, including outdated ones. The page says how many are outdated.
 - "Most common skills" and "Applicants per job" show the first ten. The number of jobs left out is shown.
+- The assistant understands English questions of the kinds it knows. With other questions it says so, or uses the optional language model, which can misread a question. The answer always shows what was looked up.
+- "5 years of Python" counts all work experience, not only the years with Python. The assistant says so.
 - Lists for choosing a job show the newest 100 jobs.
 - Word files are previewed as text only.
 - **Extraction accuracy has not been measured.** The sample resumes and the rules have the same author, so good results on the samples say little about real resumes. Measuring it is part of Phase 9.

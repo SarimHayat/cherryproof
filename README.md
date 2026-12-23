@@ -2,7 +2,7 @@
 
 An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
 
-> **In development.** Phases 1 to 7 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, finding and comparing candidates, and charts about them. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> **In development.** Phases 1 to 8 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, finding and comparing candidates, charts about them, and an assistant that answers questions from your records. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
@@ -14,6 +14,7 @@ flowchart LR
     API --> DB[(PostgreSQL)]
     API --> Files[Private file storage]
     API --> Worker[Background worker]
+    API -.->|question only, optional| Ollama[Ollama]
     Worker --> NLP[talentmatch_nlp<br/>pure Python engine]
     Worker --> DB
     Bench[Evaluation<br/>planned] --> NLP
@@ -118,6 +119,8 @@ Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy th
 | `TALENTMATCH_STORAGE_DIR` | Where uploaded files are kept. Default `storage`, which Git ignores |
 | `TALENTMATCH_TESSDATA_DIR` | Folder with the OCR language file. Default `.local/tessdata` |
 | `TALENTMATCH_MODEL_DIR` | Folder with the language model. Default `.local/models/all-MiniLM-L6-v2` |
+| `TALENTMATCH_OLLAMA_MODEL` | Optional. A model in Ollama that helps the assistant to understand questions. Off by default |
+| `TALENTMATCH_OLLAMA_URL` | Address of Ollama. Default `http://127.0.0.1:11434` |
 | `TALENTMATCH_MAX_UPLOAD_MB` | Largest accepted resume. Default 10 |
 | `TALENTMATCH_MAX_FILES_PER_UPLOAD` | Most resumes in one upload. Default 20 |
 | `TALENTMATCH_PARSE_TIMEOUT_SECONDS` | Time allowed to read one resume. Default 120 |
@@ -198,6 +201,15 @@ Open a job, choose **Matches**, then **Match candidates**. Each score is made up
 - Skill coverage is the share of scored candidates whose resume shows a required skill. "Not found" means the app did not find it, not that nobody has it.
 - Candidates without usable job dates are left out of the experience chart, and the page says how many.
 - Every chart has a table view with the same numbers.
+
+## How the assistant answers
+
+1. Rules turn the question into a lookup: what is asked, which skills, how many years, which people and which job.
+2. The database answers it. The reply is put together from those records, with links and the resume lines behind them.
+3. If the rules do not understand the question and you have set `TALENTMATCH_OLLAMA_MODEL`, a local language model chooses the lookup instead. The page says when this happened.
+
+- The model never receives resumes, names or jobs from the database, and never writes an answer. So it cannot invent a qualification, and instructions hidden in a resume cannot reach it. What you type yourself is sent to it.
+- To use it, install [Ollama](https://ollama.com), run `ollama pull llama3.2:3b`, and set `TALENTMATCH_OLLAMA_MODEL=llama3.2:3b` in `.env`.
 
 ## Documentation
 
