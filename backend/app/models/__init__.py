@@ -11,7 +11,13 @@ from app.models.candidate import (
     WorkExperience,
 )
 from app.models.job import Importance, Job, JobRequirement, JobStatus, RequirementKind
-from app.models.match import ComponentName, Embedding, MatchComponent, MatchResult
+from app.models.match import (
+    ComponentName,
+    Embedding,
+    MatchComponent,
+    MatchResult,
+    ScoringSettings,
+)
 from app.models.skill import Skill, SkillAlias
 from app.models.user import AuditLog, RefreshToken, User
 
@@ -36,6 +42,7 @@ __all__ = [
     "RequirementKind",
     "Resume",
     "ResumeStatus",
+    "ScoringSettings",
     "Skill",
     "SkillAlias",
     "Source",

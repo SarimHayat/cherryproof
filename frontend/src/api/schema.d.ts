@@ -325,6 +325,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Matches */
+        get: operations["list_matches_api_v1_jobs__job_id__matches_get"];
+        put?: never;
+        /**
+         * Match Candidates
+         * @description Score the candidates whose score is missing or out of date, then return the ranking.
+         */
+        post: operations["match_candidates_api_v1_jobs__job_id__matches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/{match_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Match
+         * @description One score with the evidence behind every part of it.
+         */
+        get: operations["get_match_api_v1_matches__match_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/scoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Scoring */
+        get: operations["get_scoring_api_v1_settings_scoring_get"];
+        /**
+         * Change Scoring
+         * @description Change the weights. Existing scores are then out of date until the next match.
+         */
+        put: operations["change_scoring_api_v1_settings_scoring_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -465,6 +527,34 @@ export interface components {
              */
             work_experience: components["schemas"]["WorkInput"][];
         };
+        /** ClosestText */
+        ClosestText: {
+            /** Requirement */
+            requirement: string;
+            /** Resume */
+            resume: string | null;
+            /** Similarity */
+            similarity: number;
+        };
+        /**
+         * ComponentName
+         * @enum {string}
+         */
+        ComponentName: "skills" | "semantic" | "experience" | "tfidf";
+        /** ComponentScore */
+        ComponentScore: {
+            name: components["schemas"]["ComponentName"];
+            /**
+             * Score
+             * @description From 0 to 1, or empty when the job gives this part nothing to measure
+             */
+            score: number | null;
+            /**
+             * Weight
+             * @description The share of the total this part had, from 0 to 1
+             */
+            weight: number;
+        };
         /**
          * Confidence
          * @description Rule-based confidence in an extracted value. Not a probability.
@@ -525,6 +615,27 @@ export interface components {
             evidence: string | null;
             confidence: components["schemas"]["Confidence"] | null;
             source: components["schemas"]["Source"];
+        };
+        /** ExperienceCheck */
+        ExperienceCheck: {
+            /** Requirement */
+            requirement: string;
+            /**
+             * Importance
+             * @enum {string}
+             */
+            importance: "required" | "preferred";
+            /** Needed Years */
+            needed_years: number;
+            /** Relevant Years */
+            relevant_years: number;
+            /** Roles */
+            roles: components["schemas"]["RoleCheck"][];
+        };
+        /** ExperienceDetail */
+        ExperienceDetail: {
+            /** Checks */
+            checks: components["schemas"]["ExperienceCheck"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -640,6 +751,108 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MatchDetail */
+        MatchDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Job Title */
+            job_title: string;
+            /**
+             * Candidate Id
+             * Format: uuid
+             */
+            candidate_id: string;
+            /** Candidate Name */
+            candidate_name: string | null;
+            /**
+             * Score
+             * @description Relevance to the job description, from 0 to 1
+             */
+            score: number;
+            /** Components */
+            components: components["schemas"]["ComponentScore"][];
+            /** @description How much information there was. Not a probability */
+            confidence: components["schemas"]["Confidence"];
+            /** Confidence Reasons */
+            confidence_reasons: ("empty_resume" | "few_skills_requested" | "unchecked_requirements" | "unclear_resume" | "missing_dates" | "approximate_dates" | "component_not_applicable")[];
+            /** @description The weights chosen when this was calculated */
+            weights: components["schemas"]["ScoringWeights"];
+            skills: components["schemas"]["SkillsDetail"];
+            semantic: components["schemas"]["SemanticDetail"];
+            experience: components["schemas"]["ExperienceDetail"];
+            tfidf: components["schemas"]["TfidfDetail"];
+            /**
+             * Is Outdated
+             * @description True when something changed since this was calculated
+             */
+            is_outdated: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** MatchList */
+        MatchList: {
+            /** Items */
+            items: components["schemas"]["MatchSummary"][];
+            /** Total */
+            total: number;
+            /**
+             * Candidates
+             * @description How many candidates you have, scored or not
+             */
+            candidates: number;
+            /**
+             * To Score
+             * @description Candidates whose score is missing or out of date
+             */
+            to_score: number;
+            weights: components["schemas"]["ScoringWeights"];
+        };
+        /** MatchSummary */
+        MatchSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Candidate Id
+             * Format: uuid
+             */
+            candidate_id: string;
+            /** Candidate Name */
+            candidate_name: string | null;
+            /** Latest Title */
+            latest_title: string | null;
+            /**
+             * Score
+             * @description Relevance to the job description, from 0 to 1
+             */
+            score: number;
+            /** Components */
+            components: components["schemas"]["ComponentScore"][];
+            /** @description How much information there was. Not a probability */
+            confidence: components["schemas"]["Confidence"];
+            /** Required Skills */
+            required_skills: number;
+            /** Required Skills Found */
+            required_skills_found: number;
+            /**
+             * Is Outdated
+             * @description True when something changed since this was calculated
+             */
+            is_outdated: boolean;
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /**
@@ -754,6 +967,48 @@ export interface components {
          * @enum {string}
          */
         ResumeStatus: "uploaded" | "processing" | "processed" | "needs_ocr" | "failed";
+        /** RoleCheck */
+        RoleCheck: {
+            /** Title */
+            title: string | null;
+            /** Company */
+            company: string | null;
+            /** Months */
+            months: number | null;
+            /** Counts */
+            counts: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "skill" | "skill_title" | "job_title" | "related_job_title" | "unrelated";
+            /** Match */
+            match: string | null;
+        };
+        /** ScoringSettingsResponse */
+        ScoringSettingsResponse: {
+            weights: components["schemas"]["ScoringWeights"];
+            defaults: components["schemas"]["ScoringWeights"];
+        };
+        /**
+         * ScoringWeights
+         * @description Percentages that add up to 100. A starting point, not validated hiring criteria.
+         */
+        ScoringWeights: {
+            /** Skills */
+            skills: number;
+            /** Semantic */
+            semantic: number;
+            /** Experience */
+            experience: number;
+            /** Tfidf */
+            tfidf: number;
+        };
+        /** SemanticDetail */
+        SemanticDetail: {
+            /** Pairs */
+            pairs: components["schemas"]["ClosestText"][];
+        };
         /** SessionResponse */
         SessionResponse: {
             /** Access Token */
@@ -771,6 +1026,27 @@ export interface components {
             expires_in: number;
             user: components["schemas"]["UserResponse"];
         };
+        /** SharedTerm */
+        SharedTerm: {
+            /** Term */
+            term: string;
+            /** Share */
+            share: number;
+        };
+        /** SkillCheck */
+        SkillCheck: {
+            /** Requirement */
+            requirement: string;
+            /**
+             * Importance
+             * @enum {string}
+             */
+            importance: "required" | "preferred";
+            /** Found */
+            found: string | null;
+            /** Evidence */
+            evidence: string | null;
+        };
         /** SkillResponse */
         SkillResponse: {
             /** Evidence */
@@ -787,12 +1063,22 @@ export interface components {
             /** Category */
             category: string;
         };
+        /** SkillsDetail */
+        SkillsDetail: {
+            /** Checks */
+            checks: components["schemas"]["SkillCheck"][];
+        };
         /**
          * Source
          * @description Whether a value came from a document or from the recruiter.
          * @enum {string}
          */
         Source: "extracted" | "edited";
+        /** TfidfDetail */
+        TfidfDetail: {
+            /** Terms */
+            terms: components["schemas"]["SharedTerm"][];
+        };
         /** UploadProblem */
         UploadProblem: {
             /** Code */
@@ -1922,6 +2208,247 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_matches_api_v1_jobs__job_id__matches_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_candidates_api_v1_jobs__job_id__matches_post: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_match_api_v1_matches__match_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_scoring_api_v1_settings_scoring_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSettingsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_scoring_api_v1_settings_scoring_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringWeights"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSettingsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

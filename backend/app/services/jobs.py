@@ -14,6 +14,7 @@ from app.models import (
     Job,
     JobRequirement,
     JobStatus,
+    MatchResult,
     RequirementKind,
     Skill,
     Source,
@@ -26,7 +27,7 @@ from app.schemas.jobs import (
     RequirementInput,
     RequirementResponse,
 )
-from app.services import audit
+from app.services import audit, stale
 from app.services import skills as skill_service
 
 
@@ -56,6 +57,7 @@ def analyze(db: Session, job: Job) -> None:
     """Read the description again, replacing every requirement."""
     job.requirements = _extracted(db, analyze_job(job.description))
     job.requirements_outdated = False
+    stale.mark_scores(db, MatchResult.job_id == job.id)
     audit.record(db, job.owner_id, "job.analyzed", job.id)
     db.commit()
 
@@ -64,8 +66,9 @@ def update(db: Session, job: Job, changes: JobUpdate) -> None:
     if changes.description and changes.description != job.description:
         job.description = changes.description
         job.requirements_outdated = True
-    if changes.title:
+    if changes.title and changes.title != job.title:
         job.title = changes.title
+        stale.mark_scores(db, MatchResult.job_id == job.id)
     if changes.status:
         job.status = changes.status
     audit.record(db, job.owner_id, "job.edited", job.id)
@@ -141,6 +144,7 @@ def replace_requirements(db: Session, job: Job, inputs: list[RequirementInput]) 
         item.position = position
         result.append(item)
     job.requirements = result
+    stale.mark_scores(db, MatchResult.job_id == job.id)
     audit.record(db, job.owner_id, "job.requirements_edited", job.id)
     db.commit()
 

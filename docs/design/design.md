@@ -47,13 +47,15 @@ React SPA --REST/JSON--> FastAPI routes --> services --> PostgreSQL
 | Component | Default weight | Method |
 |---|---|---|
 | Skills | 40% | 75% required coverage + 25% preferred coverage after alias normalisation |
-| Semantic | 35% | Chunk both texts, take the best resume match per requirement, average the cosines |
+| Semantic | 35% | Chunk both texts, take the best resume match for the job title and each requirement, average the cosines |
 | Experience | 25% | Relevant years / required years, capped at 1. Roles count by relevance; overlapping dates count once |
 | TF-IDF | 0% | Cosine against a fixed, versioned vocabulary. Reported as a baseline |
 
 - Weights are editable and are a starting point, not validated hiring criteria.
 - A component with no requirement to measure is "not applicable" and the remaining weights are rescaled.
-- Names, contact details, photos, nationality and graduation years are removed before scoring. Proxies may remain and are documented as a limitation.
+- A role counts in full when it shows the requested skill or its title is close to it, for half when only the job title is related, and otherwise not at all. The similarity limits (0.50 and 0.65) come from looking at examples and are not validated.
+- TF-IDF word weights come from the O*NET 31.1 database (CC BY 4.0), not from uploaded resumes, so one resume cannot change another's score.
+- Names, contact details, photos, nationality, locations, employers, schools and education dates are left out of scoring. Proxies may remain and are documented as a limitation.
 - Confidence is high, medium or low by rule. It is not a probability.
 - Embedding model: all-MiniLM-L6-v2, cached by content hash and model name.
 
@@ -73,12 +75,13 @@ React SPA --REST/JSON--> FastAPI routes --> services --> PostgreSQL
 | education | candidate, degree, field, institution, dates, evidence |
 | work_experience | candidate, title, company, dates, description, evidence |
 | applications | candidate, job, applied time |
-| embeddings | content hash and model (unique), vector |
-| match_results | job, candidate, final score, weights, engine version, stale flag |
+| embeddings | candidate or job, content hash and model (unique per owner), vector |
+| match_results | job, candidate, final score, weights, engine version, confidence and reasons, current flag, stale flag |
 | match_components | match, component, score (null if not applicable), weight, explanation |
+| scoring_settings | user, four weights that add up to 100 |
 | audit_logs | user, action, entity, time; never resume content |
 
-Every table has a UUID primary key and timestamps. Foreign keys are indexed. A resume hash is unique per owner. Deleting a candidate removes dependent rows in the database; the service layer removes files and cached embeddings.
+Every table has a UUID primary key and timestamps. Foreign keys are indexed. A resume hash is unique per owner. Deleting a candidate removes dependent rows in the database, including cached embeddings; the service layer removes files.
 
 ## API (under `/api/v1`)
 

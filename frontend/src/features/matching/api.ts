@@ -1,0 +1,73 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { PAGE_SIZE, request } from "@/api/client";
+import type { components } from "@/api/schema";
+
+export type MatchDetail = components["schemas"]["MatchDetail"];
+export type MatchList = components["schemas"]["MatchList"];
+export type MatchSummary = components["schemas"]["MatchSummary"];
+export type Weights = components["schemas"]["ScoringWeights"];
+export type ComponentName = components["schemas"]["ComponentName"];
+type ScoringSettings = components["schemas"]["ScoringSettingsResponse"];
+
+export const COMPONENTS: Record<ComponentName, { label: string; about: string }> = {
+  skills: {
+    label: "Skills",
+    about: "The share of requested skills the resume shows. Required skills count for more.",
+  },
+  semantic: {
+    label: "Meaning",
+    about: "How close the resume's wording is in meaning to each thing the job asks for.",
+  },
+  experience: {
+    label: "Relevant experience",
+    about: "Years in relevant jobs, compared with the years the job asks for.",
+  },
+  tfidf: {
+    label: "Shared words",
+    about: "How many distinctive words both texts share. A simple method to compare against.",
+  },
+};
+export const COMPONENT_NAMES = Object.keys(COMPONENTS) as ComponentName[];
+
+const path = (jobId: string, page: number) =>
+  `/jobs/${encodeURIComponent(jobId)}/matches?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`;
+
+// Always asks again when a page opens: editing a job or candidate makes scores out of date.
+export const useMatches = (jobId: string, page = 0) =>
+  useQuery({
+    queryKey: ["matches", "job", jobId, page],
+    queryFn: () => request<MatchList>("GET", path(jobId, page)),
+    staleTime: 0,
+  });
+
+export const useMatch = (id: string) =>
+  useQuery({
+    queryKey: ["matches", "one", id],
+    queryFn: () => request<MatchDetail>("GET", `/matches/${encodeURIComponent(id)}`),
+    staleTime: 0,
+  });
+
+export function useRunMatching(jobId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => request<MatchList>("POST", `/jobs/${encodeURIComponent(jobId)}/matches?limit=${PAGE_SIZE}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["matches"] }),
+  });
+}
+
+export const useScoring = () =>
+  useQuery({
+    queryKey: ["scoring"],
+    queryFn: () => request<ScoringSettings>("GET", "/settings/scoring"),
+  });
+
+export function useChangeScoring() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (weights: Weights) => request<ScoringSettings>("PUT", "/settings/scoring", weights),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(["scoring"], settings);
+      return queryClient.invalidateQueries({ queryKey: ["matches"] });
+    },
+  });
+}

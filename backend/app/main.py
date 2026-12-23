@@ -1,18 +1,33 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from threading import Thread
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from talentmatch_nlp.matching import ModelMissingError, SentenceModel
 
-from app.api import auth, candidates, health, jobs, resumes
+from app.api import auth, candidates, health, jobs, matching, resumes
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
 from app.worker.runner import ResumeWorker
 
+logger = logging.getLogger(__name__)
+
 # Room for a full batch: 20 files of 10 MB, plus the form around them.
 MAX_REQUEST_BYTES = 210 * 1024 * 1024
+
+
+def _warm_up(model: SentenceModel) -> None:
+    """Load the language model in the background, so the first match does not have to wait."""
+    try:
+        model.load()
+    except ModelMissingError:
+        logger.warning("No language model. Run: uv run python scripts/download_model.py")
+    except Exception:
+        logger.exception("The language model could not be loaded")
 
 
 @asynccontextmanager
@@ -22,6 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield  # tests process resumes themselves, one step at a time
         return
     app.state.worker.start()
+    Thread(target=_warm_up, args=[app.state.language_model], daemon=True).start()
     yield
     app.state.worker.stop()
 
@@ -43,6 +59,7 @@ def create_app() -> FastAPI:
     )
     app.state.login_failures = RateLimiter(auth.FAILURE_WINDOW_SECONDS)
     app.state.worker = ResumeWorker()
+    app.state.language_model = SentenceModel(get_settings().model_dir)
     app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_REQUEST_BYTES)
     app.add_exception_handler(RequestValidationError, validation_error)
     app.include_router(health.router, prefix="/api/v1")
@@ -50,6 +67,7 @@ def create_app() -> FastAPI:
     app.include_router(resumes.router, prefix="/api/v1")
     app.include_router(candidates.router, prefix="/api/v1")
     app.include_router(jobs.router, prefix="/api/v1")
+    app.include_router(matching.router, prefix="/api/v1")
     return app
 
 

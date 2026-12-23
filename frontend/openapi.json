@@ -1426,6 +1426,356 @@
           }
         }
       }
+    },
+    "/api/v1/jobs/{job_id}/matches": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Match Candidates",
+        "description": "Score the candidates whose score is missing or out of date, then return the ranking.",
+        "operationId": "match_candidates_api_v1_jobs__job_id__matches_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "List Matches",
+        "operationId": "list_matches_api_v1_jobs__job_id__matches_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Get Match",
+        "description": "One score with the evidence behind every part of it.",
+        "operationId": "get_match_api_v1_matches__match_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/scoring": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Get Scoring",
+        "operationId": "get_scoring_api_v1_settings_scoring_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoringSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Change Scoring",
+        "description": "Change the weights. Existing scores are then out of date until the next match.",
+        "operationId": "change_scoring_api_v1_settings_scoring_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoringWeights"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoringSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1824,6 +2174,77 @@
         "title": "CandidateUpdate",
         "description": "Only the fields that are sent are changed. A list replaces the whole list."
       },
+      "ClosestText": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "resume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume"
+          },
+          "similarity": {
+            "type": "number",
+            "title": "Similarity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement",
+          "resume",
+          "similarity"
+        ],
+        "title": "ClosestText"
+      },
+      "ComponentName": {
+        "type": "string",
+        "enum": [
+          "skills",
+          "semantic",
+          "experience",
+          "tfidf"
+        ],
+        "title": "ComponentName"
+      },
+      "ComponentScore": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/ComponentName"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "From 0 to 1, or empty when the job gives this part nothing to measure"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight",
+            "description": "The share of the total this part had, from 0 to 1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "score",
+          "weight"
+        ],
+        "title": "ComponentScore"
+      },
       "Confidence": {
         "type": "string",
         "enum": [
@@ -2065,6 +2486,62 @@
         ],
         "title": "Evidence",
         "description": "Where a value came from. `evidence` is the matching text in the resume."
+      },
+      "ExperienceCheck": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "required",
+              "preferred"
+            ],
+            "title": "Importance"
+          },
+          "needed_years": {
+            "type": "number",
+            "title": "Needed Years"
+          },
+          "relevant_years": {
+            "type": "number",
+            "title": "Relevant Years"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleCheck"
+            },
+            "type": "array",
+            "title": "Roles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement",
+          "importance",
+          "needed_years",
+          "relevant_years",
+          "roles"
+        ],
+        "title": "ExperienceCheck"
+      },
+      "ExperienceDetail": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ExperienceCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checks"
+        ],
+        "title": "ExperienceDetail"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2329,6 +2806,234 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "MatchDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "job_title": {
+            "type": "string",
+            "title": "Job Title"
+          },
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Candidate Id"
+          },
+          "candidate_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Name"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "Relevance to the job description, from 0 to 1"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ComponentScore"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence",
+            "description": "How much information there was. Not a probability"
+          },
+          "confidence_reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "empty_resume",
+                "few_skills_requested",
+                "unchecked_requirements",
+                "unclear_resume",
+                "missing_dates",
+                "approximate_dates",
+                "component_not_applicable"
+              ]
+            },
+            "type": "array",
+            "title": "Confidence Reasons"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/ScoringWeights",
+            "description": "The weights chosen when this was calculated"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/SkillsDetail"
+          },
+          "semantic": {
+            "$ref": "#/components/schemas/SemanticDetail"
+          },
+          "experience": {
+            "$ref": "#/components/schemas/ExperienceDetail"
+          },
+          "tfidf": {
+            "$ref": "#/components/schemas/TfidfDetail"
+          },
+          "is_outdated": {
+            "type": "boolean",
+            "title": "Is Outdated",
+            "description": "True when something changed since this was calculated"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "job_id",
+          "job_title",
+          "candidate_id",
+          "candidate_name",
+          "score",
+          "components",
+          "confidence",
+          "confidence_reasons",
+          "weights",
+          "skills",
+          "semantic",
+          "experience",
+          "tfidf",
+          "is_outdated",
+          "created_at"
+        ],
+        "title": "MatchDetail"
+      },
+      "MatchList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MatchSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates",
+            "description": "How many candidates you have, scored or not"
+          },
+          "to_score": {
+            "type": "integer",
+            "title": "To Score",
+            "description": "Candidates whose score is missing or out of date"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/ScoringWeights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "candidates",
+          "to_score",
+          "weights"
+        ],
+        "title": "MatchList"
+      },
+      "MatchSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Candidate Id"
+          },
+          "candidate_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Name"
+          },
+          "latest_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Title"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "Relevance to the job description, from 0 to 1"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ComponentScore"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence",
+            "description": "How much information there was. Not a probability"
+          },
+          "required_skills": {
+            "type": "integer",
+            "title": "Required Skills"
+          },
+          "required_skills_found": {
+            "type": "integer",
+            "title": "Required Skills Found"
+          },
+          "is_outdated": {
+            "type": "boolean",
+            "title": "Is Outdated",
+            "description": "True when something changed since this was calculated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "candidate_id",
+          "candidate_name",
+          "latest_title",
+          "score",
+          "components",
+          "confidence",
+          "required_skills",
+          "required_skills_found",
+          "is_outdated"
+        ],
+        "title": "MatchSummary"
       },
       "RegisterRequest": {
         "properties": {
@@ -2657,6 +3362,148 @@
         ],
         "title": "ResumeStatus"
       },
+      "RoleCheck": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "counts": {
+            "type": "number",
+            "title": "Counts"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "skill",
+              "skill_title",
+              "job_title",
+              "related_job_title",
+              "unrelated"
+            ],
+            "title": "Reason"
+          },
+          "match": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "company",
+          "months",
+          "counts",
+          "reason",
+          "match"
+        ],
+        "title": "RoleCheck"
+      },
+      "ScoringSettingsResponse": {
+        "properties": {
+          "weights": {
+            "$ref": "#/components/schemas/ScoringWeights"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/ScoringWeights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weights",
+          "defaults"
+        ],
+        "title": "ScoringSettingsResponse"
+      },
+      "ScoringWeights": {
+        "properties": {
+          "skills": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Skills"
+          },
+          "semantic": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Semantic"
+          },
+          "experience": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Experience"
+          },
+          "tfidf": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Tfidf"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skills",
+          "semantic",
+          "experience",
+          "tfidf"
+        ],
+        "title": "ScoringWeights",
+        "description": "Percentages that add up to 100. A starting point, not validated hiring criteria."
+      },
+      "SemanticDetail": {
+        "properties": {
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/ClosestText"
+            },
+            "type": "array",
+            "title": "Pairs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pairs"
+        ],
+        "title": "SemanticDetail"
+      },
       "SessionResponse": {
         "properties": {
           "access_token": {
@@ -2685,6 +3532,70 @@
           "user"
         ],
         "title": "SessionResponse"
+      },
+      "SharedTerm": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "share"
+        ],
+        "title": "SharedTerm"
+      },
+      "SkillCheck": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "required",
+              "preferred"
+            ],
+            "title": "Importance"
+          },
+          "found": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement",
+          "importance",
+          "found",
+          "evidence"
+        ],
+        "title": "SkillCheck"
       },
       "SkillResponse": {
         "properties": {
@@ -2737,6 +3648,22 @@
         ],
         "title": "SkillResponse"
       },
+      "SkillsDetail": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/SkillCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checks"
+        ],
+        "title": "SkillsDetail"
+      },
       "Source": {
         "type": "string",
         "enum": [
@@ -2745,6 +3672,22 @@
         ],
         "title": "Source",
         "description": "Whether a value came from a document or from the recruiter."
+      },
+      "TfidfDetail": {
+        "properties": {
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/SharedTerm"
+            },
+            "type": "array",
+            "title": "Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "terms"
+        ],
+        "title": "TfidfDetail"
       },
       "UploadProblem": {
         "properties": {

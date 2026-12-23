@@ -15,7 +15,7 @@ router = APIRouter(prefix="/jobs", tags=["jobs"], responses={401: {"model": Erro
 NOT_FOUND = {404: {"model": ErrorResponse}}
 
 
-def _own_job(db: DbSession, user: CurrentUser, job_id: uuid.UUID, *, change: bool = False) -> Job:
+def own_job(db: DbSession, user: CurrentUser, job_id: uuid.UUID, *, change: bool = False) -> Job:
     query = select(Job).where(Job.id == job_id, Job.owner_id == user.id)
     # Changes wait for each other, so two at once cannot leave a mix of both.
     job = db.scalar(query.with_for_update() if change else query)
@@ -50,26 +50,26 @@ def create_job(data: JobCreate, user: CurrentUser, db: DbSession) -> JobDetail:
 
 @router.get("/{job_id}", responses=NOT_FOUND)
 def get_job(job_id: uuid.UUID, user: CurrentUser, db: DbSession) -> JobDetail:
-    return jobs.detail(db, _own_job(db, user, job_id))
+    return jobs.detail(db, own_job(db, user, job_id))
 
 
 @router.patch("/{job_id}", responses=NOT_FOUND)
 def edit_job(job_id: uuid.UUID, changes: JobUpdate, user: CurrentUser, db: DbSession) -> JobDetail:
     """Change the title, description or status. Requirements stay as they are."""
-    job = _own_job(db, user, job_id, change=True)
+    job = own_job(db, user, job_id, change=True)
     jobs.update(db, job, changes)
     return jobs.detail(db, job)
 
 
 @router.delete("/{job_id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
 def delete_job(job_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
-    jobs.delete(db, _own_job(db, user, job_id, change=True))
+    jobs.delete(db, own_job(db, user, job_id, change=True))
 
 
 @router.post("/{job_id}/analyze", responses=NOT_FOUND)
 def analyze_job(job_id: uuid.UUID, user: CurrentUser, db: DbSession) -> JobDetail:
     """Read the description again. This replaces all requirements, including edited ones."""
-    job = _own_job(db, user, job_id, change=True)
+    job = own_job(db, user, job_id, change=True)
     jobs.analyze(db, job)
     return jobs.detail(db, job)
 
@@ -79,7 +79,7 @@ def replace_requirements(
     job_id: uuid.UUID, data: RequirementsUpdate, user: CurrentUser, db: DbSession
 ) -> JobDetail:
     """Correct the requirements. Changed ones are marked as edited; their evidence is kept."""
-    job = _own_job(db, user, job_id, change=True)
+    job = own_job(db, user, job_id, change=True)
     try:
         jobs.replace_requirements(db, job, data.requirements)
     except jobs.UnknownRequirementError:

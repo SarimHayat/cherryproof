@@ -51,6 +51,7 @@ function JobView({ job }: { job: Job }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
+          {job.status !== "draft" && <ButtonLink to="matches">Matches</ButtonLink>}
           <Button
             variant={job.status === "draft" ? "primary" : "outline"}
             busy={edit.isPending}

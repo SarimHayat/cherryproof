@@ -4,12 +4,12 @@ Last updated: 2026-12-23
 
 | Phase | Status |
 |---|---|
-| 1. Setup and database schema | Built; CI has not run yet |
-| 2. Backend foundation and authentication | Built; CI has not run yet |
-| 3. Resume upload and extraction | Built; CI has not run yet |
-| 4. Job description processing | Built; CI has not run yet |
-| 5. Matching engine | Next |
-| 6. Candidate management | Not started |
+| 1. Setup and database schema | Built; CI passed on 2026-12-23 |
+| 2. Backend foundation and authentication | Built; CI passed on 2026-12-23 |
+| 3. Resume upload and extraction | Built; CI passed on 2026-12-23 |
+| 4. Job description processing | Built; CI passed on 2026-12-23 |
+| 5. Matching engine | Built; not yet run in CI |
+| 6. Candidate management | Next |
 | 7. Dashboard and analytics | Not started |
 | 8. AI assistant | Not started |
 | 9. Evaluation and security review | Not started |
@@ -56,10 +56,24 @@ Last updated: 2026-12-23
 - 452 automated tests in the project: 155 backend, 46 frontend and 251 NLP.
 - Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the job page and the requirements editor.
 
+## Completed in Phase 5
+
+- A matching engine in plain Python that runs without the web app, a database or a paid AI service. It compares skills, meaning, relevant experience and shared words.
+- Experience counts only the time in relevant jobs, gives a reason for each job, and counts overlapping months once.
+- Every score can be traced: score, weight and points for each part, the resume line behind each skill, and what was not found.
+- A confidence level with its reasons, based on how much information there was.
+- Scoring weights that each recruiter can change. They must add up to 100%.
+- Only new or changed candidates are scored again. Outdated scores are marked.
+- Names, contact details, location, employers, schools and education dates are left out. A test changes them all and expects exactly the same score.
+- Cached language model vectors belong to a job or candidate and are deleted with it (migration 0004).
+- Screens for the ranking, the explanation of one score and the weights.
+- Measured on the development machine: 204 candidates scored in 9 seconds with two runs and an edit at the same time, and in about 1 second when only the calculation is repeated.
+- 536 automated tests in the project: 181 backend, 62 frontend and 293 NLP.
+- Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the ranking and the explanation.
+
 ## Outstanding
 
-- **CI has never run.** It needs the repository to be pushed to GitHub.
-- The recruiter's scoring weights need a place in the schema. This will be a small migration in Phase 5.
+- CI has not run on Phase 5 yet. It has a new step that downloads the language model.
 - The benchmark needs about 200 resume-job pairs labelled by the project owner before Phase 9, without looking at any scores.
 - Docker cannot be tested on the development machine. It will be built and tested in CI in Phase 10.
 
@@ -71,7 +85,16 @@ Last updated: 2026-12-23
 - Registration reveals whether an email already has an account, and is not rate limited. Fixing the first needs email verification.
 - Behind a proxy (Phase 10), the API must be told to trust it, or all visitors will share one address for sign-in limits.
 
-- The database does not check that a job and candidate in one match belong to the same recruiter. The service layer must check this, with tests, from Phase 3 onwards.
+- The database does not check that a job and candidate in one match belong to the same recruiter. The matching service only ever loads the recruiter's own, and tests cover this.
+- **Matching accuracy has not been measured.** The sample resumes and jobs rank as expected, but they were written for this project. Phase 9 compares the methods on hand-labelled pairs.
+- The default weights, the 75/25 split between required and preferred skills, and the similarity limits for relevant experience are starting points without scientific support.
+- Similarity between job titles is imperfect. "Data Analyst" is close to "Data Scientist", but "BI Developer" is not recognised as related. The reason for each decision is shown so the recruiter can disagree.
+- Unrelated texts still get a similarity of about 10 to 30%, so an unrelated resume scores around 10% and not zero.
+- "Not found in the resume" means the rules did not find the skill. The person may still have it.
+- Education requirements only affect the Meaning part. There is no separate check of degrees.
+- Names and similar details are left out of scoring, but hints can remain in free text, such as a language someone speaks.
+- Every candidate is compared with a job. Choosing who applied to which job is part of Phase 6.
+- Earlier scores are kept in the database, but no screen shows them yet.
 - **Extraction accuracy has not been measured.** The sample resumes and the rules have the same author, so good results on the samples say little about real resumes. Measuring it is part of Phase 9.
 - The same is true of job descriptions: the rules were tested on postings written for this project, so their accuracy on real ones is unknown. The recruiter's review is a necessary step, not a formality.
 - Job descriptions are English only and must be pasted as text. Files cannot be uploaded.
@@ -87,7 +110,6 @@ Last updated: 2026-12-23
 - The background worker assumes one API process. Running several needs a different way to recover interrupted files.
 - Download managers such as Internet Download Manager take over PDF downloads in the browser. The app detects this and says so.
 - `uvicorn --reload` can stop at "Reloading..." on Windows. This also happens with an empty app, so it is not caused by TalentMatch.
-- Embeddings are cached by text, not linked to a candidate, so the service layer must remove them when a candidate is deleted.
 - NLP tests are slow the first time after installation because large libraries load from disk.
 
 ## Known bugs

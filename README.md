@@ -2,7 +2,7 @@
 
 An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
 
-> **In development.** Phases 1 to 4 of 10 are built: the database, accounts and sign-in, and turning resumes and job descriptions into structured details you can check and correct. Matching candidates to jobs does not exist yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> **In development.** Phases 1 to 5 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, and matching candidates to jobs with an explained score. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
@@ -64,14 +64,20 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
 
    Without this file everything else works, and scanned resumes are reported as needing OCR.
 
-5. Start the database and create the tables. Run the second command again after every update:
+5. Download the language model that compares meanings (90 MB). It runs on your own computer:
+
+   ```powershell
+   uv run python scripts/download_model.py
+   ```
+
+6. Start the database and create the tables. Run the second command again after every update:
 
    ```powershell
    .\scripts\db.ps1 start
    uv run alembic -c backend/alembic.ini upgrade head
    ```
 
-6. Start the API:
+7. Start the API:
 
    ```powershell
    uv run uvicorn app.main:app
@@ -79,7 +85,7 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
 
    Press Ctrl+C to stop it. While changing backend code you can add `--reload`, but on Windows uvicorn sometimes stops at "Reloading...". If it does, press Ctrl+C and start it again.
 
-7. In a second terminal, start the user interface, then open <http://localhost:5173>:
+8. In a second terminal, start the user interface, then open <http://localhost:5173>:
 
    ```powershell
    Set-ExecutionPolicy -Scope Process Bypass -Force
@@ -111,6 +117,7 @@ Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy th
 | `TALENTMATCH_SESSION_DAYS` | Days until a user must sign in again. Default 7 |
 | `TALENTMATCH_STORAGE_DIR` | Where uploaded files are kept. Default `storage`, which Git ignores |
 | `TALENTMATCH_TESSDATA_DIR` | Folder with the OCR language file. Default `.local/tessdata` |
+| `TALENTMATCH_MODEL_DIR` | Folder with the language model. Default `.local/models/all-MiniLM-L6-v2` |
 | `TALENTMATCH_MAX_UPLOAD_MB` | Largest accepted resume. Default 10 |
 | `TALENTMATCH_MAX_FILES_PER_UPLOAD` | Most resumes in one upload. Default 20 |
 | `TALENTMATCH_PARSE_TIMEOUT_SECONDS` | Time allowed to read one resume. Default 120 |
@@ -124,7 +131,7 @@ npm --prefix frontend test
 npm --prefix frontend run lint
 ```
 
-The database must be running for `pytest`.
+The database must be running for `pytest`, and the language model must be downloaded.
 
 After changing an API endpoint, update the frontend's types:
 
@@ -161,6 +168,23 @@ Resume text is only ever treated as data. No language model is involved.
 5. Every job starts as a draft. The recruiter corrects the requirements, then opens the job.
 6. Changing the description later never changes the requirements silently. The app says they may be out of date and offers to read them again.
 
+## How candidates are matched
+
+Open a job, choose **Matches**, then **Match candidates**. Each score is made up of four parts, and every part is shown with its evidence:
+
+| Part | Default weight | How it is calculated |
+|---|---|---|
+| Skills | 40% | The share of requested skills the resume shows. When a job has both kinds, required skills decide 75% and preferred skills 25% |
+| Meaning | 35% | A small language model (all-MiniLM-L6-v2) finds the closest resume text for the job title and each requirement. The similarities are averaged |
+| Relevant experience | 25% | Years in relevant jobs, divided by the years asked for. A job counts in full, for half, or not at all, with the reason shown. Months in two jobs at once count once |
+| Shared words | 0% | TF-IDF, a classic method, shown for comparison |
+
+- **The weights are a starting point, not validated hiring criteria.** Each recruiter can change them under Scoring weights.
+- When a job gives a part nothing to measure, its weight is shared among the others. It is never shown as zero.
+- Names, contact details, location, employers, schools and education dates are not used. A test changes all of them and checks that the score stays exactly the same.
+- A change to a job, candidate or weight marks the affected scores as out of date. Only those are calculated again, and earlier results are kept in the database.
+- The language model runs locally. No resume text leaves your computer.
+
 ## Documentation
 
 - [Design](docs/design/design.md): matching method, schema, API and limitations
@@ -169,3 +193,5 @@ Resume text is only ever treated as data. No language model is involved.
 ## License
 
 [AGPL-3.0](LICENSE), chosen because the PDF library PyMuPDF uses the same license.
+
+The TF-IDF word list is based on the O*NET 31.1 Database (CC BY 4.0). See the [attribution](nlp/talentmatch_nlp/data/README.md).

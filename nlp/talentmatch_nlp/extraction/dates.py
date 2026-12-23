@@ -76,7 +76,7 @@ def _month_number(day: date) -> int:
     return day.year * 12 + day.month
 
 
-def _span(dates: DateRange, today: date) -> tuple[int, int] | None:
+def month_span(dates: DateRange, today: date) -> tuple[int, int] | None:
     """First month worked, and the month after the last one."""
     if dates.start is None or (dates.end is None and not dates.is_current):
         return None
@@ -89,14 +89,14 @@ def _span(dates: DateRange, today: date) -> tuple[int, int] | None:
 
 def role_months(dates: DateRange, today: date) -> int | None:
     """Length of one job in months, or None when the dates do not say."""
-    span = _span(dates, today)
+    span = month_span(dates, today)
     return span[1] - span[0] if span else None
 
 
 def months_worked(ranges: Iterable[DateRange], today: date) -> int:
     """Total months across jobs, counting overlapping months once."""
     total, reached = 0, 0
-    for start, end in sorted(span for dates in ranges if (span := _span(dates, today))):
+    for start, end in sorted(span for dates in ranges if (span := month_span(dates, today))):
         total += max(0, end - max(start, reached))
         reached = max(reached, end)
     return total

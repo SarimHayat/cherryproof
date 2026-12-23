@@ -1,4 +1,4 @@
-from talentmatch_nlp.extraction.dates import DateRange, months_worked, role_months
+from talentmatch_nlp.extraction.dates import DateRange, month_span, months_worked, role_months
 from talentmatch_nlp.extraction.job import JobProfile, Requirement, analyze_job, protected_lines
 from talentmatch_nlp.extraction.profile import (
     Education,
@@ -24,6 +24,7 @@ __all__ = [
     "canonical_skill",
     "extract_profile",
     "mentions_protected_characteristic",
+    "month_span",
     "months_worked",
     "protected_lines",
     "role_months",

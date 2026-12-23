@@ -12,6 +12,7 @@ from app.models import (
     CandidateSkill,
     DatePrecision,
     Education,
+    MatchResult,
     Source,
     WorkExperience,
 )
@@ -26,7 +27,7 @@ from app.schemas.candidates import (
 )
 from app.schemas.dates import precision_of, to_date, to_partial
 from app.schemas.resumes import ResumeResponse
-from app.services import audit, storage
+from app.services import audit, stale, storage
 from app.services import skills as skill_service
 from app.services.resumes import CONTACT_FIELDS
 
@@ -35,17 +36,17 @@ class UnknownEntryError(Exception):
     """An edit named an entry that is not part of this candidate."""
 
 
-def _today() -> date:
+def today() -> date:
     return datetime.now(UTC).date()
 
 
-def _range(job: WorkExperience) -> DateRange:
+def date_range(job: WorkExperience) -> DateRange:
     return DateRange(
         job.start_date, job.end_date, job.is_current, job.date_precision or DatePrecision.MONTH
     )
 
 
-def _newest_first(items: list) -> list:
+def newest_first(items: list) -> list:
     """Current first, then by end date. Undated entries go last."""
 
     def order(item):
@@ -56,9 +57,9 @@ def _newest_first(items: list) -> list:
 
 
 def _experience(jobs: list[WorkExperience], today: date) -> dict[str, int | bool]:
-    counted = [job for job in jobs if role_months(_range(job), today)]
+    counted = [job for job in jobs if role_months(date_range(job), today)]
     return {
-        "total_months": months_worked(map(_range, jobs), today),
+        "total_months": months_worked(map(date_range, jobs), today),
         "total_is_approximate": any(job.date_precision == DatePrecision.YEAR for job in counted),
     }
 
@@ -80,7 +81,7 @@ def list_page(
 
 
 def _summary(candidate: Candidate) -> CandidateSummary:
-    jobs = _newest_first(candidate.work_experience)
+    jobs = newest_first(candidate.work_experience)
     return CandidateSummary(
         id=candidate.id,
         full_name=candidate.full_name,
@@ -88,14 +89,14 @@ def _summary(candidate: Candidate) -> CandidateSummary:
         latest_title=jobs[0].title if jobs else None,
         latest_company=jobs[0].company if jobs else None,
         skills=sorted((item.skill.name for item in candidate.skills), key=str.lower),
-        **_experience(jobs, _today()),
+        **_experience(jobs, today()),
         created_at=candidate.created_at,
     )
 
 
 def detail(db: Session, candidate: Candidate) -> CandidateDetail:
-    today = _today()
-    jobs = _newest_first(candidate.work_experience)
+    now = today()
+    jobs = newest_first(candidate.work_experience)
     same_email = []
     if candidate.email:
         same_email = db.scalars(
@@ -129,7 +130,7 @@ def detail(db: Session, candidate: Candidate) -> CandidateDetail:
                 end=to_partial(item.end_date, item.date_precision),
                 **origin(item),
             )
-            for item in _newest_first(candidate.education)
+            for item in newest_first(candidate.education)
         ],
         work_experience=[
             WorkResponse(
@@ -140,12 +141,12 @@ def detail(db: Session, candidate: Candidate) -> CandidateDetail:
                 end=to_partial(job.end_date, job.date_precision),
                 is_current=job.is_current,
                 description=job.description,
-                months=role_months(_range(job), today),
+                months=role_months(date_range(job), now),
                 **origin(job),
             )
             for job in jobs
         ],
-        **_experience(jobs, today),
+        **_experience(jobs, now),
         resumes=[ResumeResponse.model_validate(resume) for resume in candidate.resumes],
         same_email=[CandidateLink(id=other.id, full_name=other.full_name) for other in same_email],
         created_at=candidate.created_at,
@@ -188,6 +189,8 @@ def edit(db: Session, candidate: Candidate, changes: CandidateUpdate) -> None:
             WorkExperience,
             ("title", "company", "is_current", "description"),
         )
+    if sent & {"summary", "skills", "work_experience", "education", "full_name"}:
+        stale.mark_scores(db, MatchResult.candidate_id == candidate.id)
     audit.record(db, candidate.owner_id, "candidate.edited", candidate.id)
     db.commit()
 

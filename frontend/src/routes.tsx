@@ -11,9 +11,12 @@ import { EditJobPage, NewJobPage } from "@/pages/JobFormPages";
 import { JobPage } from "@/pages/JobPage";
 import { JobsPage } from "@/pages/JobsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { MatchesPage } from "@/pages/MatchesPage";
+import { MatchPage } from "@/pages/MatchPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { ResumesPage } from "@/pages/ResumesPage";
+import { ScoringPage } from "@/pages/ScoringPage";
 
 export const routes: RouteObject[] = [
   {
@@ -29,6 +32,9 @@ export const routes: RouteObject[] = [
           { path: "/jobs/:id", element: <JobPage /> },
           { path: "/jobs/:id/edit", element: <EditJobPage /> },
           { path: "/jobs/:id/requirements", element: <EditRequirementsPage /> },
+          { path: "/jobs/:id/matches", element: <MatchesPage /> },
+          { path: "/matches/:id", element: <MatchPage /> },
+          { path: "/settings/scoring", element: <ScoringPage /> },
           { path: "/candidates", element: <CandidatesPage /> },
           { path: "/candidates/:id", element: <CandidatePage /> },
           { path: "/candidates/:id/edit", element: <EditCandidatePage /> },

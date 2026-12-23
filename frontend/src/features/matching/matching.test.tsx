@@ -1,0 +1,270 @@
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { failure, fakeApi, session } from "@/test/fakeApi";
+import { open } from "@/test/open";
+import type { MatchDetail, MatchList, MatchSummary } from "./api";
+
+const weights = { skills: 40, semantic: 35, experience: 25, tfidf: 0 };
+const job = {
+  id: "j1",
+  title: "Data Analyst",
+  description: "SQL",
+  status: "open",
+  requirements: [],
+  requirements_outdated: false,
+  left_out: [],
+  created_at: "2026-12-23T00:00:00Z",
+};
+const components: MatchSummary["components"] = [
+  { name: "skills", score: 0.5, weight: 0.4 },
+  { name: "semantic", score: 0.6, weight: 0.35 },
+  { name: "experience", score: 1, weight: 0.25 },
+  { name: "tfidf", score: 0.2, weight: 0 },
+];
+const priya: MatchSummary = {
+  id: "m1",
+  candidate_id: "c1",
+  candidate_name: "Priya Nair",
+  latest_title: "Senior Data Analyst",
+  score: 0.66,
+  components,
+  confidence: "medium",
+  required_skills: 2,
+  required_skills_found: 1,
+  is_outdated: false,
+};
+const detail: MatchDetail = {
+  id: "m1",
+  job_id: "j1",
+  job_title: "Data Analyst",
+  candidate_id: "c1",
+  candidate_name: "Priya Nair",
+  score: 0.66,
+  components,
+  confidence: "medium",
+  confidence_reasons: ["approximate_dates"],
+  weights,
+  skills: {
+    checks: [
+      { requirement: "SQL or MySQL", importance: "required", found: "SQL", evidence: "Wrote SQL reports" },
+      { requirement: "Python", importance: "required", found: null, evidence: null },
+      { requirement: "dbt", importance: "preferred", found: "dbt", evidence: null },
+    ],
+  },
+  semantic: {
+    pairs: [{ requirement: "Build dashboards", resume: "Designed reports", similarity: 0.62 }],
+  },
+  experience: {
+    checks: [
+      {
+        requirement: "3+ years of SQL",
+        importance: "required",
+        needed_years: 3,
+        relevant_years: 2.5,
+        roles: [
+          { title: "Analyst", company: "Contoso", months: 24, counts: 1, reason: "skill", match: "SQL" },
+          { title: "Reporter", company: null, months: 12, counts: 0.5, reason: "related_job_title", match: "Data Analyst" },
+          { title: "Barista", company: "Cafe", months: null, counts: 0, reason: "unrelated", match: null },
+        ],
+      },
+    ],
+  },
+  tfidf: { terms: [{ term: "dashboards", share: 1 }] },
+  is_outdated: false,
+  created_at: "2026-12-23T00:00:00Z",
+};
+
+const list = (changes: Partial<MatchList> = {}) => () =>
+  Response.json({ items: [priya], total: 1, candidates: 1, to_score: 0, weights, ...changes });
+const shown = {
+  "POST /auth/refresh": () => session(),
+  "GET /jobs/j1": () => Response.json(job),
+  "GET /jobs/j1/matches": list(),
+  "GET /matches/m1": () => Response.json(detail),
+  "GET /settings/scoring": () => Response.json({ weights, defaults: weights }),
+};
+const section = (name: string) =>
+  within(screen.getByRole("heading", { name }).closest("section")!);
+
+describe("the ranking", () => {
+  it("shows each score with its parts and says what it is not", async () => {
+    fakeApi(shown);
+    open("/jobs/j1/matches");
+    const row = within((await screen.findByRole("link", { name: "Priya Nair" })).closest("li")!);
+    expect(row.getByText("66%")).toBeVisible();
+    expect(row.getByText("1 of 2 required skills found")).toBeVisible();
+    expect(row.getByText("Relevant experience")).toHaveTextContent("Relevant experience 100%");
+    expect(row.queryByText(/Shared words/)).not.toBeInTheDocument();
+    expect(screen.getByText(/not hiring recommendations/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Match|Update/ })).not.toBeInTheDocument();
+  });
+
+  it("scores candidates and then shows the result", async () => {
+    let scored = false;
+    const calls = fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": () =>
+        scored ? list()() : list({ items: [], total: 0, to_score: 1 })(),
+      "POST /jobs/j1/matches": () => {
+        scored = true;
+        return list()();
+      },
+    });
+    const { user } = open("/jobs/j1/matches");
+    expect(await screen.findByText(/1 candidate ready/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Match candidates" }));
+    expect(await screen.findByRole("link", { name: "Priya Nair" })).toBeVisible();
+    expect(calls.filter((call) => call.endpoint === "POST /jobs/j1/matches")).toHaveLength(1);
+  });
+
+  it("marks old scores and offers to update them", async () => {
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": list({ items: [{ ...priya, is_outdated: true }], to_score: 1 }),
+    });
+    open("/jobs/j1/matches");
+    expect(await screen.findByText("Out of date")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Update scores" })).toBeVisible();
+  });
+
+  it("explains why matching failed and lets the recruiter try again", async () => {
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": list({ items: [], total: 0, to_score: 1 }),
+      "POST /jobs/j1/matches": () => failure(409, "This job has nothing to measure."),
+    });
+    const { user } = open("/jobs/j1/matches");
+    await user.click(await screen.findByRole("button", { name: "Match candidates" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("nothing to measure");
+    expect(screen.getByRole("button", { name: "Match candidates" })).toBeEnabled();
+  });
+
+  it.each([
+    ["draft", {}, "Check requirements", "/jobs/j1"],
+    ["closed", {}, "See job", "/jobs/j1"],
+    ["open", { candidates: 0, to_score: 0 }, "Upload resumes", "/resumes"],
+  ])("a %s job without scores says what to do first", async (status, changes, name, href) => {
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1": () => Response.json({ ...job, status }),
+      "GET /jobs/j1/matches": list({ items: [], total: 0, to_score: 1, ...changes }),
+    });
+    open("/jobs/j1/matches");
+    const links = await screen.findAllByRole("link", { name });
+    expect(links.at(-1)).toHaveAttribute("href", href);
+    expect(screen.queryByRole("button", { name: "Match candidates" })).not.toBeInTheDocument();
+  });
+
+  it("can be opened from the job", async () => {
+    fakeApi(shown);
+    const { user } = open("/jobs/j1");
+    await user.click(await screen.findByRole("link", { name: "Matches" }));
+    expect(await screen.findByRole("heading", { name: "Matches for Data Analyst" })).toBeVisible();
+  });
+});
+
+describe("one match", () => {
+  it("shows how the total is made up", async () => {
+    fakeApi(shown);
+    open("/matches/m1");
+    const row = (name: string) =>
+      within(table.getByRole("rowheader", { name }).closest("tr")!)
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent);
+    const table = within(await screen.findByRole("table"));
+    expect(row("Skills")).toEqual(["50%", "40%", "20.0"]);
+    expect(row("Relevant experience")).toEqual(["100%", "25%", "25.0"]);
+    expect(row("Shared words")).toEqual(["20%", "0%", "0.0"]);
+    expect(screen.getByText("Some gaps")).toBeVisible();
+    expect(screen.getByText(/gives only years/)).toBeVisible();
+  });
+
+  it("shows the evidence for skills, and which ones are missing", async () => {
+    fakeApi(shown);
+    open("/matches/m1");
+    await screen.findByRole("table");
+    const skills = section("Skills");
+    expect(skills.getByText("Required: 1 of 2 found")).toBeVisible();
+    expect(skills.getByText("Found SQL")).toBeVisible();
+    expect(skills.getByText("Wrote SQL reports")).toBeVisible();
+    expect(skills.getByText("Python").closest("li")).toHaveTextContent("Not found in the resume");
+  });
+
+  it("says which jobs counted as experience and why", async () => {
+    fakeApi(shown);
+    open("/matches/m1");
+    await screen.findByRole("table");
+    const experience = section("Relevant experience");
+    expect(experience.getByText(/2.5 years relevant, 3 years asked/)).toBeVisible();
+    const role = (name: string) => experience.getByText(name).closest("li");
+    expect(role("Analyst, Contoso")).toHaveTextContent("2 yearsCounts in full. It shows SQL.");
+    expect(role("Reporter")).toHaveTextContent("Counts for half");
+    expect(role("Barista, Cafe")).toHaveTextContent("No usable datesDoes not count");
+  });
+
+  it("does not show a zero for a part the job cannot measure", async () => {
+    const parts = components.map((part) =>
+      part.name === "experience" ? { ...part, score: null, weight: 0 } : part,
+    );
+    const match = { ...detail, components: parts, experience: { checks: [] }, is_outdated: true };
+    fakeApi({ ...shown, "GET /matches/m1": () => Response.json(match) });
+    open("/matches/m1");
+    const cell = await screen.findByRole("rowheader", { name: "Relevant experience" });
+    expect(cell.closest("tr")).toHaveTextContent("None");
+    expect(screen.getByText("This job does not ask for a number of years.")).toBeVisible();
+    expect(screen.getByText(/Something has changed/)).toBeVisible();
+  });
+
+  it("explains a match that no longer exists", async () => {
+    fakeApi({ ...shown, "GET /matches/m1": () => failure(404, "Match not found.") });
+    open("/matches/m1");
+    expect(await screen.findByRole("heading", { name: "Match not found" })).toBeVisible();
+  });
+});
+
+describe("scoring weights", () => {
+  const field = (name: string) => screen.getByLabelText(`${name} (%)`);
+
+  it("only saves weights that add up to 100", async () => {
+    const changed = { skills: 50, semantic: 25, experience: 25, tfidf: 0 };
+    const calls = fakeApi({
+      ...shown,
+      "PUT /settings/scoring": () => Response.json({ weights: changed, defaults: weights }),
+    });
+    const { user } = open("/settings/scoring");
+    const save = await screen.findByRole("button", { name: "Save weights" });
+    await user.clear(field("Skills"));
+    expect(screen.getByText("Enter a whole number for every part.")).toBeVisible();
+    await user.type(field("Skills"), "50");
+    expect(screen.getByText(/Total: 110%/)).toBeVisible();
+    expect(save).toBeDisabled();
+    await user.clear(field("Meaning"));
+    await user.type(field("Meaning"), "25");
+    expect(screen.getByText("Total: 100%")).toBeVisible();
+    await user.click(save);
+    expect(await screen.findByText(/Weights saved/)).toBeVisible();
+    expect(calls.at(-1)?.body).toEqual(changed);
+  });
+
+  it("points out a value that is not a whole number", async () => {
+    const calls = fakeApi(shown);
+    const { user } = open("/settings/scoring");
+    await user.type(await screen.findByLabelText("Skills (%)"), ".5");
+    await user.click(screen.getByRole("button", { name: "Save weights" }));
+    expect(await screen.findByText("Use a whole number from 0 to 100.")).toBeVisible();
+    expect(field("Skills")).toBeInvalid();
+    expect(calls.some((call) => call.endpoint.startsWith("PUT"))).toBe(false);
+  });
+
+  it("can go back to the defaults", async () => {
+    const own = { skills: 100, semantic: 0, experience: 0, tfidf: 0 };
+    fakeApi({
+      ...shown,
+      "GET /settings/scoring": () => Response.json({ weights: own, defaults: weights }),
+    });
+    const { user } = open("/settings/scoring");
+    await user.click(await screen.findByRole("button", { name: "Fill in the defaults" }));
+    expect(field("Skills")).toHaveValue("40");
+    expect(field("Meaning")).toHaveValue("35");
+  });
+});

@@ -9,6 +9,7 @@ EXPECTED_TABLES = {
     "job_requirement_skills", "candidates",
     "resumes", "skills", "skill_aliases", "candidate_skills", "education", "work_experience",
     "applications", "embeddings", "match_results", "match_components",
+    "scoring_settings",
 }  # fmt: skip
 
 
