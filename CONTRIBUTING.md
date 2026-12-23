@@ -14,6 +14,7 @@
 - Every new endpoint must require sign-in. A test fails if one does not.
 - Electric blue marks the job side and violet marks the candidate side, throughout the interface.
 - Never use names, photos, age, gender, nationality or other protected characteristics in matching.
-- Do not report a metric that was not measured.
+- Do not report a metric that was not measured, and never change `evaluation/first_run.json`. After changing how documents are read or scored, run `uv run --group evaluation python evaluation/run.py`.
+- GitHub Actions also builds the Docker images and uses the running app. After changing the `Dockerfile`, a `compose` file or `deploy/`, wait for that check.
 
 By contributing, you agree that your work is licensed under AGPL-3.0.

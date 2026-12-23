@@ -1,36 +1,88 @@
 # TalentMatch
 
-An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
+[![CI](https://github.com/SarimHayat/talentmatch/actions/workflows/ci.yml/badge.svg)](https://github.com/SarimHayat/talentmatch/actions/workflows/ci.yml)
 
-> **In development.** Phases 1 to 9 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, finding and comparing candidates, charts about them, an assistant that answers questions from your records, and an evaluation. How well documents are read has been [measured](evaluation/report.md). How well candidates are ranked has not: that needs 200 judgements by hand. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job, and why.
 
-Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
+![A candidate's score for a job, with the resume lines behind it](docs/images/score.png)
+
+*All people and companies in the pictures are invented.*
+
+> **Status:** every feature below works. One thing is still missing: a measurement of how well candidates are ranked, because it needs 200 judgements by hand. See [Evaluation results](#evaluation-results).
+
+## The problem
+
+Recruiters read many resumes for each job. Keyword filters miss people who describe the same skill in other words, and many ranking tools give a number without a reason.
+
+TalentMatch keeps the recruiter in charge. Every score is split into parts, and every part points to the line in the resume behind it. Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
+
+## Key features
+
+- **Reads resumes:** PDF, Word and scanned files become contact details, jobs, education and skills. The source line and a confidence level are kept, and everything can be corrected.
+- **Reads job descriptions:** required and preferred skills, experience and education. Lines about personal characteristics are left out.
+- **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
+- **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
+- **Analytics:** skills, experience, applications and scores, counted from your own data.
+- **Assistant:** answers questions such as "Who knows Python and SQL?" from your records, with links. No language model writes the answers.
+- **Privacy:** everything runs on your own computer or server. Each recruiter sees only their own data, and can delete all of it.
+
+| Ranking | Analytics |
+|---|---|
+| ![Candidates ranked for a job](docs/images/ranking.png) | ![Charts about candidates and jobs](docs/images/analytics.png) |
+
+![The assistant answering a question with links and resume lines](docs/images/assistant.png)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    UI[React app] -->|REST| API[FastAPI backend]
+    Browser[React app in the browser] -->|HTTPS| Web[Caddy web server]
+    Web -->|/api| API[FastAPI backend]
     API --> DB[(PostgreSQL)]
     API --> Files[Private file storage]
     API --> Worker[Background worker]
-    API -.->|question only, optional| Ollama[Ollama]
-    Worker --> NLP[talentmatch_nlp<br/>pure Python engine]
+    API --> NLP[talentmatch_nlp<br/>pure Python engine]
+    Worker --> NLP
     Worker --> DB
-    Bench[Evaluation<br/>planned] --> NLP
+    API -.->|question only, optional| Ollama[Ollama]
+    Bench[Evaluation] --> NLP
 ```
 
-The NLP engine knows nothing about the web app, so the API and the evaluation run exactly the same matching code.
+The engine knows nothing about the web app, so the app and the evaluation run exactly the same code. During development, Vite takes the place of Caddy.
 
 | Folder | Purpose |
 |---|---|
 | `backend/` | REST API, database models and migrations |
 | `nlp/` | Parsing, extraction, matching and evaluation engine |
 | `frontend/` | React user interface |
-| `scripts/` | Local development helpers |
-| `docs/` | Design and implementation plans |
+| `evaluation/` | Benchmark, labelling page, results |
+| `deploy/` | Web server configuration |
+| `scripts/` | Development helpers |
+| `docs/` | Guides, security review and design |
 
-## Installation (Windows)
+## Technology
+
+| Part | Used |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, Recharts |
+| Backend | Python 3.13, FastAPI, SQLAlchemy, Alembic, PostgreSQL 18 |
+| Documents | PyMuPDF with Tesseract OCR, python-docx |
+| Matching | Sentence Transformers (all-MiniLM-L6-v2), scikit-learn, own rules |
+| Quality | pytest, Vitest, Ruff, ESLint, GitHub Actions |
+| Deployment | Docker Compose, Caddy |
+
+## Installation
+
+### With Docker
+
+This works on Windows, macOS and Linux:
+
+1. Copy `.env.example` to `.env`, and set `TALENTMATCH_JWT_SECRET` and `TALENTMATCH_DB_PASSWORD`. The [deployment guide](docs/deployment.md) shows how to make good values.
+2. Run `docker compose up --build --wait`, then open <http://localhost:8080>.
+
+The same guide covers public servers, updates and backups.
+
+### Without Docker, on Windows
 
 You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.astral.sh/uv/), [Node.js 26](https://nodejs.org/) and Git. Everything else is stored inside the project folder.
 
@@ -126,6 +178,96 @@ Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy th
 | `TALENTMATCH_MAX_FILES_PER_UPLOAD` | Most resumes in one upload. Default 20 |
 | `TALENTMATCH_MAX_STORAGE_MB_PER_ACCOUNT` | Room for one account's resumes. Default 2000 |
 | `TALENTMATCH_PARSE_TIMEOUT_SECONDS` | Time allowed to read one resume. Default 120 |
+| `TALENTMATCH_DB_PASSWORD` | Docker only. Password of the database |
+| `TALENTMATCH_PORT` | Docker only. Port on your computer. Default 8080 |
+| `TALENTMATCH_DOMAIN` | Docker only. Your domain name, on a public server |
+
+## API
+
+All addresses start with `/api/v1`. Everything except `/health` and signing in needs an access token. The full documentation is at <http://127.0.0.1:8000/docs> while the API runs in development.
+
+| Address | What it does |
+|---|---|
+| `/health` | Says whether the API and database work |
+| `/auth/...` | Register, sign in and out, change name and password, delete the account |
+| `/resumes` | Upload, list, download, read again and delete resumes |
+| `/candidates` | Search, correct and delete candidates, and see their scores |
+| `/jobs` | Add, change and delete jobs, and read their requirements |
+| `/jobs/{id}/matches` | Score and rank candidates |
+| `/jobs/{id}/comparison` | Compare two to four candidates |
+| `/jobs/{id}/applicants` | Record who applied |
+| `/matches/{id}` | One score with all its evidence |
+| `/settings/scoring` | The weights |
+| `/analytics` | Numbers for the charts |
+| `/assistant/query` | Ask the assistant |
+
+## How matching works
+
+Open a job, choose **Matches**, then **Match candidates**. Each score is made up of four parts, and every part is shown with its evidence:
+
+| Part | Default weight | How it is calculated |
+|---|---|---|
+| Skills | 40% | The share of requested skills the resume shows. When a job has both kinds, required skills decide 75% and preferred skills 25% |
+| Meaning | 35% | A small language model (all-MiniLM-L6-v2) finds the closest resume text for the job title and each requirement. The similarities are averaged |
+| Relevant experience | 25% | Years in relevant jobs, divided by the years asked for. A job counts in full, for half, or not at all, with the reason shown. Months in two jobs at once count once |
+| Shared words | 0% | TF-IDF, a classic method, shown for comparison |
+
+- **The weights are a starting point, not validated hiring criteria.** Each recruiter can change them under Settings.
+- When a job gives a part nothing to measure, its weight is shared among the others. It is never shown as zero.
+- Names, contact details, location, employers, schools and education dates are not used. A test changes all of them and checks that the score stays exactly the same.
+- A change to a job, candidate or weight marks the affected scores as out of date. Only those are calculated again, and earlier results are kept in the database.
+- The language model runs locally. No resume text leaves your computer.
+
+[How the rest works](docs/how-it-works.md): signing in, reading documents, comparing, analytics and the assistant.
+
+## Data science methodology
+
+1. **Structure before scoring.** Rules and a skill dictionary turn documents into fields. Rules were chosen because each result can be traced to a line of text, and no labelled training data was available.
+2. **Two views of similarity.** Exact skills are precise but miss other wordings. Sentence embeddings catch those, but are vague. The score combines both and shows them separately.
+3. **A simple baseline.** TF-IDF is calculated too, so it is visible whether the language model adds anything.
+4. **Measuring fairly.** The benchmark, the answer key and the measuring rules were committed before the software was run on them. The first result is kept, also after improvements.
+5. **Uncertainty.** Ranking results come with 95% intervals. The method was checked with random labels: with only 10 jobs, the intervals are somewhat too narrow, and the report says so.
+
+## Evaluation results
+
+The benchmark has 20 invented resumes and 10 invented jobs.
+
+**Reading documents.** The first run is the fair estimate for new documents of this kind. The rules were then improved using its mistakes, so "Now" is too optimistic. Real resumes are messier, so expect worse.
+
+| Correct | First run | Now |
+|---|---|---|
+| Words of the text | 100% | 100% |
+| Job titles | 79% | 100% |
+| Employers | 58% | 100% |
+| Job dates | 84% | 100% |
+| Degrees | 73% | 91% |
+| Resume skills found | 76% | 95% |
+| Skills correctly marked required or preferred | 77% | 98% |
+
+**Ranking candidates: not measured yet.** A person first judges all 200 pairs of a job and a resume. Then five ways of ranking are compared with a random order.
+
+[Full report](evaluation/report.md) · [Method and limits](evaluation/README.md)
+
+## Limitations
+
+- How well the ranking works is unknown until the labels exist. The default weights are a starting point, not validated hiring criteria.
+- Even on tidy invented resumes, the first run misread 42% of employers. Checking the extracted details is a necessary step.
+- English only. Skills outside the built-in dictionary must be added by hand.
+- Names and similar details are not used in scoring, but free text can still contain hints about them. This has not been tested for fairness.
+- There is no password reset, because there is no email service.
+- One API process only. The app was built for a small team, not for thousands of users.
+- The Docker setup is tested in GitHub Actions, not on a real public server.
+
+The [status page](DEVELOPMENT_STATUS.md) has the complete list.
+
+## Possible improvements
+
+- Label the 200 pairs and publish the ranking results, then repeat the study with real, consented resumes and several recruiters.
+- Compare the rules with a trained extraction model.
+- Test for indirect bias.
+- Password reset and email verification.
+- Shared jobs for teams.
+- Job descriptions as files, and more languages.
 
 ## Tests
 
@@ -145,86 +287,13 @@ uv run python scripts/export_openapi.py
 npm --prefix frontend run api:types
 ```
 
-## How sign-in works
+## More documentation
 
-1. Passwords are hashed with Argon2id. The original is never stored.
-2. Signing in returns a 15-minute access token, which the page keeps in memory only, and a session cookie that page scripts cannot read.
-3. When the access token expires, the page uses the cookie to get another one.
-4. Every request checks that the session is still active, so signing out takes effect immediately.
-5. After 10 failed attempts on one account from one address, sign-in is blocked for up to 15 minutes.
-6. Changing the password in Settings signs out all other devices. Deleting the account removes every job, candidate, score and file.
-
-## How resumes are read
-
-1. An upload is checked by its content, not its name. Exact duplicates, empty, oversized and unsupported files are refused with a reason.
-2. The file is stored under a random name in a private folder. It can only be downloaded through the API by the recruiter who uploaded it.
-3. A background worker reads it in a separate process with a time limit, so a damaged or hostile file cannot stop the app.
-4. Pages without text go through OCR.
-5. Rules find contact details, jobs, dates, education and skills. Each one is saved with the line it came from and a confidence level. Anything not found stays empty.
-6. The recruiter can correct every detail. Corrections are marked as edited, and the original evidence is kept.
-
-Resume text is only ever treated as data. No language model is involved.
-
-## How job descriptions are read
-
-1. The recruiter pastes the description. Rules find the job title, skills, experience, education, responsibilities and other requirements, and keep the sentence each one came from.
-2. A skill is *required* only when the description asks for it. A skill that is only mentioned, for example in the duties, is listed as *preferred* and marked "Check this".
-3. "React or Angular" is kept as one requirement that either skill meets.
-4. Lines about personal characteristics such as age, gender or nationality are left out, and the recruiter is told which ones.
-5. Every job starts as a draft. The recruiter corrects the requirements, then opens the job.
-6. Changing the description later never changes the requirements silently. The app says they may be out of date and offers to read them again.
-
-## How candidates are matched
-
-Open a job, choose **Matches**, then **Match candidates**. Each score is made up of four parts, and every part is shown with its evidence:
-
-| Part | Default weight | How it is calculated |
-|---|---|---|
-| Skills | 40% | The share of requested skills the resume shows. When a job has both kinds, required skills decide 75% and preferred skills 25% |
-| Meaning | 35% | A small language model (all-MiniLM-L6-v2) finds the closest resume text for the job title and each requirement. The similarities are averaged |
-| Relevant experience | 25% | Years in relevant jobs, divided by the years asked for. A job counts in full, for half, or not at all, with the reason shown. Months in two jobs at once count once |
-| Shared words | 0% | TF-IDF, a classic method, shown for comparison |
-
-- **The weights are a starting point, not validated hiring criteria.** Each recruiter can change them under Settings.
-- When a job gives a part nothing to measure, its weight is shared among the others. It is never shown as zero.
-- Names, contact details, location, employers, schools and education dates are not used. A test changes all of them and checks that the score stays exactly the same.
-- A change to a job, candidate or weight marks the affected scores as out of date. Only those are calculated again, and earlier results are kept in the database.
-- The language model runs locally. No resume text leaves your computer.
-
-## How candidates are compared
-
-- Tick two to four candidates, choose **Compare**, and pick a job. Each row is one thing the job asks for, with the resume line that shows it.
-- Only up-to-date scores are compared. If one is missing or out of date, the app asks you to update it first, so nobody is measured with older requirements or weights.
-- Schools are left out of the comparison, as they are in matching.
-- To record who applied, tick candidates and choose **Add to a job**. This does not change any score.
-
-## What the analytics count
-
-- Everything on the Analytics page is counted from your own jobs, candidates, applications and saved scores. If there is nothing to count, the page says so.
-- Skill coverage is the share of scored candidates whose resume shows a required skill. "Not found" means the app did not find it, not that nobody has it.
-- Candidates without usable job dates are left out of the experience chart, and the page says how many.
-- Every chart has a table view with the same numbers.
-
-## How the assistant answers
-
-1. Rules turn the question into a lookup: what is asked, which skills, how many years, which people and which job.
-2. The database answers it. The reply is put together from those records, with links and the resume lines behind them.
-3. If the rules do not understand the question and you have set `TALENTMATCH_OLLAMA_MODEL`, a local language model chooses the lookup instead. The page says when this happened.
-
-- The model never receives resumes, names or jobs from the database, and never writes an answer. So it cannot invent a qualification, and instructions hidden in a resume cannot reach it. What you type yourself is sent to it.
-- To use it, install [Ollama](https://ollama.com), run `ollama pull llama3.2:3b`, and set `TALENTMATCH_OLLAMA_MODEL=llama3.2:3b` in `.env`.
-
-## How it is evaluated
-
-- 20 invented resumes and 10 invented jobs, with an answer key written before the software read them.
-- **Reading:** the first run read every word, but only 58% of employers and 76% of skills were right. The rules were improved afterwards, and the [report](evaluation/report.md) shows both runs and every remaining mistake.
-- **Ranking:** not measured yet. A person judges all 200 pairs of a job and a resume, and then five ways of ranking are compared with a random order.
-- [How it works, and what it cannot show](evaluation/README.md)
-
-## Documentation
-
+- [Running it with Docker](docs/deployment.md)
+- [How it works](docs/how-it-works.md)
 - [Security review](docs/security.md)
-- [Design](docs/design/design.md): matching method, schema, API and limitations
+- [Design](docs/design/design.md)
+- [Development status](DEVELOPMENT_STATUS.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## License

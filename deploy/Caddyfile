@@ -1,0 +1,42 @@
+# Serves the pages and passes /api on to the API. With a domain name as the address, Caddy gets
+# and renews an HTTPS certificate by itself.
+{
+	admin off
+}
+
+{$TALENTMATCH_SITE::80} {
+	root * {$TALENTMATCH_PAGES:/srv}
+	encode zstd gzip
+
+	header {
+		# Only this site's own files can run or load. Pictures of PDF pages are blob addresses.
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=31536000"
+
+	handle /api/* {
+		# A little more than the API's own limit for one upload.
+		request_body {
+			max_size 211MiB
+		}
+		# Replaces any X-Forwarded-For sent by the visitor, so nobody can pretend to be elsewhere.
+		reverse_proxy {$TALENTMATCH_API:api:8000}
+	}
+
+	handle /assets/* {
+		# These names change with their content.
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle {
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

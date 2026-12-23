@@ -87,7 +87,7 @@ Every table has a UUID primary key and timestamps. Foreign keys are indexed. A r
 
 | Area | Endpoints |
 |---|---|
-| Auth | POST register, login, refresh, logout; GET me |
+| Auth | POST register, login, refresh, logout, password, delete-account; GET and PATCH me |
 | Jobs | CRUD; POST analyze; GET and PUT requirements |
 | Resumes | POST upload; GET detail, file and page pictures; POST reprocess |
 | Candidates | GET list with search and filters; GET skills; GET, PATCH, DELETE one; GET matches (jobs and score history) |

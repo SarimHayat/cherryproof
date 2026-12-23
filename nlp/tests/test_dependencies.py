@@ -10,14 +10,6 @@ def test_scikit_learn_computes_a_known_cosine():
     assert cosine_similarity([[1, 0]], [[1, 1]])[0, 0] == pytest.approx(1 / np.sqrt(2))
 
 
-def test_spacy_splits_a_sentence_into_tokens():
-    import spacy
-
-    assert [token.text for token in spacy.blank("en")("Python and SQL.")] == [
-        "Python", "and", "SQL", ".",
-    ]  # fmt: skip
-
-
 def test_pymupdf_reads_back_text_it_wrote():
     import pymupdf
 

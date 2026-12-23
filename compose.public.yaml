@@ -1,0 +1,10 @@
+# For a server with its own domain name. Adds HTTPS on the normal web ports:
+#   docker compose -f compose.yaml -f compose.public.yaml up --build --wait
+services:
+  web:
+    environment:
+      TALENTMATCH_SITE: ${TALENTMATCH_DOMAIN:?Set TALENTMATCH_DOMAIN in .env, such as jobs.example.com}
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

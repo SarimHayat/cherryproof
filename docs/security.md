@@ -15,6 +15,8 @@ The review covered sign-in, access to records, uploads, reading of untrusted fil
 | The API's documentation pages load scripts from another website | On a public server, a hacked script could act as a signed-in user | Those pages are off in production |
 | Browsers were allowed to keep copies of API answers | Candidate details stay on a shared computer | All answers say they must not be stored |
 
+A web server was added after the review, for Docker. It sends a Content Security Policy, so only the site's own scripts can run, and it replaces any network address a visitor claims to have. Automated tests check both. The containers run without administrator rights where possible, cannot change their own program, and only the web server can be reached from outside.
+
 ## Checked, no change needed
 
 | Area | What protects it |
@@ -37,12 +39,12 @@ The review covered sign-in, access to records, uploads, reading of untrusted fil
 - **Limits are counted in memory.** They reset when the API restarts, and only work with one API process.
 - **Sign-in limits are per network address.** Someone with many addresses gets more attempts. Blocking the account instead would let anyone lock a recruiter out.
 - **Files and database are not encrypted by the app.** Use disk encryption on the server.
-- **Backups are not covered.** Deleting an account does not remove it from backups you made yourself.
+- **Deleting an account does not remove it from backups** you made yourself.
 - **There is one role.** Every user is a recruiter with their own data. There is no administrator and no sharing.
 
 ## Before using it on a public address
 
-1. Set `TALENTMATCH_ENVIRONMENT=production` and use HTTPS. Sign-in cookies are not sent without it.
+1. Use the [Docker setup for a domain name](deployment.md#on-a-server-with-a-domain-name), which turns on HTTPS and production mode. If you install it another way, set `TALENTMATCH_ENVIRONMENT=production` and provide HTTPS yourself. Sign-in cookies are not sent without it.
 2. Use a new signing secret and database password.
 3. Set `TALENTMATCH_ALLOW_REGISTRATION=false` once everyone has an account.
 4. Check which laws apply to storing candidates' data where you are, for example the GDPR.

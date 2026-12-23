@@ -1,0 +1,3 @@
+# Nothing here is meant for search engines: every page needs an account.
+User-agent: *
+Disallow: /

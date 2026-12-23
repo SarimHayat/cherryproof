@@ -253,11 +253,7 @@ function WorkFields({ control, register, errors }: FieldsProps) {
               />
             )}
             <label className="flex min-h-11 items-center gap-3 sm:col-span-2">
-              <input
-                type="checkbox"
-                className="accent-action size-5"
-                {...register(`${name}.is_current`)}
-              />
+              <input type="checkbox" {...register(`${name}.is_current`)} />
               This is their current job
             </label>
             <div className="sm:col-span-2">

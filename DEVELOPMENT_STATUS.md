@@ -12,8 +12,8 @@ Last updated: 2026-12-23
 | 6. Candidate management | Built; CI passed on 2026-12-23 |
 | 7. Dashboard and analytics | Built; CI passed on 2026-12-23 |
 | 8. AI assistant | Built; CI passed on 2026-12-23 |
-| 9. Evaluation and security review | Built, except the ranking results: they wait for 200 labels by hand |
-| 10. Docker, deployment and documentation | Next |
+| 9. Evaluation and security review | Built; CI passed on 2026-12-23. The ranking results are missing: they wait for 200 labels by hand |
+| 10. Docker, deployment and documentation | Built; waiting for CI |
 
 ## Completed in Phase 1
 
@@ -115,18 +115,29 @@ Last updated: 2026-12-23
 - 833 automated tests in the project: 277 backend, 105 frontend and 451 NLP.
 - Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the settings page.
 
+## Completed in Phase 10
+
+- Docker images for the API and the web server, and a Compose setup that starts everything with one command. The language model and the OCR file are included, so the running app needs no internet.
+- A second Compose file for a public server, with automatic HTTPS.
+- A web server that sends security headers, and passes on the visitor's real address so sign-in limits work for each visitor.
+- A test in GitHub Actions that builds everything, uses the running app like a recruiter, makes a backup, deletes everything, restores the backup and checks the data.
+- A [deployment guide](docs/deployment.md), a final README with pictures, and a [guide to how the app works](docs/how-it-works.md).
+- Monthly update proposals for all libraries (Dependabot).
+- Checkboxes that match the rest of the design.
+- spaCy and pandas removed: they were installed but never used.
+- 832 automated tests in the project: 277 backend, 105 frontend and 450 NLP.
+
 ## Outstanding
 
 - **The project owner needs to label the 200 pairs** (`uv run python evaluation/label.py`), without looking at any scores. Until then the ranking results are missing.
-- Docker cannot be tested on the development machine. It will be built and tested in CI in Phase 10.
+- The Docker setup has only run in GitHub Actions. Getting an HTTPS certificate for a real domain has not been tried.
 - There is no password reset or email verification. Both need an email service.
 
 ## Known limitations
 
 - Failed sign-in counts are kept in memory: they reset when the API restarts and are not shared between several API processes.
 - Registration reveals whether an email already has an account. It is limited to 20 attempts per hour from one address. Fixing it completely needs email verification.
-- Behind a proxy (Phase 10), the API must be told to trust it, or all visitors will share one address for sign-in limits.
-
+- With a different web server than the included one, the API must be told to trust it, or all visitors will share one address for sign-in limits.
 - The database does not check that a job and candidate in one match belong to the same recruiter. The matching service only ever loads the recruiter's own, and tests cover this.
 - **Matching accuracy has not been measured.** The sample resumes and jobs rank as expected, but they were written for this project. The comparison on hand-labelled pairs is ready and waits for the labels.
 - The default weights, the 75/25 split between required and preferred skills, and the similarity limits for relevant experience are starting points without scientific support.
