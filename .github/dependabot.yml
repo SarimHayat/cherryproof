@@ -14,3 +14,9 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
+    # New Python and Node versions also need changes elsewhere, so they are done by hand.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

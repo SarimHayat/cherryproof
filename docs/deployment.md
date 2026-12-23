@@ -4,6 +4,8 @@ Everything runs in three containers: the web server (Caddy), the API, and Postgr
 
 The containers are built and tested in GitHub Actions on every change: the test uploads resumes, scores them, makes a backup, deletes everything, restores the backup and checks that the data is back. They have not been tried on a real public server.
 
+In that test, with four resumes, the containers used about 500 MB of memory together, and the API image takes 2.7 GB of disk space. More users, long documents and scans need more. 2 GB of memory and 10 GB of disk space are a sensible start, not a tested limit.
+
 You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose 2.24.4 or newer.
 
 ## On your own computer
