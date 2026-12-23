@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from app.models import ResumeStatus
 
@@ -15,6 +15,7 @@ MESSAGES = {
     "too_many_pages": "This file has too many pages for a resume.",
     "needs_ocr": "This is a scanned document. Reading it needs the Tesseract language file.",
     "no_text": "No text was found in this file.",
+    "no_such_page": "This file does not have that page.",
     "timeout": "This file took too long to read.",
     "crashed": "This file could not be read after several tries.",
     "file_missing": "The stored file is missing. Delete this entry and upload it again.",
@@ -40,6 +41,10 @@ class ResumeResponse(BaseModel):
     @property
     def error_message(self) -> str | None:
         return MESSAGES.get(self.error_code) if self.error_code else None
+
+
+class ResumeDetail(ResumeResponse):
+    extracted_text: str | None = Field(description="The text that was read from the file")
 
 
 class ResumeList(BaseModel):

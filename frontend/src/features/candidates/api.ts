@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PAGE_SIZE, request } from "@/api/client";
 import type { components } from "@/api/schema";
 
@@ -7,14 +7,23 @@ export type CandidateSummary = components["schemas"]["CandidateSummary"];
 export type CandidateUpdate = components["schemas"]["CandidateUpdate"];
 export type Work = components["schemas"]["WorkResponse"];
 type CandidateList = components["schemas"]["CandidateList"];
+type SkillCount = components["schemas"]["SkillCount"];
 
-export function useCandidates(page = 0) {
+/** `filters` are extra query parameters. See filters.ts. */
+export function useCandidates(page = 0, filters = "") {
+  const query = `limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}${filters && `&${filters}`}`;
   return useQuery({
-    queryKey: ["candidates", "list", page],
-    queryFn: () =>
-      request<CandidateList>("GET", `/candidates?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`),
+    queryKey: ["candidates", "list", query],
+    queryFn: () => request<CandidateList>("GET", `/candidates?${query}`),
+    placeholderData: keepPreviousData,
   });
 }
+
+export const useCandidateSkills = () =>
+  useQuery({
+    queryKey: ["candidates", "list", "skills"],
+    queryFn: () => request<SkillCount[]>("GET", "/candidates/skills"),
+  });
 
 export function useCandidate(id: string) {
   return useQuery({

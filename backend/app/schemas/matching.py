@@ -8,7 +8,7 @@ from talentmatch_nlp.matching.semantic import SemanticDetail
 from talentmatch_nlp.matching.skills import SkillsDetail
 from talentmatch_nlp.matching.tfidf import TfidfDetail
 
-from app.models import ComponentName, Confidence
+from app.models import ComponentName, Confidence, JobStatus
 
 
 class ScoringWeights(BaseModel):
@@ -51,12 +51,14 @@ class MatchSummary(BaseModel):
     required_skills: int
     required_skills_found: int
     is_outdated: bool = Field(description="True when something changed since this was calculated")
+    applied: bool = Field(description="True when this candidate applied for the job")
 
 
 class MatchList(BaseModel):
     items: list[MatchSummary]
     total: int
     candidates: int = Field(description="How many candidates you have, scored or not")
+    applicants: int = Field(description="How many of them applied for this job, scored or not")
     to_score: int = Field(description="Candidates whose score is missing or out of date")
     weights: ScoringWeights
 
@@ -76,5 +78,27 @@ class MatchDetail(BaseModel):
     semantic: SemanticDetail
     experience: ExperienceDetail
     tfidf: TfidfDetail
+    is_newest: bool = Field(description="False once this candidate was scored again for this job")
     is_outdated: bool = Field(description="True when something changed since this was calculated")
     created_at: datetime
+
+
+class ComparedCandidate(BaseModel):
+    id: uuid.UUID
+    full_name: str | None
+    latest_title: str | None
+    total_months: int = Field(description="Time worked, counting overlapping jobs once")
+    total_is_approximate: bool
+    degrees: list[str]
+    match: MatchDetail | None = Field(
+        description="Empty when there is no up-to-date score. Old scores would not be comparable"
+    )
+
+
+class Comparison(BaseModel):
+    """Candidates measured against the same version of one job, with the same weights."""
+
+    job_id: uuid.UUID
+    job_title: str
+    job_status: JobStatus
+    candidates: list[ComparedCandidate] = Field(description="In the order they were asked for")

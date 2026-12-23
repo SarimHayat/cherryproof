@@ -7,7 +7,7 @@ import docx
 import pymupdf
 import pytest
 from talentmatch_nlp import samples
-from talentmatch_nlp.parsing import DocumentError, detect_kind, parse_document
+from talentmatch_nlp.parsing import DocumentError, detect_kind, parse_document, render_page
 from talentmatch_nlp.parsing.text import normalize_text
 
 TESSDATA = Path(__file__).parents[2] / ".local" / "tessdata"
@@ -54,6 +54,36 @@ def error_code(data: bytes, tessdata=None) -> str:
 )
 def test_unreadable_files_are_explained(data, code):
     assert error_code(data) == code
+
+
+def test_a_page_becomes_a_picture():
+    picture = pymupdf.Pixmap(render_page(pdf("one", "two"), 2))
+    assert picture.width == 1200
+
+
+@pytest.mark.parametrize(
+    ("data", "page", "code"),
+    [
+        (pdf("x"), 2, "no_such_page"),
+        (pdf("x"), 0, "no_such_page"),
+        (b"%PDF-1.7\nthis is not really a pdf", 1, "corrupted"),
+        (pdf("x", encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="a"), 1, "password_protected"),
+    ],
+)
+def test_a_page_that_cannot_be_drawn_is_explained(data, page, code):
+    with pytest.raises(DocumentError) as caught:
+        render_page(data, page)
+    assert caught.value.code == code
+
+
+def test_a_page_with_an_enormous_size_gives_a_normal_picture():
+    with pymupdf.open() as document:
+        document.new_page(width=14_000, height=14_000)
+        document.new_page(width=10, height=14_000)
+        data = document.tobytes()
+    for number in (1, 2):
+        picture = pymupdf.Pixmap(render_page(data, number))
+        assert picture.width * picture.height <= 4_100_000
 
 
 def test_damaged_word_file_is_reported():

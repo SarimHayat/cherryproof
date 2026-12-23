@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PAGE_SIZE, request } from "@/api/client";
 import type { components } from "@/api/schema";
 
 export type MatchDetail = components["schemas"]["MatchDetail"];
 export type MatchList = components["schemas"]["MatchList"];
 export type MatchSummary = components["schemas"]["MatchSummary"];
+export type Comparison = components["schemas"]["Comparison"];
 export type Weights = components["schemas"]["ScoringWeights"];
 export type ComponentName = components["schemas"]["ComponentName"];
 type ScoringSettings = components["schemas"]["ScoringSettingsResponse"];
@@ -29,14 +30,26 @@ export const COMPONENTS: Record<ComponentName, { label: string; about: string }>
 };
 export const COMPONENT_NAMES = Object.keys(COMPONENTS) as ComponentName[];
 
-const path = (jobId: string, page: number) =>
-  `/jobs/${encodeURIComponent(jobId)}/matches?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`;
+const path = (jobId: string, page: number, applicantsOnly: boolean) =>
+  `/jobs/${encodeURIComponent(jobId)}/matches?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}&applicants_only=${applicantsOnly}`;
 
 // Always asks again when a page opens: editing a job or candidate makes scores out of date.
-export const useMatches = (jobId: string, page = 0) =>
+export const useMatches = (jobId: string, page = 0, applicantsOnly = false) =>
   useQuery({
-    queryKey: ["matches", "job", jobId, page],
-    queryFn: () => request<MatchList>("GET", path(jobId, page)),
+    queryKey: ["matches", "job", jobId, page, applicantsOnly],
+    queryFn: () => request<MatchList>("GET", path(jobId, page, applicantsOnly)),
+    staleTime: 0,
+    placeholderData: keepPreviousData,
+  });
+
+export const useComparison = (jobId: string, candidateIds: string[]) =>
+  useQuery({
+    queryKey: ["matches", "comparison", jobId, ...candidateIds],
+    queryFn: () => {
+      const query = new URLSearchParams(candidateIds.map((id) => ["candidate", id]));
+      return request<Comparison>("GET", `/jobs/${encodeURIComponent(jobId)}/comparison?${query}`);
+    },
+    enabled: jobId !== "" && candidateIds.length > 1,
     staleTime: 0,
   });
 

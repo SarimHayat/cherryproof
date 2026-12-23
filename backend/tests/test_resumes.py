@@ -11,11 +11,6 @@ from talentmatch_nlp import samples
 from .helpers import add_candidate, process_all, sign_in, upload
 
 
-@pytest.fixture
-def ana(client):
-    return sign_in(client)
-
-
 def get(client, headers, resume_id):
     return client.get(f"/api/v1/resumes/{resume_id}", headers=headers).json()
 
@@ -232,6 +227,38 @@ def test_original_file_can_be_downloaded(client, ana):
     assert "no-store" in response.headers["cache-control"]
 
 
+def test_preview_shows_the_text_and_a_picture_of_each_page(client, db, ana):
+    resume_id = add_candidate(client, db, ana, samples.analyst_pdf())["resumes"][0]["id"]
+    assert "Senior Data Analyst" in get(client, ana, resume_id)["extracted_text"]
+    page = client.get(f"/api/v1/resumes/{resume_id}/pages/1", headers=ana)
+    assert page.headers["content-type"] == "image/png"
+    assert "no-store" in page.headers["cache-control"]
+    assert page.content.startswith(b"\x89PNG")
+    for number, status in ((2, 404), (0, 422)):
+        response = client.get(f"/api/v1/resumes/{resume_id}/pages/{number}", headers=ana)
+        assert response.status_code == status
+
+
+def test_preview_problems_are_explained(client, db, ana):
+    word = add_candidate(client, db, ana, samples.nurse_docx(), "cv.docx")["resumes"][0]["id"]
+    broken = upload(client, ana, ("cv.pdf", b"%PDF-1.7 not really"))[0]["resume"]["id"]
+    for resume_id, problem in ((word, "Only PDF files"), (broken, "damaged")):
+        response = client.get(f"/api/v1/resumes/{resume_id}/pages/1", headers=ana)
+        assert response.status_code == 404
+        assert problem in response.json()["detail"]
+
+    class Stuck:
+        def run(self, *_):
+            raise resumes.ReadTimeoutError
+
+        def close(self):
+            pass
+
+    client.app.state.page_drawer = Stuck()
+    pdf = upload(client, ana, ("ok.pdf", samples.analyst_pdf()))[0]["resume"]["id"]
+    assert client.get(f"/api/v1/resumes/{pdf}/pages/1", headers=ana).status_code == 503
+
+
 def test_other_recruiters_cannot_see_or_change_anything(client, db, ana):
     candidate = add_candidate(client, db, ana, samples.analyst_pdf())
     resume_id = candidate["resumes"][0]["id"]
@@ -239,6 +266,7 @@ def test_other_recruiters_cannot_see_or_change_anything(client, db, ana):
     for method, path in [
         ("GET", f"/resumes/{resume_id}"),
         ("GET", f"/resumes/{resume_id}/file"),
+        ("GET", f"/resumes/{resume_id}/pages/1"),
         ("POST", f"/resumes/{resume_id}/reprocess"),
         ("DELETE", f"/resumes/{resume_id}"),
         ("GET", f"/candidates/{candidate['id']}"),
@@ -254,7 +282,7 @@ def test_other_recruiters_cannot_see_or_change_anything(client, db, ana):
         same = client.request(method, f"/api/v1{unknown}", headers=ben, json=body)
         assert same.json() == response.json()
     for path in ("/resumes", "/candidates"):
-        assert client.get(f"/api/v1{path}", headers=ben).json() == {"items": [], "total": 0}
+        assert client.get(f"/api/v1{path}", headers=ben).json()["total"] == 0
     kept = client.get(f"/api/v1/candidates/{candidate['id']}", headers=ana).json()
     assert kept["full_name"] == "Priya Nair"
 

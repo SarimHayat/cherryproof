@@ -60,6 +60,15 @@ class CandidateSummary(BaseModel):
 class CandidateList(BaseModel):
     items: list[CandidateSummary]
     total: int
+    unknown_experience: int = Field(
+        default=0,
+        description="When filtering by experience: how many were left out because it is not known",
+    )
+
+
+class SkillCount(BaseModel):
+    name: str
+    candidates: int
 
 
 class CandidateLink(BaseModel):

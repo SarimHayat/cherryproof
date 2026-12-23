@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 from talentmatch_nlp.extraction import JobProfile, analyze_job, canonical_skill, protected_lines
 
 from app.models import (
+    Application,
     Confidence,
     Importance,
     Job,
@@ -206,5 +207,8 @@ def detail(db: Session, job: Job) -> JobDetail:
         ],
         requirements_outdated=job.requirements_outdated,
         left_out=protected_lines(job.description),
+        applicants=db.scalar(
+            select(func.count()).select_from(Application).where(Application.job_id == job.id)
+        ),
         created_at=job.created_at,
     )

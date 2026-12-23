@@ -4,6 +4,7 @@ import { AuthLayout } from "@/features/auth/AuthLayout";
 import { RequireSession, RequireSignedOut } from "@/features/auth/guards";
 import { CandidatePage } from "@/pages/CandidatePage";
 import { CandidatesPage } from "@/pages/CandidatesPage";
+import { ComparePage } from "@/pages/ComparePage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { EditCandidatePage } from "@/pages/EditCandidatePage";
 import { EditRequirementsPage } from "@/pages/EditRequirementsPage";
@@ -15,6 +16,7 @@ import { MatchesPage } from "@/pages/MatchesPage";
 import { MatchPage } from "@/pages/MatchPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RegisterPage } from "@/pages/RegisterPage";
+import { ResumePage } from "@/pages/ResumePage";
 import { ResumesPage } from "@/pages/ResumesPage";
 import { ScoringPage } from "@/pages/ScoringPage";
 
@@ -27,6 +29,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/resumes", element: <ResumesPage /> },
+          { path: "/resumes/:id", element: <ResumePage /> },
           { path: "/jobs", element: <JobsPage /> },
           { path: "/jobs/new", element: <NewJobPage /> },
           { path: "/jobs/:id", element: <JobPage /> },
@@ -35,6 +38,7 @@ export const routes: RouteObject[] = [
           { path: "/jobs/:id/matches", element: <MatchesPage /> },
           { path: "/matches/:id", element: <MatchPage /> },
           { path: "/settings/scoring", element: <ScoringPage /> },
+          { path: "/compare", element: <ComparePage /> },
           { path: "/candidates", element: <CandidatesPage /> },
           { path: "/candidates/:id", element: <CandidatePage /> },
           { path: "/candidates/:id/edit", element: <EditCandidatePage /> },

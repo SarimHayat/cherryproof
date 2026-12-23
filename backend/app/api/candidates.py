@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import Candidate
-from app.schemas.candidates import CandidateDetail, CandidateList, CandidateUpdate
+from app.schemas.candidates import CandidateDetail, CandidateList, CandidateUpdate, SkillCount
 from app.schemas.errors import ErrorResponse
 from app.services import candidates
 
@@ -16,7 +16,7 @@ router = APIRouter(
 NOT_FOUND = {404: {"model": ErrorResponse}}
 
 
-def _own_candidate(
+def own_candidate(
     db: DbSession, user: CurrentUser, candidate_id: uuid.UUID, *, change: bool = False
 ) -> Candidate:
     query = select(Candidate).where(Candidate.id == candidate_id, Candidate.owner_id == user.id)
@@ -31,16 +31,31 @@ def _own_candidate(
 def list_candidates(
     user: CurrentUser,
     db: DbSession,
+    q: Annotated[
+        str, Query(max_length=200, description="Words in the name, job, place or skills")
+    ] = "",
+    skill: Annotated[
+        list[str], Query(max_length=20, description="Candidates must have every one of these")
+    ] = [],  # noqa: B006 (FastAPI copies it)
+    min_years: Annotated[float | None, Query(ge=0, le=100)] = None,
+    under_years: Annotated[float | None, Query(ge=0, le=100)] = None,
+    job_id: Annotated[uuid.UUID | None, Query(description="Only applicants for this job")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> CandidateList:
-    items, total = candidates.list_page(db, user.id, limit, offset)
-    return CandidateList(items=items, total=total)
+    wanted = candidates.Filters(q, tuple(skill), min_years, under_years, job_id)
+    return candidates.list_page(db, user.id, wanted, limit, offset)
+
+
+@router.get("/skills")
+def list_skills(user: CurrentUser, db: DbSession) -> list[SkillCount]:
+    """Every skill your candidates have, and how many have it."""
+    return candidates.skill_counts(db, user.id)
 
 
 @router.get("/{candidate_id}", responses=NOT_FOUND)
 def get_candidate(candidate_id: uuid.UUID, user: CurrentUser, db: DbSession) -> CandidateDetail:
-    return candidates.detail(db, _own_candidate(db, user, candidate_id))
+    return candidates.detail(db, own_candidate(db, user, candidate_id))
 
 
 @router.patch("/{candidate_id}", responses=NOT_FOUND)
@@ -48,7 +63,7 @@ def edit_candidate(
     candidate_id: uuid.UUID, changes: CandidateUpdate, user: CurrentUser, db: DbSession
 ) -> CandidateDetail:
     """Correct a profile. Changed details are marked as edited; their evidence is kept."""
-    candidate = _own_candidate(db, user, candidate_id, change=True)
+    candidate = own_candidate(db, user, candidate_id, change=True)
     try:
         candidates.edit(db, candidate, changes)
     except candidates.UnknownEntryError:
@@ -63,4 +78,4 @@ def edit_candidate(
 @router.delete("/{candidate_id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
 def delete_candidate(candidate_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
     """Permanently delete a candidate, their extracted details and their files."""
-    candidates.delete(db, _own_candidate(db, user, candidate_id, change=True))
+    candidates.delete(db, own_candidate(db, user, candidate_id, change=True))

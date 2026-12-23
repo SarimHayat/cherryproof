@@ -5,11 +5,13 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from talentmatch_nlp.matching import ModelMissingError, NothingToMatchError, Weights
 
+from app.api.candidates import own_candidate
 from app.api.deps import CurrentUser, DbSession
 from app.api.jobs import own_job
 from app.models import JobStatus
 from app.schemas.errors import ErrorResponse
 from app.schemas.matching import (
+    Comparison,
     MatchDetail,
     MatchList,
     ScoringSettingsResponse,
@@ -59,9 +61,32 @@ def match_candidates(
 
 @router.get("/jobs/{job_id}/matches", responses=NOT_FOUND)
 def list_matches(
-    job_id: uuid.UUID, user: CurrentUser, db: DbSession, limit: Limit = 50, offset: Offset = 0
+    job_id: uuid.UUID,
+    user: CurrentUser,
+    db: DbSession,
+    limit: Limit = 50,
+    offset: Offset = 0,
+    applicants_only: bool = False,
 ) -> MatchList:
-    return matching.ranking(db, own_job(db, user, job_id), limit, offset)
+    job = own_job(db, user, job_id)
+    return matching.ranking(db, job, limit, offset, applicants_only=applicants_only)
+
+
+@router.get("/jobs/{job_id}/comparison", responses=NOT_FOUND)
+def compare_candidates(
+    job_id: uuid.UUID,
+    user: CurrentUser,
+    db: DbSession,
+    candidate: Annotated[list[uuid.UUID], Query(min_length=2, max_length=4)],
+) -> Comparison:
+    """Compare two to four candidates on what one job asks for."""
+    job = own_job(db, user, job_id)
+    ids = list(dict.fromkeys(candidate))
+    if len(ids) < 2:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose at least two different candidates."
+        )
+    return matching.compare(db, job, [own_candidate(db, user, key) for key in ids])
 
 
 @router.get("/matches/{match_id}", responses=NOT_FOUND)

@@ -4,12 +4,7 @@ from app.schemas.dates import precision_of, to_date, to_partial
 from sqlalchemy import func, select
 from talentmatch_nlp import samples
 
-from .helpers import add_candidate, sign_in
-
-
-@pytest.fixture
-def ana(client):
-    return sign_in(client)
+from .helpers import add_candidate
 
 
 @pytest.fixture

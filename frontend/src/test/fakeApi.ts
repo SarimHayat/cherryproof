@@ -7,21 +7,24 @@ export const session = (token = "token-1") =>
 
 export const failure = (status: number, detail: unknown) => Response.json({ detail }, { status });
 
-type Handler = (init: RequestInit) => Response | Promise<Response>;
+type Handler = (init: RequestInit, query: URLSearchParams) => Response | Promise<Response>;
 
 /** Replaces the network only. Everything above fetch runs for real. */
 export function fakeApi(handlers: Record<string, Handler>) {
-  const calls: { endpoint: string; body: unknown; token: string | undefined }[] = [];
+  const calls: { endpoint: string; query: string; body: unknown; token: string | undefined }[] =
+    [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    const endpoint = `${init.method} ${url.replace("/api/v1", "").split("?")[0]}`;
+    const [path = "", query = ""] = url.replace("/api/v1", "").split("?");
+    const endpoint = `${init.method} ${path}`;
     calls.push({
       endpoint,
+      query,
       body: typeof init.body === "string" ? JSON.parse(init.body) : init.body,
       token: (init.headers as Record<string, string>).Authorization,
     });
     const handler = handlers[endpoint];
     if (!handler) throw new Error(`Unexpected call: ${endpoint}`);
-    return handler(init);
+    return handler(init, new URLSearchParams(query));
   });
   return calls;
 }

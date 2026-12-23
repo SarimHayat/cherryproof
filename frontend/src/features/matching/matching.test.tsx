@@ -13,6 +13,7 @@ const job = {
   requirements: [],
   requirements_outdated: false,
   left_out: [],
+  applicants: 0,
   created_at: "2026-12-23T00:00:00Z",
 };
 const components: MatchSummary["components"] = [
@@ -31,6 +32,7 @@ const priya: MatchSummary = {
   confidence: "medium",
   required_skills: 2,
   required_skills_found: 1,
+  applied: false,
   is_outdated: false,
 };
 const detail: MatchDetail = {
@@ -70,12 +72,13 @@ const detail: MatchDetail = {
     ],
   },
   tfidf: { terms: [{ term: "dashboards", share: 1 }] },
+  is_newest: true,
   is_outdated: false,
   created_at: "2026-12-23T00:00:00Z",
 };
 
 const list = (changes: Partial<MatchList> = {}) => () =>
-  Response.json({ items: [priya], total: 1, candidates: 1, to_score: 0, weights, ...changes });
+  Response.json({ items: [priya], total: 1, candidates: 1, applicants: 0, to_score: 0, weights, ...changes });
 const shown = {
   "POST /auth/refresh": () => session(),
   "GET /jobs/j1": () => Response.json(job),
@@ -213,6 +216,14 @@ describe("one match", () => {
     expect(cell.closest("tr")).toHaveTextContent("None");
     expect(screen.getByText("This job does not ask for a number of years.")).toBeVisible();
     expect(screen.getByText(/Something has changed/)).toBeVisible();
+  });
+
+  it("says when a newer score exists", async () => {
+    const old = { ...detail, is_newest: false, is_outdated: true };
+    fakeApi({ ...shown, "GET /matches/m1": () => Response.json(old) });
+    open("/matches/m1");
+    expect(await screen.findByText(/earlier score, from 23 Dec 2026/)).toBeVisible();
+    expect(screen.queryByText(/Something has changed/)).not.toBeInTheDocument();
   });
 
   it("explains a match that no longer exists", async () => {

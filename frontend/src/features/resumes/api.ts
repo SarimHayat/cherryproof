@@ -3,6 +3,7 @@ import { request, requestFile } from "@/api/client";
 import type { components } from "@/api/schema";
 
 export type Resume = components["schemas"]["ResumeResponse"];
+export type ResumeDetail = components["schemas"]["ResumeDetail"];
 export type UploadResult = components["schemas"]["UploadResult"];
 type ResumeList = components["schemas"]["ResumeList"];
 
@@ -20,6 +21,20 @@ export function useResumes() {
     refetchInterval: (query) => (query.state.data?.items.some(isWaiting) ? 1500 : false),
   });
 }
+
+export const useResume = (id: string) =>
+  useQuery({
+    queryKey: ["resumes", id],
+    queryFn: () => request<ResumeDetail>("GET", `/resumes/${encodeURIComponent(id)}`),
+  });
+
+export const usePagePicture = (id: string, page: number) =>
+  useQuery({
+    queryKey: ["resumes", id, "page", page],
+    queryFn: () => requestFile(`/resumes/${id}/pages/${page}`),
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 0, // do not keep pictures of private documents after leaving the page
+  });
 
 export function useUpload() {
   const queryClient = useQueryClient();

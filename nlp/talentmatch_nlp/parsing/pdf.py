@@ -12,6 +12,8 @@ MAX_PAGES = 30
 MAX_OCR_PAGES = 10
 OCR_DPI = 300
 MAX_OCR_PIXELS = 25_000_000
+PICTURE_WIDTH = 1200
+MAX_PICTURE_PIXELS = 4_000_000
 # Below this, a page with pictures on it is almost certainly a scan.
 MIN_PAGE_CHARACTERS = 30
 
@@ -57,6 +59,23 @@ def parse_pdf(data: bytes, tessdata: Path | None) -> tuple[str, int, bool]:
                 raise DocumentError("corrupted") from error
             texts.append(layout_text(lines, page.rect.width))
         return "\n\n".join(texts), document.page_count, ocr_pages > 0
+
+
+def render_page(data: bytes, number: int) -> bytes:
+    """Draw one page, counted from 1, as a PNG picture."""
+    try:
+        with pymupdf.open(stream=data, filetype="pdf") as document:
+            if document.needs_pass:
+                raise DocumentError("password_protected")
+            if not 1 <= number <= document.page_count:
+                raise DocumentError("no_such_page")
+            page = document[number - 1]
+            width, height = max(page.rect.width, 1), max(page.rect.height, 1)
+            # A page can claim to be enormous, so limit the total size as well as the width.
+            scale = min(PICTURE_WIDTH / width, (MAX_PICTURE_PIXELS / (width * height)) ** 0.5)
+            return page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False).tobytes("png")
+    except (RuntimeError, ValueError) as error:
+        raise DocumentError("corrupted") from error
 
 
 def _looks_scanned(page: pymupdf.Page, lines: list[Line]) -> bool:

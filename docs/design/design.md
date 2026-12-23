@@ -89,10 +89,10 @@ Every table has a UUID primary key and timestamps. Foreign keys are indexed. A r
 |---|---|
 | Auth | POST register, login, refresh, logout; GET me |
 | Jobs | CRUD; POST analyze; GET and PUT requirements |
-| Resumes | POST upload; GET detail and file; POST reprocess |
-| Candidates | GET list; GET, PATCH, DELETE one; GET matches; POST compare |
-| Applications | POST and DELETE `/jobs/{id}/candidates/{candidateId}` |
-| Matching | POST and GET `/jobs/{id}/matches`; GET `/matches/{id}`; GET and PUT `/settings/scoring` |
+| Resumes | POST upload; GET detail, file and page pictures; POST reprocess |
+| Candidates | GET list with search and filters; GET skills; GET, PATCH, DELETE one; GET matches (jobs and score history) |
+| Applications | POST `/jobs/{id}/applicants`; DELETE `/jobs/{id}/applicants/{candidateId}` |
+| Matching | POST and GET `/jobs/{id}/matches`; GET `/jobs/{id}/comparison`; GET `/matches/{id}`; GET and PUT `/settings/scoring` |
 | Analytics | GET overview, skills, coverage, experience, scores, trends |
 | Assistant | POST `/assistant/query` |
 

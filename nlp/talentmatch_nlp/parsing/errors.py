@@ -8,6 +8,7 @@ ErrorCode = Literal[
     "too_many_pages",
     "needs_ocr",
     "no_text",
+    "no_such_page",
 ]
 
 

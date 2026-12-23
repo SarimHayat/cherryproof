@@ -42,7 +42,11 @@ const candidate: Candidate = {
   created_at: "2026-12-23T00:00:00Z",
 };
 const signedIn = { "POST /auth/refresh": () => session() };
-const shown = { ...signedIn, "GET /candidates/c1": () => Response.json(candidate) };
+const shown = {
+  ...signedIn,
+  "GET /candidates/c1": () => Response.json(candidate),
+  "GET /candidates/c1/matches": () => Response.json([]),
+};
 
 describe("the profile", () => {
   it("shows each detail with its evidence and flags uncertain ones", async () => {
@@ -98,7 +102,7 @@ describe("downloading the original", () => {
   const withFile = { "GET /candidates/c1": () => Response.json({ ...candidate, resumes: [resume] }) };
 
   it("saves the whole file under its original name", async () => {
-    fakeApi({ ...signedIn, ...withFile, "GET /resumes/r1/file": () => new Response("%PDF-1.7") });
+    fakeApi({ ...shown, ...withFile, "GET /resumes/r1/file": () => new Response("%PDF-1.7") });
     const saved: { name: string; size?: number }[] = [];
     let size: number | undefined;
     vi.stubGlobal("URL", class extends URL {
@@ -119,7 +123,7 @@ describe("downloading the original", () => {
 
   it("does not save an empty file when a download manager takes over", async () => {
     fakeApi({
-      ...signedIn,
+      ...shown,
       ...withFile,
       "GET /resumes/r1/file": () => new Response(null, { status: 204 }),
     });

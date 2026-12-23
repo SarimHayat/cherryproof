@@ -1,27 +1,33 @@
 """Reads and edits candidate profiles."""
 
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from functools import partial
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
-from talentmatch_nlp.extraction import DateRange, months_worked, role_months
+from talentmatch_nlp.extraction import DateRange, canonical_skill, months_worked, role_months
 
 from app.models import (
+    Application,
     Candidate,
     CandidateSkill,
     DatePrecision,
     Education,
     MatchResult,
+    Skill,
     Source,
     WorkExperience,
 )
 from app.schemas.candidates import (
     CandidateDetail,
     CandidateLink,
+    CandidateList,
     CandidateSummary,
     CandidateUpdate,
     EducationResponse,
+    SkillCount,
     SkillResponse,
     WorkResponse,
 )
@@ -64,23 +70,105 @@ def _experience(jobs: list[WorkExperience], today: date) -> dict[str, int | bool
     }
 
 
+@dataclass(frozen=True)
+class Filters:
+    text: str = ""
+    skills: tuple[str, ...] = ()
+    min_years: float | None = None
+    under_years: float | None = None
+    job_id: uuid.UUID | None = None
+
+    @property
+    def by_experience(self) -> bool:
+        return self.min_years is not None or self.under_years is not None
+
+
+def _conditions(owner_id: uuid.UUID, wanted: Filters) -> list[ColumnElement[bool]]:
+    conditions = [Candidate.owner_id == owner_id]
+    for word in wanted.text.replace("\0", "").split():
+        has = partial(ColumnElement.icontains, other=word, autoescape=True)
+        conditions.append(
+            or_(
+                *map(has, (Candidate.full_name, Candidate.email, Candidate.location)),
+                Candidate.work_experience.any(
+                    or_(has(WorkExperience.title), has(WorkExperience.company))
+                ),
+                Candidate.skills.any(CandidateSkill.skill.has(has(Skill.name))),
+            )
+        )
+    for name in wanted.skills:
+        known = canonical_skill(name)
+        same = func.lower(Skill.name) == (known.name if known else name.strip()).lower()
+        conditions.append(Candidate.skills.any(CandidateSkill.skill.has(same)))
+    if wanted.job_id:
+        applied = exists().where(
+            Application.job_id == wanted.job_id, Application.candidate_id == Candidate.id
+        )
+        conditions.append(applied)
+    return conditions
+
+
 def list_page(
-    db: Session, owner_id: uuid.UUID, limit: int, offset: int
-) -> tuple[list[CandidateSummary], int]:
-    mine = Candidate.owner_id == owner_id
-    total = db.scalar(select(func.count()).select_from(Candidate).where(mine)) or 0
-    candidates = db.scalars(
+    db: Session, owner_id: uuid.UUID, wanted: Filters, limit: int, offset: int
+) -> CandidateList:
+    conditions = _conditions(owner_id, wanted)
+    unknown = 0
+    if wanted.by_experience:
+        months = _months_of(db, conditions)
+        unknown = sum(1 for total in months.values() if total == 0)
+        low = (wanted.min_years or 0) * 12
+        high = float("inf") if wanted.under_years is None else wanted.under_years * 12
+        fitting = [key for key, total in months.items() if total and low <= total < high]
+        conditions = [Candidate.id.in_(fitting)]
+    total = db.scalar(select(func.count()).select_from(Candidate).where(*conditions)) or 0
+    page = db.scalars(
         select(Candidate)
-        .where(mine)
+        .where(*conditions)
         .order_by(Candidate.created_at.desc(), Candidate.id)
         .limit(limit)
         .offset(offset)
         .options(selectinload(Candidate.skills), selectinload(Candidate.work_experience))
     )
-    return [_summary(candidate) for candidate in candidates], total
+    return CandidateList(
+        items=[summary(candidate) for candidate in page], total=total, unknown_experience=unknown
+    )
 
 
-def _summary(candidate: Candidate) -> CandidateSummary:
+def _months_of(db: Session, conditions: list[ColumnElement[bool]]) -> dict[uuid.UUID, int]:
+    """Time worked by each candidate. Overlapping jobs count once, so SQL cannot simply add."""
+    jobs: dict[uuid.UUID, list] = {
+        key: [] for key in db.scalars(select(Candidate.id).where(*conditions))
+    }
+    rows = db.execute(
+        select(
+            WorkExperience.candidate_id,
+            WorkExperience.start_date,
+            WorkExperience.end_date,
+            WorkExperience.is_current,
+            WorkExperience.date_precision,
+        )
+        .join(Candidate)
+        .where(*conditions)
+    )
+    for row in rows:
+        jobs[row.candidate_id].append(row)
+    now = today()
+    return {key: months_worked(map(date_range, rows), now) for key, rows in jobs.items()}
+
+
+def skill_counts(db: Session, owner_id: uuid.UUID) -> list[SkillCount]:
+    rows = db.execute(
+        select(Skill.name, func.count())
+        .join(CandidateSkill, CandidateSkill.skill_id == Skill.id)
+        .join(Candidate, Candidate.id == CandidateSkill.candidate_id)
+        .where(Candidate.owner_id == owner_id)
+        .group_by(Skill.id)
+        .order_by(func.lower(Skill.name))
+    )
+    return [SkillCount(name=name, candidates=count) for name, count in rows]
+
+
+def summary(candidate: Candidate) -> CandidateSummary:
     jobs = newest_first(candidate.work_experience)
     return CandidateSummary(
         id=candidate.id,

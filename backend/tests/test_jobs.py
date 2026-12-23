@@ -3,24 +3,12 @@ from app.models import AuditLog, Job, JobRequirement
 from sqlalchemy import func, select
 from talentmatch_nlp import samples
 
-from .helpers import sign_in
-
-
-@pytest.fixture
-def ana(client):
-    return sign_in(client)
+from .helpers import create_job, sign_in
 
 
 @pytest.fixture
 def job(client, ana):
-    return create(client, ana, samples.ANALYST_JOB)
-
-
-def create(client, headers, description, title=None):
-    body = {"description": description} | ({"title": title} if title else {})
-    response = client.post("/api/v1/jobs", headers=headers, json=body)
-    assert response.status_code == 201, response.text
-    return response.json()
+    return create_job(client, ana, samples.ANALYST_JOB)
 
 
 def put(client, headers, job, requirements):
@@ -62,7 +50,7 @@ def test_new_job_is_a_draft_with_requirements_and_evidence(job):
 
 
 def test_given_title_wins(client, ana):
-    assert create(client, ana, samples.ANALYST_JOB, "BI Analyst")["title"] == "BI Analyst"
+    assert create_job(client, ana, samples.ANALYST_JOB, "BI Analyst")["title"] == "BI Analyst"
 
 
 def test_missing_title_is_asked_for_and_nothing_is_saved(client, db, ana):
@@ -82,12 +70,12 @@ def test_unusable_descriptions_are_refused(client, ana, description):
 
 
 def test_job_without_recognisable_requirements_is_still_saved(client, ana):
-    job = create(client, ana, "We sell bread.", "Baker")
+    job = create_job(client, ana, "We sell bread.", "Baker")
     assert job["requirements"] == []
 
 
 def test_personal_characteristics_are_left_out_and_reported(client, ana):
-    job = create(client, ana, samples.ENGINEER_JOB)
+    job = create_job(client, ana, samples.ENGINEER_JOB)
     assert job["left_out"] == ["Applicants must be under 35 years old."]
     assert not any("35" in r["text"] for r in job["requirements"])
 
@@ -160,7 +148,7 @@ def test_impossible_requirements_are_refused(client, ana, job, requirement, mess
 
 
 def test_requirement_of_another_job_is_refused_and_nothing_changes(client, ana, job):
-    other = create(client, ana, samples.ENGINEER_JOB)
+    other = create_job(client, ana, samples.ENGINEER_JOB)
     response = put(client, ana, job, [as_input(other["requirements"][0])])
     assert response.status_code == 404
     kept = client.get(f"/api/v1/jobs/{job['id']}", headers=ana).json()

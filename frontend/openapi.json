@@ -424,7 +424,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResumeResponse"
+                  "$ref": "#/components/schemas/ResumeDetail"
                 }
               }
             }
@@ -594,6 +594,92 @@
         }
       }
     },
+    "/api/v1/resumes/{resume_id}/pages/{number}": {
+      "get": {
+        "tags": [
+          "resumes"
+        ],
+        "summary": "Show Page",
+        "description": "A picture of one PDF page. Nothing inside the file can run in the browser this way.",
+        "operationId": "show_page_api_v1_resumes__resume_id__pages__number__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "resume_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Resume Id"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/resumes/{resume_id}/reprocess": {
       "post": {
         "tags": [
@@ -687,6 +773,90 @@
         ],
         "parameters": [
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Words in the name, job, place or skills",
+              "default": "",
+              "title": "Q"
+            },
+            "description": "Words in the name, job, place or skills"
+          },
+          {
+            "name": "skill",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 20,
+              "description": "Candidates must have every one of these",
+              "default": [],
+              "title": "Skill"
+            },
+            "description": "Candidates must have every one of these"
+          },
+          {
+            "name": "min_years",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 100,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Years"
+            }
+          },
+          {
+            "name": "under_years",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 100,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Under Years"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only applicants for this job",
+              "title": "Job Id"
+            },
+            "description": "Only applicants for this job"
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -742,6 +912,47 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/candidates/skills": {
+      "get": {
+        "tags": [
+          "candidates"
+        ],
+        "summary": "List Skills",
+        "description": "Every skill your candidates have, and how many have it.",
+        "operationId": "list_skills_api_v1_candidates_skills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillCount"
+                  },
+                  "type": "array",
+                  "title": "Response List Skills Api V1 Candidates Skills Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/candidates/{candidate_id}": {
@@ -1571,6 +1782,16 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "applicants_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Applicants Only"
+            }
           }
         ],
         "responses": {
@@ -1580,6 +1801,90 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MatchList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/comparison": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Compare Candidates",
+        "description": "Compare two to four candidates on what one job asks for.",
+        "operationId": "compare_candidates_api_v1_jobs__job_id__comparison_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "candidate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 2,
+              "maxItems": 4,
+              "title": "Candidate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
                 }
               }
             }
@@ -1776,10 +2081,284 @@
           }
         ]
       }
+    },
+    "/api/v1/jobs/{job_id}/applicants": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Add Applicants",
+        "description": "Record that candidates applied for a job. Either all of them are added, or none.",
+        "operationId": "add_applicants_api_v1_jobs__job_id__applicants_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicantsAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicantsAdded"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/applicants/{candidate_id}": {
+      "delete": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Remove Applicant",
+        "description": "Undo an application. The candidate and their scores stay.",
+        "operationId": "remove_applicant_api_v1_jobs__job_id__applicants__candidate_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/candidates/{candidate_id}/matches": {
+      "get": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "List Candidate Jobs",
+        "description": "The jobs a candidate applied for or was compared with, and every score they got.",
+        "operationId": "list_candidate_jobs_api_v1_candidates__candidate_id__matches_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateJob"
+                  },
+                  "title": "Response List Candidate Jobs Api V1 Candidates  Candidate Id  Matches Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ApplicantsAdd": {
+        "properties": {
+          "candidate_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Candidate Ids"
+          },
+          "applied_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied On",
+            "description": "Leave out for today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_ids"
+        ],
+        "title": "ApplicantsAdd"
+      },
+      "ApplicantsAdded": {
+        "properties": {
+          "added": {
+            "type": "integer",
+            "title": "Added"
+          },
+          "already_there": {
+            "type": "integer",
+            "title": "Already There"
+          }
+        },
+        "type": "object",
+        "required": [
+          "added",
+          "already_there"
+        ],
+        "title": "ApplicantsAdded"
+      },
       "Body_upload_resumes_api_v1_resumes_post": {
         "properties": {
           "files": {
@@ -1939,6 +2518,59 @@
         ],
         "title": "CandidateDetail"
       },
+      "CandidateJob": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "job_title": {
+            "type": "string",
+            "title": "Job Title"
+          },
+          "job_status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "applied_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied On",
+            "description": "Empty when they did not apply"
+          },
+          "is_outdated": {
+            "type": "boolean",
+            "title": "Is Outdated",
+            "description": "True when something changed since the newest score"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/PastScore"
+            },
+            "type": "array",
+            "title": "Scores",
+            "description": "Newest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "job_title",
+          "job_status",
+          "applied_on",
+          "is_outdated",
+          "scores"
+        ],
+        "title": "CandidateJob",
+        "description": "One job this candidate applied for or was compared with."
+      },
       "CandidateLink": {
         "properties": {
           "id": {
@@ -1977,6 +2609,12 @@
           "total": {
             "type": "integer",
             "title": "Total"
+          },
+          "unknown_experience": {
+            "type": "integer",
+            "title": "Unknown Experience",
+            "description": "When filtering by experience: how many were left out because it is not known",
+            "default": 0
           }
         },
         "type": "object",
@@ -2203,6 +2841,108 @@
           "similarity"
         ],
         "title": "ClosestText"
+      },
+      "ComparedCandidate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "latest_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Title"
+          },
+          "total_months": {
+            "type": "integer",
+            "title": "Total Months",
+            "description": "Time worked, counting overlapping jobs once"
+          },
+          "total_is_approximate": {
+            "type": "boolean",
+            "title": "Total Is Approximate"
+          },
+          "degrees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Degrees"
+          },
+          "match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchDetail"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty when there is no up-to-date score. Old scores would not be comparable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "latest_title",
+          "total_months",
+          "total_is_approximate",
+          "degrees",
+          "match"
+        ],
+        "title": "ComparedCandidate"
+      },
+      "Comparison": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "job_title": {
+            "type": "string",
+            "title": "Job Title"
+          },
+          "job_status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedCandidate"
+            },
+            "type": "array",
+            "title": "Candidates",
+            "description": "In the order they were asked for"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "job_title",
+          "job_status",
+          "candidates"
+        ],
+        "title": "Comparison",
+        "description": "Candidates measured against the same version of one job, with the same weights."
       },
       "ComponentName": {
         "type": "string",
@@ -2657,6 +3397,10 @@
             "title": "Left Out",
             "description": "Sentences ignored because they ask for personal characteristics"
           },
+          "applicants": {
+            "type": "integer",
+            "title": "Applicants"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2672,6 +3416,7 @@
           "requirements",
           "requirements_outdated",
           "left_out",
+          "applicants",
           "created_at"
         ],
         "title": "JobDetail"
@@ -2887,6 +3632,11 @@
           "tfidf": {
             "$ref": "#/components/schemas/TfidfDetail"
           },
+          "is_newest": {
+            "type": "boolean",
+            "title": "Is Newest",
+            "description": "False once this candidate was scored again for this job"
+          },
           "is_outdated": {
             "type": "boolean",
             "title": "Is Outdated",
@@ -2914,6 +3664,7 @@
           "semantic",
           "experience",
           "tfidf",
+          "is_newest",
           "is_outdated",
           "created_at"
         ],
@@ -2937,6 +3688,11 @@
             "title": "Candidates",
             "description": "How many candidates you have, scored or not"
           },
+          "applicants": {
+            "type": "integer",
+            "title": "Applicants",
+            "description": "How many of them applied for this job, scored or not"
+          },
           "to_score": {
             "type": "integer",
             "title": "To Score",
@@ -2951,6 +3707,7 @@
           "items",
           "total",
           "candidates",
+          "applicants",
           "to_score",
           "weights"
         ],
@@ -3018,6 +3775,11 @@
             "type": "boolean",
             "title": "Is Outdated",
             "description": "True when something changed since this was calculated"
+          },
+          "applied": {
+            "type": "boolean",
+            "title": "Applied",
+            "description": "True when this candidate applied for the job"
           }
         },
         "type": "object",
@@ -3031,9 +3793,40 @@
           "confidence",
           "required_skills",
           "required_skills_found",
-          "is_outdated"
+          "is_outdated",
+          "applied"
         ],
         "title": "MatchSummary"
+      },
+      "PastScore": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "Relevance to the job description, from 0 to 1"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "score",
+          "confidence",
+          "created_at"
+        ],
+        "title": "PastScore"
       },
       "RegisterRequest": {
         "properties": {
@@ -3235,6 +4028,113 @@
         ],
         "title": "RequirementsUpdate",
         "description": "The whole list, in order. Requirements that are missing from it are removed."
+      },
+      "ResumeDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "original_filename": {
+            "type": "string",
+            "title": "Original Filename"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResumeStatus"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "page_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Count"
+          },
+          "used_ocr": {
+            "type": "boolean",
+            "title": "Used Ocr"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "extracted_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extracted Text",
+            "description": "The text that was read from the file"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "candidate_id",
+          "original_filename",
+          "content_type",
+          "size_bytes",
+          "status",
+          "error_code",
+          "page_count",
+          "used_ocr",
+          "created_at",
+          "extracted_text",
+          "error_message"
+        ],
+        "title": "ResumeDetail"
       },
       "ResumeList": {
         "properties": {
@@ -3596,6 +4496,24 @@
           "evidence"
         ],
         "title": "SkillCheck"
+      },
+      "SkillCount": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "candidates"
+        ],
+        "title": "SkillCount"
       },
       "SkillResponse": {
         "properties": {

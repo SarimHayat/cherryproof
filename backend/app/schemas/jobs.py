@@ -49,6 +49,7 @@ class JobDetail(BaseModel):
     left_out: list[str] = Field(
         description="Sentences ignored because they ask for personal characteristics"
     )
+    applicants: int
     created_at: datetime
 
 

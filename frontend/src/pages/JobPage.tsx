@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
@@ -48,6 +48,15 @@ function JobView({ job }: { job: Job }) {
           <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{job.title}</h1>
           <p className="mt-1">
             <StatusLabel status={job.status} />
+          </p>
+          <p className="mt-1">
+            {job.applicants === 0 ? (
+              <span className="text-muted">No applicants yet</span>
+            ) : (
+              <Link to={`/candidates?job=${job.id}`} className="text-candidate underline">
+                {job.applicants} {job.applicants === 1 ? "applicant" : "applicants"}
+              </Link>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

@@ -1,17 +1,17 @@
-import { Download } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@/api/client";
-import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EvidenceNote } from "@/components/EvidenceNote";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
+import { CandidateJobs } from "@/features/applications/CandidateJobs";
 import { type Candidate, useCandidate, useDeleteCandidate } from "@/features/candidates/api";
 import { formatExperience, formatMonths, formatPeriod } from "@/features/candidates/format";
-import { downloadResume, type Resume } from "@/features/resumes/api";
+import type { Resume } from "@/features/resumes/api";
+import { DownloadButton } from "@/features/resumes/DownloadButton";
 
 const CONTACT = [
   ["email", "Email"],
@@ -93,6 +93,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
       )}
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[5fr_3fr]">
         <div className="min-w-0 space-y-10">
+          <CandidateJobs id={candidate.id} />
           <Section title="Summary" empty={!candidate.summary && "No summary found."}>
             <p className="max-w-prose whitespace-pre-line wrap-anywhere">{candidate.summary}</p>
           </Section>
@@ -168,7 +169,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
               ))}
             </ul>
           </Section>
-          <Section title="Original files">
+          <Section title="Resume">
             <ul className="space-y-2">
               {candidate.resumes.map((resume) => (
                 <ResumeFile key={resume.id} resume={resume} />
@@ -182,27 +183,19 @@ function Profile({ candidate }: { candidate: Candidate }) {
 }
 
 function ResumeFile({ resume }: { resume: Resume }) {
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
-
-  async function download() {
-    setBusy(true);
-    setError(undefined);
-    try {
-      await downloadResume(resume);
-    } catch (failure) {
-      setError((failure as Error).message);
-    }
-    setBusy(false);
-  }
-
   return (
     <li className="space-y-2">
-      <Button variant="outline" busy={busy} onClick={download} className="max-w-full">
-        {!busy && <Download aria-hidden className="size-4 shrink-0" />}
-        <span className="truncate">Download {resume.original_filename}</span>
-      </Button>
-      {error && <Alert>{error}</Alert>}
+      <p className="wrap-anywhere">{resume.original_filename}</p>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink
+          to={`/resumes/${resume.id}`}
+          variant="outline"
+          aria-label={`Preview ${resume.original_filename}`}
+        >
+          Preview
+        </ButtonLink>
+        <DownloadButton resume={resume} />
+      </div>
     </li>
   );
 }

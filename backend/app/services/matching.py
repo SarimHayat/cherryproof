@@ -27,6 +27,7 @@ from talentmatch_nlp.matching import (
 )
 
 from app.models import (
+    Application,
     Candidate,
     ComponentName,
     Confidence,
@@ -37,7 +38,14 @@ from app.models import (
     MatchResult,
     Source,
 )
-from app.schemas.matching import MatchDetail, MatchList, MatchSummary, ScoringWeights
+from app.schemas.matching import (
+    ComparedCandidate,
+    Comparison,
+    MatchDetail,
+    MatchList,
+    MatchSummary,
+    ScoringWeights,
+)
 from app.services import audit, candidates, scoring
 
 MODEL_ID = f"{MODEL_NAME}@{MODEL_REVISION}"
@@ -50,7 +58,7 @@ class JobGoneError(Exception):
     """The job was deleted while its candidates were being scored."""
 
 
-def _up_to_date(weights: Weights) -> ColumnElement[bool]:
+def up_to_date(weights: Weights) -> ColumnElement[bool]:
     return and_(
         MatchResult.is_current,
         ~MatchResult.is_stale,
@@ -65,7 +73,7 @@ def _to_score(job: Job, weights: Weights) -> ColumnElement[bool]:
     scored = exists().where(
         MatchResult.job_id == job.id,
         MatchResult.candidate_id == Candidate.id,
-        _up_to_date(weights),
+        up_to_date(weights),
     )
     return and_(Candidate.owner_id == job.owner_id, ~scored)
 
@@ -274,12 +282,19 @@ def _vectors(
 # Reading results
 
 
-def ranking(db: Session, job: Job, limit: int, offset: int) -> MatchList:
+def ranking(
+    db: Session, job: Job, limit: int, offset: int, *, applicants_only: bool = False
+) -> MatchList:
     """The newest score of each candidate, highest first."""
     weights = scoring.get_weights(db, job.owner_id)
     current = and_(MatchResult.job_id == job.id, MatchResult.is_current)
+    applied = exists().where(
+        Application.job_id == job.id, Application.candidate_id == MatchResult.candidate_id
+    )
+    if applicants_only:
+        current = and_(current, applied)
     rows = db.execute(
-        select(MatchResult, Candidate, _up_to_date(weights))
+        select(MatchResult, Candidate, up_to_date(weights), applied)
         .join(Candidate, Candidate.id == MatchResult.candidate_id)
         .where(current)
         .order_by(MatchResult.final_score.desc(), MatchResult.candidate_id)
@@ -295,6 +310,8 @@ def ranking(db: Session, job: Job, limit: int, offset: int) -> MatchList:
         items=[_summary(*row) for row in rows],
         total=db.scalar(count.select_from(MatchResult).where(current)) or 0,
         candidates=db.scalar(count.select_from(Candidate).where(Candidate.owner_id == job.owner_id))
+        or 0,
+        applicants=db.scalar(count.select_from(Application).where(Application.job_id == job.id))
         or 0,
         to_score=db.scalar(count.select_from(Candidate).where(_to_score(job, weights))) or 0,
         weights=ScoringWeights.model_validate(asdict(weights)),
@@ -313,7 +330,9 @@ def _component_scores(result: MatchResult) -> list[dict]:
     ]
 
 
-def _summary(result: MatchResult, candidate: Candidate, up_to_date: bool) -> MatchSummary:
+def _summary(
+    result: MatchResult, candidate: Candidate, is_fresh: bool, applied: bool
+) -> MatchSummary:
     roles = candidates.newest_first(candidate.work_experience)
     checks = _parts(result)[ComponentName.SKILLS].explanation["checks"]
     required = [check for check in checks if check["importance"] == "required"]
@@ -327,21 +346,23 @@ def _summary(result: MatchResult, candidate: Candidate, up_to_date: bool) -> Mat
         confidence=result.confidence,
         required_skills=len(required),
         required_skills_found=sum(check["found"] is not None for check in required),
-        is_outdated=not up_to_date,
+        is_outdated=not is_fresh,
+        applied=applied,
     )
 
 
 def find(db: Session, owner_id: uuid.UUID, match_id: uuid.UUID) -> MatchDetail | None:
     row = db.execute(
-        select(MatchResult, Job, Candidate, _up_to_date(scoring.get_weights(db, owner_id)))
+        select(MatchResult, Job, Candidate, up_to_date(scoring.get_weights(db, owner_id)))
         .join(Job, Job.id == MatchResult.job_id)
         .join(Candidate, Candidate.id == MatchResult.candidate_id)
         .where(MatchResult.id == match_id, Job.owner_id == owner_id, Candidate.owner_id == owner_id)
         .options(joinedload(MatchResult.components))
     ).first()
-    if row is None:
-        return None
-    result, job, candidate, up_to_date = row
+    return _detail(*row) if row else None
+
+
+def _detail(result: MatchResult, job: Job, candidate: Candidate, is_fresh: bool) -> MatchDetail:
     parts = _parts(result)
     return MatchDetail(
         id=result.id,
@@ -355,6 +376,47 @@ def find(db: Session, owner_id: uuid.UUID, match_id: uuid.UUID) -> MatchDetail |
         confidence_reasons=result.confidence_reasons,
         weights=ScoringWeights.model_validate(result.weights),
         **{name.value: parts[name].explanation for name in ComponentName},
-        is_outdated=not up_to_date,
+        is_newest=result.is_current,
+        is_outdated=not is_fresh,
         created_at=result.created_at,
+    )
+
+
+def compare(db: Session, job: Job, people: list[Candidate]) -> Comparison:
+    """Put candidates side by side. Only up-to-date scores used the same job and weights."""
+    fresh = up_to_date(scoring.get_weights(db, job.owner_id))
+    results = {
+        result.candidate_id: result
+        for result in db.scalars(
+            select(MatchResult)
+            .where(
+                MatchResult.job_id == job.id,
+                MatchResult.candidate_id.in_([person.id for person in people]),
+                fresh,
+            )
+            .options(selectinload(MatchResult.components))
+        )
+    }
+    compared = []
+    for person in people:
+        about = candidates.summary(person)
+        result = results.get(person.id)
+        compared.append(
+            ComparedCandidate(
+                id=person.id,
+                full_name=person.full_name,
+                latest_title=about.latest_title,
+                total_months=about.total_months,
+                total_is_approximate=about.total_is_approximate,
+                # Schools are left out here too: they are not used for matching.
+                degrees=[
+                    ", ".join(filter(None, (item.degree, item.field_of_study)))
+                    for item in candidates.newest_first(person.education)
+                    if item.degree or item.field_of_study
+                ],
+                match=_detail(result, job, person, True) if result else None,
+            )
+        )
+    return Comparison(
+        job_id=job.id, job_title=job.title, job_status=job.status, candidates=compared
     )

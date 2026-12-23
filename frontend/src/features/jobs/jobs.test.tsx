@@ -25,6 +25,7 @@ const job: Job = {
   status: "draft",
   requirements_outdated: false,
   left_out: [],
+  applicants: 0,
   created_at: "2026-12-23T00:00:00Z",
   requirements: [
     requirement({ id: "r1" }),

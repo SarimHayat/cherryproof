@@ -15,6 +15,9 @@ from app.main import create_app
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
+from talentmatch_nlp import samples
+
+from .helpers import FakeModel, add_candidate, open_job, sign_in
 
 
 def require_test_database(url: str | None) -> str:
@@ -64,3 +67,29 @@ def client(db: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db
     with TestClient(app) as client:
         yield client
+
+
+@pytest.fixture
+def ana(client) -> dict[str, str]:
+    """A signed-in recruiter."""
+    return sign_in(client)
+
+
+@pytest.fixture
+def model(client) -> FakeModel:
+    """Replaces the language model, so that most tests are fast and always give the same score."""
+    client.app.state.language_model = FakeModel()
+    return client.app.state.language_model
+
+
+@pytest.fixture
+def job(client, ana):
+    return open_job(client, ana)
+
+
+@pytest.fixture
+def people(client, db, ana):
+    return {
+        "priya": add_candidate(client, db, ana, samples.analyst_pdf()),
+        "grace": add_candidate(client, db, ana, samples.nurse_docx(), "cv.docx"),
+    }

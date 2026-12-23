@@ -8,9 +8,9 @@ Last updated: 2026-12-23
 | 2. Backend foundation and authentication | Built; CI passed on 2026-12-23 |
 | 3. Resume upload and extraction | Built; CI passed on 2026-12-23 |
 | 4. Job description processing | Built; CI passed on 2026-12-23 |
-| 5. Matching engine | Built; not yet run in CI |
-| 6. Candidate management | Next |
-| 7. Dashboard and analytics | Not started |
+| 5. Matching engine | Built; CI passed on 2026-12-23 |
+| 6. Candidate management | Built; not yet run in CI |
+| 7. Dashboard and analytics | Next |
 | 8. AI assistant | Not started |
 | 9. Evaluation and security review | Not started |
 | 10. Docker, deployment and documentation | Not started |
@@ -71,9 +71,21 @@ Last updated: 2026-12-23
 - 536 automated tests in the project: 181 backend, 62 frontend and 293 NLP.
 - Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the ranking and the explanation.
 
+## Completed in Phase 6
+
+- Search over names, job titles, companies, places and skills. Filters for skills, experience and applicants of one job. The filters are kept in the page address, so "back" and bookmarks work.
+- When filtering by experience, the app says how many candidates were left out because their experience is unknown.
+- Recording who applied for a job and when, for one candidate or many at once. The ranking can show only applicants.
+- A history on each profile: jobs applied for, the newest score and all earlier scores, each with its explanation.
+- Comparison of two to four candidates against one job, row by row, with an option to show only what differs. It needs up-to-date scores, so everyone is measured with the same requirements and weights.
+- A resume preview: a picture of each PDF page next to the text that was read. Pages are drawn in a separate process with a time limit, and nothing inside the file runs in the browser.
+- Measured on the development machine with 3,000 candidates: 0.1 to 0.3 seconds for search and skill filters, 0.8 seconds for the experience filter.
+- 585 automated tests in the project: 204 backend, 82 frontend and 299 NLP.
+- Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the candidate list and the comparison.
+
 ## Outstanding
 
-- CI has not run on Phase 5 yet. It has a new step that downloads the language model.
+- CI has not run on Phase 6 yet.
 - The benchmark needs about 200 resume-job pairs labelled by the project owner before Phase 9, without looking at any scores.
 - Docker cannot be tested on the development machine. It will be built and tested in CI in Phase 10.
 
@@ -93,8 +105,11 @@ Last updated: 2026-12-23
 - "Not found in the resume" means the rules did not find the skill. The person may still have it.
 - Education requirements only affect the Meaning part. There is no separate check of degrees.
 - Names and similar details are left out of scoring, but hints can remain in free text, such as a language someone speaks.
-- Every candidate is compared with a job. Choosing who applied to which job is part of Phase 6.
-- Earlier scores are kept in the database, but no screen shows them yet.
+- "Match candidates" always scores every candidate, not only those who applied. The ranking can be narrowed to applicants afterwards.
+- Applications are recorded by the recruiter. There is no page where candidates apply themselves.
+- Search finds words exactly as written. It does not correct spelling mistakes.
+- Lists for choosing a job show the newest 100 jobs.
+- Word files are previewed as text only.
 - **Extraction accuracy has not been measured.** The sample resumes and the rules have the same author, so good results on the samples say little about real resumes. Measuring it is part of Phase 9.
 - The same is true of job descriptions: the rules were tested on postings written for this project, so their accuracy on real ones is unknown. The recruiter's review is a necessary step, not a formality.
 - Job descriptions are English only and must be pasted as text. Files cannot be uploaded.

@@ -180,6 +180,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/resumes/{resume_id}/pages/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show Page
+         * @description A picture of one PDF page. Nothing inside the file can run in the browser this way.
+         */
+        get: operations["show_page_api_v1_resumes__resume_id__pages__number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/resumes/{resume_id}/reprocess": {
         parameters: {
             query?: never;
@@ -209,6 +229,26 @@ export interface paths {
         };
         /** List Candidates */
         get: operations["list_candidates_api_v1_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Skills
+         * @description Every skill your candidates have, and how many have it.
+         */
+        get: operations["list_skills_api_v1_candidates_skills_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -346,6 +386,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare Candidates
+         * @description Compare two to four candidates on what one job asks for.
+         */
+        get: operations["compare_candidates_api_v1_jobs__job_id__comparison_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/matches/{match_id}": {
         parameters: {
             query?: never;
@@ -387,10 +447,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/applicants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Applicants
+         * @description Record that candidates applied for a job. Either all of them are added, or none.
+         */
+        post: operations["add_applicants_api_v1_jobs__job_id__applicants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/applicants/{candidate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Applicant
+         * @description Undo an application. The candidate and their scores stay.
+         */
+        delete: operations["remove_applicant_api_v1_jobs__job_id__applicants__candidate_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/{candidate_id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Candidate Jobs
+         * @description The jobs a candidate applied for or was compared with, and every score they got.
+         */
+        get: operations["list_candidate_jobs_api_v1_candidates__candidate_id__matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ApplicantsAdd */
+        ApplicantsAdd: {
+            /** Candidate Ids */
+            candidate_ids: string[];
+            /**
+             * Applied On
+             * @description Leave out for today
+             */
+            applied_on?: string | null;
+        };
+        /** ApplicantsAdded */
+        ApplicantsAdded: {
+            /** Added */
+            added: number;
+            /** Already There */
+            already_there: number;
+        };
         /** Body_upload_resumes_api_v1_resumes_post */
         Body_upload_resumes_api_v1_resumes_post: {
             /** Files */
@@ -446,6 +583,35 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * CandidateJob
+         * @description One job this candidate applied for or was compared with.
+         */
+        CandidateJob: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Job Title */
+            job_title: string;
+            job_status: components["schemas"]["JobStatus"];
+            /**
+             * Applied On
+             * @description Empty when they did not apply
+             */
+            applied_on: string | null;
+            /**
+             * Is Outdated
+             * @description True when something changed since the newest score
+             */
+            is_outdated: boolean;
+            /**
+             * Scores
+             * @description Newest first
+             */
+            scores: components["schemas"]["PastScore"][];
+        };
         /** CandidateLink */
         CandidateLink: {
             /**
@@ -462,6 +628,12 @@ export interface components {
             items: components["schemas"]["CandidateSummary"][];
             /** Total */
             total: number;
+            /**
+             * Unknown Experience
+             * @description When filtering by experience: how many were left out because it is not known
+             * @default 0
+             */
+            unknown_experience: number;
         };
         /** CandidateSummary */
         CandidateSummary: {
@@ -535,6 +707,48 @@ export interface components {
             resume: string | null;
             /** Similarity */
             similarity: number;
+        };
+        /** ComparedCandidate */
+        ComparedCandidate: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string | null;
+            /** Latest Title */
+            latest_title: string | null;
+            /**
+             * Total Months
+             * @description Time worked, counting overlapping jobs once
+             */
+            total_months: number;
+            /** Total Is Approximate */
+            total_is_approximate: boolean;
+            /** Degrees */
+            degrees: string[];
+            /** @description Empty when there is no up-to-date score. Old scores would not be comparable */
+            match: components["schemas"]["MatchDetail"] | null;
+        };
+        /**
+         * Comparison
+         * @description Candidates measured against the same version of one job, with the same weights.
+         */
+        Comparison: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Job Title */
+            job_title: string;
+            job_status: components["schemas"]["JobStatus"];
+            /**
+             * Candidates
+             * @description In the order they were asked for
+             */
+            candidates: components["schemas"]["ComparedCandidate"][];
         };
         /**
          * ComponentName
@@ -694,6 +908,8 @@ export interface components {
              * @description Sentences ignored because they ask for personal characteristics
              */
             left_out: string[];
+            /** Applicants */
+            applicants: number;
             /**
              * Created At
              * Format: date-time
@@ -790,6 +1006,11 @@ export interface components {
             experience: components["schemas"]["ExperienceDetail"];
             tfidf: components["schemas"]["TfidfDetail"];
             /**
+             * Is Newest
+             * @description False once this candidate was scored again for this job
+             */
+            is_newest: boolean;
+            /**
              * Is Outdated
              * @description True when something changed since this was calculated
              */
@@ -811,6 +1032,11 @@ export interface components {
              * @description How many candidates you have, scored or not
              */
             candidates: number;
+            /**
+             * Applicants
+             * @description How many of them applied for this job, scored or not
+             */
+            applicants: number;
             /**
              * To Score
              * @description Candidates whose score is missing or out of date
@@ -852,6 +1078,30 @@ export interface components {
              * @description True when something changed since this was calculated
              */
             is_outdated: boolean;
+            /**
+             * Applied
+             * @description True when this candidate applied for the job
+             */
+            applied: boolean;
+        };
+        /** PastScore */
+        PastScore: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Score
+             * @description Relevance to the job description, from 0 to 1
+             */
+            score: number;
+            confidence: components["schemas"]["Confidence"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -924,6 +1174,41 @@ export interface components {
         RequirementsUpdate: {
             /** Requirements */
             requirements: components["schemas"]["RequirementInput"][];
+        };
+        /** ResumeDetail */
+        ResumeDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Candidate Id */
+            candidate_id: string | null;
+            /** Original Filename */
+            original_filename: string;
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            status: components["schemas"]["ResumeStatus"];
+            /** Error Code */
+            error_code: string | null;
+            /** Page Count */
+            page_count: number | null;
+            /** Used Ocr */
+            used_ocr: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Extracted Text
+             * @description The text that was read from the file
+             */
+            extracted_text: string | null;
+            /** Error Message */
+            readonly error_message: string | null;
         };
         /** ResumeList */
         ResumeList: {
@@ -1046,6 +1331,13 @@ export interface components {
             found: string | null;
             /** Evidence */
             evidence: string | null;
+        };
+        /** SkillCount */
+        SkillCount: {
+            /** Name */
+            name: string;
+            /** Candidates */
+            candidates: number;
         };
         /** SkillResponse */
         SkillResponse: {
@@ -1509,7 +1801,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ResumeResponse"];
+                    "application/json": components["schemas"]["ResumeDetail"];
                 };
             };
             /** @description Unauthorized */
@@ -1644,6 +1936,65 @@ export interface operations {
             };
         };
     };
+    show_page_api_v1_resumes__resume_id__pages__number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resume_id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     reprocess_resume_api_v1_resumes__resume_id__reprocess_post: {
         parameters: {
             query?: never;
@@ -1705,6 +2056,14 @@ export interface operations {
     list_candidates_api_v1_candidates_get: {
         parameters: {
             query?: {
+                /** @description Words in the name, job, place or skills */
+                q?: string;
+                /** @description Candidates must have every one of these */
+                skill?: string[];
+                min_years?: number | null;
+                under_years?: number | null;
+                /** @description Only applicants for this job */
+                job_id?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -1739,6 +2098,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_skills_api_v1_candidates_skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillCount"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2231,6 +2619,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                applicants_only?: boolean;
             };
             header?: never;
             path: {
@@ -2347,6 +2736,57 @@ export interface operations {
             };
         };
     };
+    compare_candidates_api_v1_jobs__job_id__comparison_get: {
+        parameters: {
+            query: {
+                candidate: string[];
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_match_api_v1_matches__match_id__get: {
         parameters: {
             query?: never;
@@ -2449,6 +2889,156 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_applicants_api_v1_jobs__job_id__applicants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicantsAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicantsAdded"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_applicant_api_v1_jobs__job_id__applicants__candidate_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_candidate_jobs_api_v1_candidates__candidate_id__matches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateJob"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

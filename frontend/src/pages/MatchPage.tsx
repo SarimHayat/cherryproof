@@ -4,7 +4,7 @@ import { ApiError } from "@/api/client";
 import { ButtonLink } from "@/components/ButtonLink";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
-import { formatMonths } from "@/features/candidates/format";
+import { formatDay, formatMonths } from "@/features/candidates/format";
 import {
   COMPONENT_NAMES,
   COMPONENTS,
@@ -63,7 +63,13 @@ function MatchView({ match }: { match: MatchDetail }) {
           </ButtonLink>
         </div>
       </div>
-      {match.is_outdated && (
+      {!match.is_newest && (
+        <p className="border-warning/50 text-warning rounded-lg border p-3">
+          This is an earlier score, from {formatDay(match.created_at)}. The newest one is on the
+          candidate&apos;s profile.
+        </p>
+      )}
+      {match.is_newest && match.is_outdated && (
         <p className="border-warning/50 text-warning rounded-lg border p-3">
           Something has changed since this score was calculated. Update the scores on the matches
           page.

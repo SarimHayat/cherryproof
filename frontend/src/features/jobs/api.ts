@@ -24,6 +24,13 @@ export function useJobs(page = 0) {
   });
 }
 
+/** For choosing a job from a list: the newest 100. */
+export const useJobOptions = () =>
+  useQuery({
+    queryKey: ["jobs", "list", "options"],
+    queryFn: () => request<JobList>("GET", "/jobs?limit=100"),
+  });
+
 export function useJob(id: string) {
   return useQuery({
     queryKey: ["jobs", "one", id],

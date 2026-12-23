@@ -3,8 +3,11 @@ import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { Checkbox } from "@/components/Checkbox";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Pages } from "@/components/Pages";
+import { SelectionBar } from "@/features/candidates/SelectionBar";
+import { useSelection } from "@/features/candidates/selection";
 import type { Job } from "@/features/jobs/api";
 import { JobLoader } from "@/features/jobs/JobLoader";
 import {
@@ -24,7 +27,9 @@ export function MatchesPage() {
 
 function Matches({ job }: { job: Job }) {
   const [page, setPage] = useState(0);
-  const matches = useMatches(job.id, page);
+  const [applicantsOnly, setApplicantsOnly] = useState(false);
+  const matches = useMatches(job.id, page, applicantsOnly);
+  const selection = useSelection();
   return (
     <>
       <title>{`Matches for ${job.title} | TalentMatch`}</title>
@@ -52,16 +57,37 @@ function Matches({ job }: { job: Job }) {
       {matches.data && (
         <>
           <RunPanel job={job} list={matches.data} onDone={() => setPage(0)} />
+          {matches.data.applicants > 0 && (
+            <Checkbox
+              checked={applicantsOnly}
+              onChange={(event) => {
+                setApplicantsOnly(event.target.checked);
+                setPage(0);
+              }}
+            >
+              Show only the {matches.data.applicants}{" "}
+              {matches.data.applicants === 1 ? "candidate" : "candidates"} who applied
+            </Checkbox>
+          )}
+          {applicantsOnly && matches.data.total === 0 && (
+            <p className="text-muted">None of the applicants have a score yet.</p>
+          )}
           {matches.data.total > 0 && (
             <>
               <ol className="border-line divide-line divide-y rounded-2xl border">
                 {matches.data.items.map((match) => (
-                  <MatchRow key={match.id} match={match} />
+                  <MatchRow
+                    key={match.id}
+                    match={match}
+                    selected={selection.has(match.candidate_id)}
+                    onSelect={() => selection.toggle(match.candidate_id)}
+                  />
                 ))}
               </ol>
               <Pages page={page} total={matches.data.total} onChange={setPage} />
             </>
           )}
+          <SelectionBar selection={selection} jobId={job.id} />
         </>
       )}
     </>
@@ -120,9 +146,21 @@ function RunPanel({ job, list, onDone }: { job: Job; list: MatchList; onDone: ()
   );
 }
 
-function MatchRow({ match }: { match: MatchSummary }) {
+interface MatchRowProps {
+  match: MatchSummary;
+  selected: boolean;
+  onSelect: () => void;
+}
+
+function MatchRow({ match, selected, onSelect }: MatchRowProps) {
   return (
-    <li className="hover:bg-panel relative grid gap-x-8 gap-y-3 p-4 md:grid-cols-[2fr_7rem_3fr]">
+    <li className="hover:bg-panel relative grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 p-4 md:grid-cols-[auto_2fr_7rem_3fr] md:gap-x-8">
+      <Checkbox
+        className="relative z-10 row-span-3 self-start md:row-span-1"
+        aria-label={`Select ${nameOf(match)}`}
+        checked={selected}
+        onChange={onSelect}
+      />
       <div className="min-w-0">
         <Link
           to={`/matches/${match.id}`}
@@ -131,6 +169,7 @@ function MatchRow({ match }: { match: MatchSummary }) {
           {nameOf(match)}
         </Link>
         <p className="text-muted wrap-anywhere">{match.latest_title ?? "No job title found"}</p>
+        {match.applied && <p className="text-job text-sm font-medium">Applied for this job</p>}
         {match.is_outdated && <p className="text-warning text-sm font-medium">Out of date</p>}
       </div>
       <div>

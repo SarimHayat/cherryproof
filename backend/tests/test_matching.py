@@ -1,79 +1,21 @@
 """Matching through the API: who is scored, when, and who may see it."""
 
-import hashlib
 import uuid
 
-import numpy as np
 import pytest
+from app.core.config import get_settings
 from app.models import AuditLog, Embedding, MatchComponent, MatchResult
 from sqlalchemy import func, select
 from talentmatch_nlp import samples
 from talentmatch_nlp.matching import SentenceModel
 
-from .helpers import add_candidate, sign_in
-from .test_jobs import as_input, create, put
+from .helpers import add_candidate, create_job, open_job, ranking, run, sign_in
+from .test_jobs import as_input, put
 
 DEFAULTS = {"skills": 40, "semantic": 35, "experience": 25, "tfidf": 0}
 
 
-class FakeModel:
-    """Gives every text its own fixed vector, and remembers what it was asked for."""
-
-    def __init__(self):
-        self.texts = []
-
-    def load(self):
-        pass
-
-    def encode(self, texts):
-        self.texts += texts
-        vectors = []
-        for text in texts:
-            seed = int.from_bytes(hashlib.sha256(text.encode()).digest()[:4])
-            vector = np.random.default_rng(seed).normal(size=64).astype(np.float32)
-            vectors.append(vector / np.linalg.norm(vector))
-        return vectors
-
-
-@pytest.fixture
-def model(client):
-    client.app.state.language_model = FakeModel()
-    return client.app.state.language_model
-
-
-@pytest.fixture
-def ana(client, model):
-    return sign_in(client)
-
-
-def open_job(client, headers, description=samples.ANALYST_JOB):
-    job = create(client, headers, description)
-    client.patch(f"/api/v1/jobs/{job['id']}", headers=headers, json={"status": "open"})
-    return job
-
-
-@pytest.fixture
-def job(client, ana):
-    return open_job(client, ana)
-
-
-@pytest.fixture
-def people(client, db, ana):
-    return {
-        "priya": add_candidate(client, db, ana, samples.analyst_pdf()),
-        "grace": add_candidate(client, db, ana, samples.nurse_docx(), "cv.docx"),
-    }
-
-
-def run(client, headers, job, status=200):
-    response = client.post(f"/api/v1/jobs/{job['id']}/matches", headers=headers)
-    assert response.status_code == status, response.text
-    return response.json()
-
-
-def ranking(client, headers, job, **params):
-    url = f"/api/v1/jobs/{job['id']}/matches"
-    return client.get(url, headers=headers, params=params).json()
+pytestmark = pytest.mark.usefixtures("model")
 
 
 def count(db, model, *where):
@@ -133,7 +75,7 @@ def test_no_candidates_yet_gives_an_empty_list(client, ana, job):
 
 
 def test_draft_job_must_be_opened_first(client, ana, people):
-    job = create(client, ana, samples.ANALYST_JOB)
+    job = create_job(client, ana, samples.ANALYST_JOB)
     assert "open this job first" in run(client, ana, job, 409)["detail"]
 
 
@@ -281,8 +223,8 @@ def test_pages_do_not_overlap(client, ana, job, people):
 # With the real language model
 
 
-def test_real_model_ranks_the_right_candidate_first(client, db):
-    ana = sign_in(client)
+def test_real_model_ranks_the_right_candidate_first(client, db, ana):
+    client.app.state.language_model = SentenceModel(get_settings().model_dir)
     for data in (samples.nurse_docx(), samples.engineer_pdf(), samples.analyst_pdf()):
         add_candidate(client, db, ana, data)
     analyst = run(client, ana, open_job(client, ana))["items"]

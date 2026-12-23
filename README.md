@@ -2,7 +2,7 @@
 
 An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
 
-> **In development.** Phases 1 to 5 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, and matching candidates to jobs with an explained score. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> **In development.** Phases 1 to 6 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, and finding and comparing candidates. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
@@ -184,6 +184,13 @@ Open a job, choose **Matches**, then **Match candidates**. Each score is made up
 - Names, contact details, location, employers, schools and education dates are not used. A test changes all of them and checks that the score stays exactly the same.
 - A change to a job, candidate or weight marks the affected scores as out of date. Only those are calculated again, and earlier results are kept in the database.
 - The language model runs locally. No resume text leaves your computer.
+
+## How candidates are compared
+
+- Tick two to four candidates, choose **Compare**, and pick a job. Each row is one thing the job asks for, with the resume line that shows it.
+- Only up-to-date scores are compared. If one is missing or out of date, the app asks you to update it first, so nobody is measured with older requirements or weights.
+- Schools are left out of the comparison, as they are in matching.
+- To record who applied, tick candidates and choose **Add to a job**. This does not change any score.
 
 ## Documentation
 

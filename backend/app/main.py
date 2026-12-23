@@ -8,16 +8,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from talentmatch_nlp.matching import ModelMissingError, SentenceModel
 
-from app.api import auth, candidates, health, jobs, matching, resumes
+from app.api import applications, auth, candidates, health, jobs, matching, resumes
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
+from app.worker.reader import HelperProcess, draw_page
 from app.worker.runner import ResumeWorker
 
 logger = logging.getLogger(__name__)
 
 # Room for a full batch: 20 files of 10 MB, plus the form around them.
 MAX_REQUEST_BYTES = 210 * 1024 * 1024
+DRAW_TIMEOUT_SECONDS = 20
 
 
 def _warm_up(model: SentenceModel) -> None:
@@ -35,10 +37,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()  # stop at startup, not on the first request, if one is missing
     if settings.environment == "test":
         yield  # tests process resumes themselves, one step at a time
+        app.state.page_drawer.close()
         return
     app.state.worker.start()
     Thread(target=_warm_up, args=[app.state.language_model], daemon=True).start()
     yield
+    app.state.page_drawer.close()
     app.state.worker.stop()
 
 
@@ -59,6 +63,7 @@ def create_app() -> FastAPI:
     )
     app.state.login_failures = RateLimiter(auth.FAILURE_WINDOW_SECONDS)
     app.state.worker = ResumeWorker()
+    app.state.page_drawer = HelperProcess(draw_page, DRAW_TIMEOUT_SECONDS)
     app.state.language_model = SentenceModel(get_settings().model_dir)
     app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_REQUEST_BYTES)
     app.add_exception_handler(RequestValidationError, validation_error)
@@ -68,6 +73,7 @@ def create_app() -> FastAPI:
     app.include_router(candidates.router, prefix="/api/v1")
     app.include_router(jobs.router, prefix="/api/v1")
     app.include_router(matching.router, prefix="/api/v1")
+    app.include_router(applications.router, prefix="/api/v1")
     return app
 
 

@@ -22,6 +22,15 @@ export function formatMonths(months: number): string {
   return parts.join(" ") || "Unknown";
 }
 
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+/** A date such as "2026-11-02", or a moment, which is shown in the reader's time zone. */
+export const formatDay = (value: string) =>
+  DAY.format(new Date(value.length === 10 ? `${value}T00:00` : value));
+
+/** Today where the reader is, in the form a date field uses. */
+export const today = () => new Date().toLocaleDateString("sv-SE");
+
 /** Year-only dates make a total approximate, and it must not look exact. */
 export function formatExperience(total: { total_months: number; total_is_approximate: boolean }) {
   if (total.total_months === 0) return "Experience unknown";
