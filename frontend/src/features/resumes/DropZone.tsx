@@ -27,10 +27,10 @@ export function DropZone({ busy, onFiles }: DropZoneProps) {
       }}
       onDragLeave={() => setOver(false)}
       onDrop={drop}
-      className={`has-focus-visible:outline-action flex flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${over ? "border-action bg-chosen" : "border-control bg-panel"} ${busy ? "opacity-60" : "hover:border-action cursor-pointer"}`}
+      className={`has-focus-visible:outline-action flex flex-col items-center gap-2 rounded-[0.875rem] border-2 border-dashed px-6 py-12 transition-colors text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${over ? "border-action bg-chosen" : "border-control/60 bg-canvas"} ${busy ? "opacity-60" : "hover:border-action cursor-pointer"}`}
     >
-      <FileUp aria-hidden className="text-action size-7" />
-      <span className="font-semibold">
+      <FileUp aria-hidden className="text-action bg-chosen mb-1 size-14 rounded-full p-3.5" />
+      <span className="text-lg font-semibold">
         {busy ? "Uploading" : "Choose resumes, or drop them here"}
       </span>
       <span className="text-muted">

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Avatar } from "@/components/Avatar";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Ask } from "./Ask";
 import { COMPONENT_NAMES, COMPONENTS, type MatchDetail, useMatch } from "./api";
@@ -22,12 +23,23 @@ export function MatchPanel({ id, onDecided }: MatchPanelProps) {
 function Person({ match, onDecided }: { match: MatchDetail; onDecided: () => void }) {
   const name = nameOf(match);
   return (
-    <div className="space-y-6">
+    <article className="settle space-y-7 rounded-2xl bg-canvas p-6 shadow-lifted max-sm:p-5">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">{name}</h2>
-        <p className="text-muted mb-4 wrap-anywhere">
-          {match.latest_title ?? "No job title found"}, {percent(match.score)} fit
-        </p>
+        <div className="mb-5 flex items-start gap-4">
+          <Avatar name={match.candidate_name} size="large" tone={match.decision} />
+          <div className="min-w-0 grow">
+            <h2 className="text-2xl leading-tight font-bold tracking-tight wrap-anywhere">{name}</h2>
+            <p className="text-muted mt-0.5 wrap-anywhere">
+              {match.latest_title ?? "No job title found"}
+            </p>
+          </div>
+          <p className="text-right leading-none">
+            <span className="text-action block text-4xl font-bold tracking-tight">
+              {percent(match.score)}
+            </span>
+            <span className="text-muted text-sm">fit</span>
+          </p>
+        </div>
         <DecisionButtons
           key={match.candidate_id}
           jobId={match.job_id}
@@ -39,7 +51,7 @@ function Person({ match, onDecided }: { match: MatchDetail; onDecided: () => voi
       </div>
       <Asked match={match} />
       <section>
-        <h3 className="mb-2 font-semibold">Where the score comes from</h3>
+        <h3 className="mb-3 text-lg font-semibold">Where the score comes from</h3>
         <dl className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1.5">
           {COMPONENT_NAMES.filter((part) => partOf(match, part).weight > 0).map((part) => (
             <div key={part} className="col-span-full grid grid-cols-subgrid items-center">
@@ -71,7 +83,7 @@ function Person({ match, onDecided }: { match: MatchDetail; onDecided: () => voi
           Profile
         </Link>
       </p>
-    </div>
+    </article>
   );
 }
 
@@ -82,7 +94,7 @@ function Asked({ match }: { match: MatchDetail }) {
   );
   return (
     <section>
-      <h3 className="mb-1 font-semibold">What the job asks for</h3>
+      <h3 className="mb-1 text-lg font-semibold">What the job asks for</h3>
       {years.length + skills.length === 0 && (
         <p className="text-muted">This job does not list any skills or years of experience.</p>
       )}
@@ -109,6 +121,7 @@ function Asked({ match }: { match: MatchDetail }) {
             state={check.found ? "found" : "none"}
             title={check.requirement}
             preferred={check.importance === "preferred"}
+            quote={Boolean(check.found && check.evidence)}
           >
             {check.found ? (check.evidence ?? `Found ${check.found}`) : "Not found in the resume"}
           </Ask>

@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router";
+import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Checkbox } from "@/components/Checkbox";
@@ -32,7 +33,7 @@ export function CandidatesPage() {
     <>
       <title>Candidates | Symbolon</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Candidates</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Candidates</h1>
         <ButtonLink to="/resumes">Upload resumes</ButtonLink>
       </div>
       {(filtered || (data && data.total > 0)) && (
@@ -55,8 +56,8 @@ export function CandidatesPage() {
             {data.unknown_experience > 0 && (
               <span className="text-muted">
                 {" "}
-                {data.unknown_experience} more {data.unknown_experience === 1 ? "is" : "are"} left out
-                because no job dates were found.
+                {data.unknown_experience} more {data.unknown_experience === 1 ? "is" : "are"} left
+                out because no job dates were found.
               </span>
             )}
           </p>
@@ -71,13 +72,13 @@ export function CandidatesPage() {
       {data && data.items.length > 0 && (
         <div>
           <Checkbox
-            className="px-2"
+            className="px-5"
             checked={data.items.every((item) => selection.has(item.id))}
             onChange={() => selection.toggleAll(data.items.map((item) => item.id))}
           >
             Select everyone on this page
           </Checkbox>
-          <ul className="border-line divide-line divide-y border-y">
+          <ul className="sheet divide-line divide-y overflow-hidden">
             {data.items.map((candidate) => (
               <CandidateRow
                 key={candidate.id}
@@ -89,9 +90,7 @@ export function CandidatesPage() {
           </ul>
         </div>
       )}
-      {data && (
-        <Pages page={page} total={data.total} onChange={(next) => show(filters, next)} />
-      )}
+      {data && <Pages page={page} total={data.total} onChange={(next) => show(filters, next)} />}
       <SelectionBar selection={selection} jobId={filters.job} />
     </>
   );
@@ -108,22 +107,25 @@ function CandidateRow({ candidate, selected, onSelect }: CandidateRowProps) {
   const more = candidate.skills.length - SHOWN_SKILLS;
   const name = candidate.full_name ?? "Name not found";
   return (
-    <li className="hover:bg-panel relative flex gap-3 px-2 py-2.5">
+    <li className="hover:bg-panel relative flex gap-3 px-5 py-3 transition-colors">
       <Checkbox
-        className="relative z-10 self-start"
+        className="relative z-10 max-md:self-start"
         aria-label={`Select ${name}`}
         checked={selected}
         onChange={onSelect}
       />
-      <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[2fr_3fr_13rem] md:items-center">
-        <div className="min-w-0">
-          <Link
-            to={`/candidates/${candidate.id}`}
-            className="font-semibold wrap-anywhere after:absolute after:inset-0"
-          >
-            {name}
-          </Link>
-          <p className="text-muted wrap-anywhere">{role || "No job found"}</p>
+      <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[3fr_3fr_12.5rem] md:items-center">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar name={candidate.full_name} />
+          <div className="min-w-0">
+            <Link
+              to={`/candidates/${candidate.id}`}
+              className="font-semibold wrap-anywhere after:absolute after:inset-0"
+            >
+              {name}
+            </Link>
+            <p className="text-muted wrap-anywhere">{role || "No job found"}</p>
+          </div>
         </div>
         <p className="text-muted">
           {candidate.skills.slice(0, SHOWN_SKILLS).join(", ") || "No skills found"}

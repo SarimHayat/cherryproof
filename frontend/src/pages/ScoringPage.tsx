@@ -30,7 +30,7 @@ export function ScoringPage() {
   return (
     <>
       <title>Scoring weights | Symbolon</title>
-      <h1 className="text-2xl font-semibold tracking-tight">Scoring weights</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Scoring weights</h1>
       <p className="text-muted max-w-2xl">
         Decide how much each part counts in every score. The defaults are a starting point. They
         have not been validated as a way to choose people.
@@ -69,7 +69,7 @@ function WeightsForm({ weights, defaults }: { weights: Weights; defaults: Weight
       onSubmit={submit}
       onChange={() => setSaved(false)}
       noValidate
-      className="max-w-2xl space-y-6"
+      className="sheet max-w-2xl space-y-6 p-5 sm:p-7"
     >
       {COMPONENT_NAMES.map((name) => (
         <TextField

@@ -30,7 +30,7 @@ export function LoginPage() {
   return (
     <>
       <title>Sign in | Symbolon</title>
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Sign in</h1>
       {state.status === "signed-out" && state.notice && (
         <p role="status" className="mt-4 font-medium">
           {state.notice}

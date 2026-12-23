@@ -1,16 +1,13 @@
 /** A symbolon was a token broken in two. The halves fitting together proved a match. */
-export function Logo() {
+export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
-      <svg aria-hidden viewBox="0 0 32 32" className="size-6">
-        <circle cx="16" cy="16" r="16" className="fill-action" />
+    <span className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
+      <svg aria-hidden viewBox="0 0 32 32" className="size-7">
         <path
-          d="M19 0 13 11l7 9-6 12"
-          fill="none"
-          strokeWidth="3"
-          strokeLinejoin="round"
-          className="stroke-panel"
+          d="M17 .03A16 16 0 1 0 12 31.5L18 20l-7-9Z"
+          className={onDark ? "fill-canvas" : "fill-action"}
         />
+        <path d="M20.5 .65A16 16 0 0 1 15.5 32L21.5 20l-7-9Z" className="fill-spark" />
       </svg>
       Symbolon
     </span>

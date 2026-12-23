@@ -23,7 +23,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
   }
 
   return (
-    <section aria-label="Filters" className="space-y-4">
+    <section aria-label="Filters" className="sheet space-y-4 p-5">
       <form role="search" onSubmit={search} className="flex items-end gap-3">
         <div className="min-w-0 flex-1">
           <TextField

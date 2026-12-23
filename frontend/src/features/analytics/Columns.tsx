@@ -29,8 +29,8 @@ export function Columns({ title, points }: { title: string; points: Point[] }) {
       <Tooltip cursor={HOVER} content={<ChartTip />} isAnimationActive={false} />
       <Bar
         dataKey="value"
-        maxBarSize={24}
-        radius={[4, 4, 0, 0]}
+        maxBarSize={44}
+        radius={[6, 6, 0, 0]}
         fill="var(--color-action)"
         isAnimationActive={false}
         onClick={({ payload }) => {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@/api/client";
+import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -36,7 +37,7 @@ export function CandidateMissing() {
   return (
     <div className="space-y-4">
       <title>Candidate not found | Symbolon</title>
-      <h1 className="text-2xl font-semibold tracking-tight">Candidate not found</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Candidate not found</h1>
       <p className="text-muted">This candidate may have been deleted.</p>
       <ButtonLink to="/candidates" variant="outline">
         See all candidates
@@ -58,12 +59,16 @@ function Profile({ candidate }: { candidate: Candidate }) {
         </p>
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
-          <EvidenceNote evidence={candidate.field_evidence.full_name} value={candidate.full_name} />
-          <p className="text-muted mt-1">
-            {formatExperience(candidate)}
-          </p>
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar name={candidate.full_name} size="large" />
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{name}</h1>
+            <EvidenceNote
+              evidence={candidate.field_evidence.full_name}
+              value={candidate.full_name}
+            />
+            <p className="text-muted mt-1">{formatExperience(candidate)}</p>
+          </div>
         </div>
         <div className="flex gap-3">
           <ButtonLink to="edit" variant="outline">
@@ -73,14 +78,15 @@ function Profile({ candidate }: { candidate: Candidate }) {
         </div>
       </div>
       {scanned && (
-        <p className="border-warning/40 bg-warning/5 text-warning rounded-lg border p-3">
+        <p className="notice p-4">
           This resume was a scan, so letters and digits may have been misread. Check the contact
           details against the original file.
         </p>
       )}
       {candidate.same_email.length > 0 && (
-        <p className="border-line rounded-lg border p-3">
-          {candidate.same_email.length === 1 ? "Another candidate has" : "Other candidates have"} the same email address:{" "}
+        <p className="sheet p-4">
+          {candidate.same_email.length === 1 ? "Another candidate has" : "Other candidates have"}{" "}
+          the same email address:{" "}
           {candidate.same_email.map((other, index) => (
             <span key={other.id}>
               {index > 0 && ", "}
@@ -91,8 +97,8 @@ function Profile({ candidate }: { candidate: Candidate }) {
           ))}
         </p>
       )}
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[5fr_3fr]">
-        <div className="min-w-0 space-y-10">
+      <div className="grid items-start gap-6 lg:grid-cols-[5fr_3fr]">
+        <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
           <CandidateJobs id={candidate.id} />
           <Section title="Summary" empty={!candidate.summary && "No summary found."}>
             <p className="max-w-prose whitespace-pre-line wrap-anywhere">{candidate.summary}</p>
@@ -104,9 +110,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
             <ul className="space-y-7">
               {candidate.work_experience.map((job) => (
                 <li key={job.id}>
-                  <h3 className="font-semibold wrap-anywhere">
-                    {job.title ?? "Title not found"}
-                  </h3>
+                  <h3 className="font-semibold wrap-anywhere">{job.title ?? "Title not found"}</h3>
                   <p className="wrap-anywhere">{job.company ?? "Company not found"}</p>
                   <p className="text-muted">
                     {formatPeriod(job.start, job.end, job.is_current) ?? "Dates not found"}
@@ -142,7 +146,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
             </ul>
           </Section>
         </div>
-        <div className="min-w-0 space-y-10">
+        <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
           <Section title="Contact">
             <dl className="space-y-4">
               {CONTACT.map(([field, label]) => (
@@ -218,9 +222,7 @@ function DeleteCandidate({ id, name }: { id: string; name: string }) {
           onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate("/candidates") })}
           onClose={() => setOpen(false)}
         >
-          <p>
-            Their profile and uploaded files are removed permanently. This cannot be undone.
-          </p>
+          <p>Their profile and uploaded files are removed permanently. This cannot be undone.</p>
         </ConfirmDialog>
       )}
     </>

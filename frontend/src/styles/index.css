@@ -1,30 +1,73 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/public-sans";
 
 /*
-  Design tokens. Two colours carry meaning across the whole app:
-    action (blue)  = something to press, and how far a bar is filled
-    found (green)  = the resume shows it, or something went well
+  Design tokens. The app is a desk: a tinted ground (ground) with white sheets of paper on it
+  (canvas), next to a deep green side panel. Colours that carry meaning:
+    action (green)     = something to press, what is chosen, and how far a bar is filled
+    found              = the resume shows it, or something went well
+    spark (marigold)   = maybe, and the second half of the logo
 */
 @theme {
-  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.5;
 
+  --color-ground: #e6ece7;
   --color-canvas: #ffffff;
-  --color-panel: #f6f7f9;
-  --color-raised: #eceef2;
-  --color-line: #e4e6ea;
-  --color-control: #8a909c;
-  --color-ink: #17191e;
-  --color-muted: #5d626d;
+  --color-panel: #f2f6f3;
+  --color-raised: #dfe8e2;
+  --color-line: #dde5df;
+  --color-control: #7b8a81;
+  --color-ink: #13211b;
+  --color-muted: #51615a;
 
-  --color-action: #1f55e6;
-  --color-action-hover: #1846c4;
-  --color-chosen: #edf2fe;
+  --color-deep: #10382c;
+  --color-deep-raised: #1d4d3e;
+  --color-deep-text: #bdd3c8;
+
+  --color-action: #0c6b4b;
+  --color-action-hover: #084f37;
+  --color-chosen: #dcefe4;
   --color-found: #14703f;
+  --color-spark: #f3b43f;
   --color-danger: #b3261e;
   --color-warning: #8a5300;
+
+  /* One light from above: a thin edge, a close shadow and a wide soft one. */
+  --shadow-sheet:
+    0 0 0 1px rgb(16 56 44 / 0.07), 0 1px 2px rgb(16 56 44 / 0.08),
+    0 12px 28px -14px rgb(16 56 44 / 0.22);
+  --shadow-lifted:
+    0 0 0 1px rgb(16 56 44 / 0.08), 0 2px 4px rgb(16 56 44 / 0.08),
+    0 28px 56px -20px rgb(16 56 44 / 0.38);
+}
+
+/* A piece of paper on the desk. */
+@utility sheet {
+  background: var(--color-canvas);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-sheet);
+}
+
+/* Something to know before trusting what is below it. */
+@utility notice {
+  background: #fdf0cf;
+  color: #6b4700;
+  border-radius: 0.875rem;
+}
+
+/* Something new on the same sheet, such as another person: it settles in from below. */
+@utility settle {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: settle 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* Comfortable for a mouse, and larger where people use their fingers. */
@@ -37,7 +80,7 @@
 
 @layer base {
   body {
-    @apply bg-canvas text-ink font-sans text-base antialiased;
+    @apply bg-ground text-ink font-sans text-base antialiased;
   }
   :focus-visible {
     @apply outline-action outline-2 outline-offset-2;

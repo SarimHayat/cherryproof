@@ -7,11 +7,11 @@ export function ButtonLink({
 }: LinkProps & { variant?: "primary" | "outline" }) {
   const look =
     variant === "primary"
-      ? "bg-action text-white hover:bg-action-hover"
-      : "border border-control/60 hover:bg-panel";
+      ? "bg-action text-white shadow-xs hover:bg-action-hover"
+      : "bg-canvas border border-control/50 hover:border-action hover:text-action";
   return (
     <Link
-      className={`tap inline-flex items-center justify-center gap-2 rounded-lg px-3.5 font-medium transition-colors ${look} ${className}`}
+      className={`tap inline-flex items-center justify-center gap-2 rounded-lg px-3.5 font-semibold transition-[background-color,color,transform] active:scale-[0.98] ${look} ${className}`}
       {...rest}
     />
   );

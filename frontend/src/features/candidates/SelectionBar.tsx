@@ -25,7 +25,7 @@ export function SelectionBar({ selection, jobId }: { selection: Selection; jobId
         role="status"
         className={
           message && count === 0
-            ? "bg-canvas border-line text-found sticky bottom-4 z-20 rounded-lg border p-4 font-medium shadow-lg shadow-black/10"
+            ? "bg-canvas text-found shadow-lifted sticky bottom-4 z-20 rounded-xl p-4 font-medium"
             : "sr-only"
         }
       >
@@ -34,7 +34,7 @@ export function SelectionBar({ selection, jobId }: { selection: Selection; jobId
       {count > 0 && (
         <section
           aria-label="Chosen candidates"
-          className="bg-canvas border-line sticky bottom-4 z-20 order-last flex flex-wrap items-center gap-3 rounded-lg border p-3 pl-5 shadow-lg shadow-black/10"
+          className="settle bg-canvas shadow-lifted sticky bottom-4 z-20 order-last flex flex-wrap items-center gap-3 rounded-xl p-3 pl-5"
         >
           <p className="mr-auto">
             <span className="font-semibold">{count} selected.</span>{" "}

@@ -167,10 +167,10 @@ function Editor({ candidate }: { candidate: Candidate }) {
   return (
     <>
       <title>{`Edit ${candidate.full_name ?? "candidate"} | Symbolon`}</title>
-      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
+      <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">
         Edit {candidate.full_name ?? "candidate"}
       </h1>
-      <form onSubmit={submit} noValidate className="max-w-3xl space-y-12">
+      <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-12 p-5 sm:p-7">
         <fieldset className="grid gap-5 sm:grid-cols-2">
           <legend className="mb-4 text-lg font-semibold">Contact</legend>
           <TextField label="Full name" error={errors.full_name?.message} {...register("full_name")} />

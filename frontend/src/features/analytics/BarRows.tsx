@@ -38,10 +38,10 @@ export function BarRows({ title, points, full }: BarRowsProps) {
       <Tooltip cursor={HOVER} content={<ChartTip />} isAnimationActive={false} />
       <Bar
         dataKey="value"
-        barSize={10}
-        radius={[0, 4, 4, 0]}
+        barSize={12}
+        radius={6}
         fill="var(--color-action)"
-        background={full ? { fill: "var(--color-raised)", radius: 4 } : undefined}
+        background={full ? { fill: "var(--color-raised)", radius: 6 } : undefined}
         isAnimationActive={false}
         onClick={({ payload }) => {
           const { to } = payload as Point;

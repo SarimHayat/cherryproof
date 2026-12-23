@@ -30,7 +30,7 @@ export function ResumesPage() {
   return (
     <>
       <title>Upload resumes | Symbolon</title>
-      <h1 className="text-2xl font-semibold tracking-tight">Upload resumes</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Upload resumes</h1>
       <DropZone busy={upload.isPending} onFiles={send} />
       {tooMany && <Alert>Choose at most {MAX_FILES} files at a time.</Alert>}
       {!tooMany && upload.isError && <Alert>{upload.error.message}</Alert>}
@@ -66,7 +66,7 @@ function ResumeTable() {
       <h2 id="uploads" className="text-lg font-semibold">
         Your uploads
       </h2>
-      <ul className="border-line divide-line mt-3 divide-y border-y">
+      <ul className="sheet divide-line mt-3 divide-y overflow-hidden">
         {items.map((resume) => (
           <ResumeRow key={resume.id} resume={resume} />
         ))}
@@ -86,7 +86,7 @@ function ResumeRow({ resume }: { resume: Resume }) {
   const [confirming, setConfirming] = useState(false);
   const failed = resume.status === "failed" || resume.status === "needs_ocr";
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2 py-3">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
       <Status resume={resume} />
       <div className="min-w-0 flex-1 basis-56">
         <p className="font-medium wrap-anywhere">{resume.original_filename}</p>

@@ -1,8 +1,9 @@
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { failure, fakeApi, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
 import type { Decision, MatchDetail, MatchList, MatchSummary } from "./api";
+import { levelsFor } from "./Standing";
 
 const weights = { skills: 40, semantic: 35, experience: 25, tfidf: 0 };
 const job = {
@@ -101,6 +102,71 @@ const shown = {
 };
 const section = (name: string) =>
   within(screen.getByRole("heading", { name }).closest("section")!);
+
+describe("the picture of where everyone stands", () => {
+  it("stacks people whose scores are close, and gives distant ones the same level", () => {
+    expect(levelsFor([0.8, 0.5, 0.49, 0.48, 0.1], 0.05)).toEqual([0, 0, 1, 2, 0]);
+  });
+
+  it("uses the emptiest level when all of them are full", () => {
+    const levels = levelsFor([0.106, 0.105, 0.104, 0.103, 0.102, 0.101, 0.1], 0.05);
+    expect(levels).toEqual([0, 1, 2, 3, 4, 5, 0]);
+  });
+
+  it("opens the person you click", async () => {
+    const omar = { ...priya, id: "m2", candidate_id: "c2", candidate_name: "Omar Haddad", score: 0.3 };
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": list({ items: [priya, omar], total: 2 }),
+      "GET /matches/m2": () => Response.json({ ...detail, id: "m2", candidate_name: "Omar Haddad" }),
+    });
+    const { user, router } = open("/jobs/j1/matches");
+    await user.click(await screen.findByTitle("Omar Haddad, 30%"));
+    expect(await screen.findByRole("heading", { name: "Omar Haddad" })).toBeVisible();
+    expect(router.state.location.search).toContain("person=m2");
+  });
+});
+
+describe("the dashboard", () => {
+  const jobs = [
+    { id: "j1", title: "Data Analyst", status: "open", required_skills: [], created_at: "" },
+    { id: "j2", title: "Nurse", status: "draft", required_skills: [], created_at: "" },
+  ];
+  const home = {
+    ...shown,
+    "GET /jobs": () => Response.json({ items: jobs, total: 2 }),
+    "GET /candidates": () => Response.json({ items: [], total: 1, unknown_experience: 0 }),
+    "GET /analytics": () => Response.json({ applications: 0 }),
+  };
+
+  it("starts with the people who wait for a decision, for open jobs only", async () => {
+    fakeApi({
+      ...home,
+      "GET /jobs/j1/matches": list({ decisions: { none: 1, shortlist: 2, maybe: 0, no: 1 }, total: 4 }),
+    });
+    open("/");
+    const review = await screen.findByRole("link", { name: "Review 1 person" });
+    expect(review).toHaveAttribute("href", "/jobs/j1/matches?list=none");
+    expect(screen.getByText("2 on the shortlist, 0 maybe, 1 no")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Data Analyst" })).toBeVisible();
+    expect(screen.queryByText("Nurse")).not.toBeInTheDocument();
+  });
+
+  it("says so when nobody was compared, or when the numbers cannot be loaded", async () => {
+    let works = true;
+    fakeApi({
+      ...home,
+      "GET /jobs/j1/matches": () => (works ? list(nobody)() : failure(500, "It did not work.")),
+    });
+    open("/");
+    expect(await screen.findByText("Nobody has been compared with this job yet.")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Match candidates" })).toHaveAttribute("href", "/jobs/j1/matches");
+    works = false;
+    cleanup();
+    open("/");
+    expect(await screen.findByText("It did not work.")).toBeVisible();
+  });
+});
 
 describe("the ranking", () => {
   it("shows each score, and the evidence of the first person next to it", async () => {

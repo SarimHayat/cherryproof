@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError } from "@/api/client";
 import { Alert } from "@/components/Alert";
+import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Checkbox } from "@/components/Checkbox";
@@ -31,7 +32,7 @@ export function ComparePage() {
     <>
       <title>Compare candidates | Symbolon</title>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Compare candidates</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Compare candidates</h1>
         <p className="text-muted mt-1 max-w-2xl">
           Everyone is measured on what one job asks for, in the same way. The scores are not hiring
           recommendations.
@@ -60,7 +61,9 @@ export function ComparePage() {
             </SelectField>
           </div>
           {jobId && comparison.isPending && <Loading what="the comparison" />}
-          {comparison.isError && <ComparisonFailed error={comparison.error} onRetry={comparison.refetch} />}
+          {comparison.isError && (
+            <ComparisonFailed error={comparison.error} onRetry={comparison.refetch} />
+          )}
           {comparison.data && <Result comparison={comparison.data} />}
         </>
       )}
@@ -105,7 +108,7 @@ function NotScored({ comparison }: { comparison: Comparison }) {
   const missing = comparison.candidates.filter((person) => !person.match).map(nameOf);
   const isOpen = comparison.job_status === "open";
   return (
-    <section className="border-line max-w-2xl space-y-4 rounded-lg border border-dashed p-6">
+    <section className="sheet max-w-2xl space-y-4 p-6">
       <p className="wrap-anywhere">
         No up-to-date score for this job: {missing.join(", ")}.{" "}
         {isOpen
@@ -161,7 +164,7 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
       <section
         aria-label={`Comparison for ${comparison.job_title}`}
         tabIndex={0}
-        className="border-line overflow-x-auto rounded-lg border"
+        className="sheet overflow-x-auto"
       >
         {/*
           On a phone each criterion gets a line of its own, so that two people fit side by side.
@@ -170,7 +173,9 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
         <table
           role="table"
           className="w-full table-fixed max-md:block"
-          style={{ "--people": people.length, minWidth: `${people.length * 9}rem` } as CSSProperties}
+          style={
+            { "--people": people.length, minWidth: `${people.length * 9}rem` } as CSSProperties
+          }
         >
           <thead role="rowgroup" className="max-md:block">
             <tr role="row" className={`bg-panel align-top ${ROW}`}>
@@ -182,9 +187,12 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
                   scope="col"
                   className="p-4 text-left font-normal"
                 >
+                  <span className="mb-2 block w-fit">
+                    <Avatar name={person.full_name} tone={person.match.decision} />
+                  </span>
                   <Link
                     to={`/candidates/${person.id}`}
-                    className="font-semibold wrap-anywhere underline-offset-4 hover:underline"
+                    className="text-lg font-semibold wrap-anywhere underline-offset-4 hover:underline"
                   >
                     {nameOf(person)}
                   </Link>
@@ -193,7 +201,10 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
                   </p>
                   {people.length > 2 && (
                     <Link
-                      to={compareAddress(ids.filter((id) => id !== person.id), comparison.job_id)}
+                      to={compareAddress(
+                        ids.filter((id) => id !== person.id),
+                        comparison.job_id,
+                      )}
                       aria-label={`Remove ${nameOf(person)} from the comparison`}
                       className="text-muted hover:text-ink inline-flex tap items-center text-sm underline"
                     >
@@ -264,7 +275,9 @@ function rowsFor(people: Compared[]): { title: string; rows: Row[] }[] {
       values: matches.map((match) => percent(match.score)),
       cells: matches.map((match) => (
         <>
-          <p className="mb-1.5 text-xl font-semibold">{percent(match.score)}</p>
+          <p className="text-action mb-1.5 text-3xl font-bold tracking-tight">
+            {percent(match.score)}
+          </p>
           <Meter share={match.score} />
           <p className="text-muted mt-2 text-sm">{CONFIDENCE[match.confidence]}</p>
           <Link
@@ -304,7 +317,7 @@ function rowsFor(people: Compared[]): { title: string; rows: Row[] }[] {
                 {item.found === check.requirement ? "Found" : `Found ${item.found}`}
               </p>
               {item.evidence && item.evidence !== item.found && (
-                <p className="text-muted mt-1 text-sm">{item.evidence}</p>
+                <p className="bg-panel mt-1.5 rounded-lg px-3 py-2 text-sm">{item.evidence}</p>
               )}
             </>
           ) : (

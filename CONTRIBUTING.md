@@ -12,7 +12,8 @@
 - `nlp/` must not import FastAPI, SQLAlchemy or `app`. A test enforces this.
 - Every schema change needs an Alembic migration. A test fails if one is missing.
 - Every new endpoint must require sign-in. A test fails if one does not.
-- Blue marks what can be pressed, what is chosen and how full a bar is. Green means found in the resume, or that something went well. Colour is never the only sign: there is always a word or a shape as well.
+- The page is a tinted ground with white sheets on it (`sheet` in `frontend/src/styles/index.css`). Put content on a sheet, not straight on the ground.
+- Green marks what can be pressed, what is chosen, how full a bar is and what was found in the resume. Marigold means Maybe. Colour is never the only sign: there is always a word or a shape as well.
 - Never use names, photos, age, gender, nationality or other protected characteristics in matching.
 - Do not report a metric that was not measured, and never change `evaluation/first_run.json`. After changing how documents are read or scored, run `uv run --group evaluation python evaluation/run.py`.
 - GitHub Actions also builds the Docker images and uses the running app. After changing the `Dockerfile`, a `compose` file or `deploy/`, wait for that check.

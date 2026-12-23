@@ -18,7 +18,7 @@ export function ResumePage() {
       return (
         <div className="space-y-4">
           <title>Resume not found | Symbolon</title>
-          <h1 className="text-2xl font-semibold tracking-tight">Resume not found</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Resume not found</h1>
           <p className="text-muted">This resume may have been deleted.</p>
           <ButtonLink to="/resumes" variant="outline">
             See your uploads
@@ -37,7 +37,7 @@ function Preview({ resume }: { resume: ResumeDetail }) {
     <>
       <title>{`${resume.original_filename} | Symbolon`}</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
+        <h1 className="min-w-0 text-3xl font-bold tracking-tight wrap-anywhere">
           {resume.original_filename}
         </h1>
         <div className="flex flex-wrap gap-3">
@@ -49,15 +49,15 @@ function Preview({ resume }: { resume: ResumeDetail }) {
           <DownloadButton resume={resume} />
         </div>
       </div>
-      <div className={isPdf ? "grid gap-x-12 gap-y-10 lg:grid-cols-2" : ""}>
+      <div className={isPdf ? "grid items-start gap-6 lg:grid-cols-2" : ""}>
         {isPdf && (
-          <div className="min-w-0">
+          <div className="sheet min-w-0 p-5 sm:p-7">
             <Section title="Original">
               <PagePictures resume={resume} />
             </Section>
           </div>
         )}
-        <div className="min-w-0">
+        <div className="sheet min-w-0 p-5 sm:p-7">
           <Section
             title="Text that was read"
             empty={!resume.extracted_text && (resume.error_message ?? "No text has been read yet.")}

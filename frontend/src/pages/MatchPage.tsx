@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { ApiError } from "@/api/client";
+import { Avatar } from "@/components/Avatar";
 import { ButtonLink } from "@/components/ButtonLink";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
@@ -32,7 +33,7 @@ export function MatchPage() {
       return (
         <div className="space-y-4">
           <title>Match not found | Symbolon</title>
-          <h1 className="text-2xl font-semibold tracking-tight">Match not found</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Match not found</h1>
           <p className="text-muted">The job or the candidate may have been deleted.</p>
           <ButtonLink to="/jobs" variant="outline">
             See all jobs
@@ -51,9 +52,12 @@ function MatchView({ match }: { match: MatchDetail }) {
     <>
       <title>{`${name} for ${match.job_title} | Symbolon`}</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
-          <p className="text-muted mt-1 wrap-anywhere">Compared with {match.job_title}</p>
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar name={match.candidate_name} size="large" tone={match.decision} />
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{name}</h1>
+            <p className="text-muted mt-1 wrap-anywhere">Compared with {match.job_title}</p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-3">
           <ButtonLink to={`/jobs/${match.job_id}/matches`} variant="outline">
@@ -65,13 +69,13 @@ function MatchView({ match }: { match: MatchDetail }) {
         </div>
       </div>
       {!match.is_newest && (
-        <p className="border-warning/40 bg-warning/5 text-warning rounded-lg border p-3">
+        <p className="notice p-4">
           This is an earlier score, from {formatDay(match.created_at)}. The newest one is on the
           candidate&apos;s profile.
         </p>
       )}
       {match.is_newest && match.is_outdated && (
-        <p className="border-warning/40 bg-warning/5 text-warning rounded-lg border p-3">
+        <p className="notice p-4">
           Something has changed since this score was calculated. Update the scores on the matches
           page.
         </p>
@@ -83,7 +87,7 @@ function MatchView({ match }: { match: MatchDetail }) {
         decision={match.decision}
       />
       <Total match={match} />
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Skills match={match} />
         <Experience match={match} />
         <Meaning match={match} />
@@ -95,10 +99,10 @@ function MatchView({ match }: { match: MatchDetail }) {
 
 function Total({ match }: { match: MatchDetail }) {
   return (
-    <section className="border-line grid gap-x-12 gap-y-8 rounded-lg border p-6 lg:grid-cols-[14rem_1fr]">
+    <section className="sheet grid gap-x-12 gap-y-8 p-5 sm:p-7 lg:grid-cols-[14rem_1fr]">
       <div>
         <h2 className="font-medium">Relevance to this job</h2>
-        <p className="my-2 text-4xl font-semibold tracking-tight">{percent(match.score)}</p>
+        <p className="text-action my-2 text-6xl font-bold tracking-tight">{percent(match.score)}</p>
         <Meter share={match.score} />
         <p className="mt-4 font-medium">{CONFIDENCE[match.confidence]}</p>
         <ul className="text-muted mt-1 space-y-1 text-sm">
@@ -112,10 +116,18 @@ function Total({ match }: { match: MatchDetail }) {
           <caption className="mb-3 text-left font-medium">How the score is made up</caption>
           <thead className="text-muted text-left text-sm">
             <tr>
-              <th scope="col" className="pb-2 font-normal">Part</th>
-              <th scope="col" className="w-16 pb-2 text-right font-normal">Score</th>
-              <th scope="col" className="w-16 pb-2 text-right font-normal">Weight</th>
-              <th scope="col" className="w-16 pb-2 text-right font-normal">Points</th>
+              <th scope="col" className="pb-2 font-normal">
+                Part
+              </th>
+              <th scope="col" className="w-16 pb-2 text-right font-normal">
+                Score
+              </th>
+              <th scope="col" className="w-16 pb-2 text-right font-normal">
+                Weight
+              </th>
+              <th scope="col" className="w-16 pb-2 text-right font-normal">
+                Points
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -163,19 +175,21 @@ interface PartProps {
 function Part({ match, name, empty, children }: PartProps) {
   const { score, weight } = partOf(match, name);
   return (
-    <Section title={COMPONENTS[name].label}>
-      <p className="text-muted mb-5">
-        {COMPONENTS[name].about}
-        {score !== null && weight === 0 && " It does not count towards this score."}
-      </p>
-      {empty ? <p>{empty}</p> : children}
-    </Section>
+    <div className="sheet min-w-0 p-5 sm:p-7">
+      <Section title={COMPONENTS[name].label}>
+        <p className="text-muted mb-5">
+          {COMPONENTS[name].about}
+          {score !== null && weight === 0 && " It does not count towards this score."}
+        </p>
+        {empty ? <p>{empty}</p> : children}
+      </Section>
+    </div>
   );
 }
 
 function Quote({ children }: { children: ReactNode }) {
   return (
-    <blockquote className="text-muted mt-1 text-sm wrap-anywhere">
+    <blockquote className="bg-panel mt-1.5 rounded-lg px-3 py-2 text-sm wrap-anywhere">
       {children}
     </blockquote>
   );
@@ -210,7 +224,8 @@ function Skills({ match }: { match: MatchDetail }) {
                       <span className="font-medium wrap-anywhere">{check.requirement}</span>
                       <span className={check.found ? "text-found" : "text-muted"}>
                         {!check.found && "Not found in the resume"}
-                        {check.found && (check.found === check.requirement ? "Found" : `Found ${check.found}`)}
+                        {check.found &&
+                          (check.found === check.requirement ? "Found" : `Found ${check.found}`)}
                       </span>
                     </div>
                     {check.evidence && check.evidence !== check.found && (
@@ -289,7 +304,11 @@ function Experience({ match }: { match: MatchDetail }) {
 function Meaning({ match }: { match: MatchDetail }) {
   const { pairs } = match.semantic;
   return (
-    <Part match={match} name="semantic" empty={pairs.length === 0 && "This job has no requirements."}>
+    <Part
+      match={match}
+      name="semantic"
+      empty={pairs.length === 0 && "This job has no requirements."}
+    >
       <p className="text-muted mb-5 text-sm">
         Even very similar sentences rarely reach 80%, and unrelated ones often get 10 to 30%.
       </p>
@@ -311,10 +330,14 @@ function Meaning({ match }: { match: MatchDetail }) {
 function SharedWords({ match }: { match: MatchDetail }) {
   const { terms } = match.tfidf;
   return (
-    <Part match={match} name="tfidf" empty={terms.length === 0 && "No distinctive words in common."}>
+    <Part
+      match={match}
+      name="tfidf"
+      empty={terms.length === 0 && "No distinctive words in common."}
+    >
       <ul className="flex flex-wrap gap-2">
         {terms.map(({ term }) => (
-          <li key={term} className="border-line rounded-lg border px-3 py-1">
+          <li key={term} className="bg-panel rounded-lg px-3 py-1">
             {term}
           </li>
         ))}

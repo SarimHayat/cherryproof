@@ -14,7 +14,7 @@ interface AnswerViewProps {
 
 export function AnswerView({ answer, busy, onChoose }: AnswerViewProps) {
   return (
-    <div className="space-y-4">
+    <div className="sheet settle space-y-4 rounded-tl-md p-5">
       <p className="wrap-anywhere">{answer.text}</p>
       {answer.choices.length > 0 && (
         <ul className="flex flex-wrap gap-3">
@@ -106,7 +106,7 @@ function RecordView({ record }: { record: AnswerRecord }) {
                 </span>
               </span>
               {fact.quote && (
-                <blockquote className="text-muted mt-1 pl-6 text-sm whitespace-pre-line wrap-anywhere">
+                <blockquote className="bg-panel mt-1.5 ml-6 rounded-lg px-3 py-2 text-sm whitespace-pre-line wrap-anywhere">
                   {fact.quote}
                 </blockquote>
               )}

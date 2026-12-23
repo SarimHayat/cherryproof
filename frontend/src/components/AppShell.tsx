@@ -47,13 +47,13 @@ export function AppShell() {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[13rem_minmax(0,1fr)]">
-      <header className="border-line bg-panel border-b px-4 py-2 md:flex md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:gap-5 md:overflow-y-auto md:border-r md:border-b-0 md:px-3 md:py-5">
+    <div className="min-h-dvh md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
+      <header className="bg-deep text-canvas px-4 py-2 md:flex md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:gap-5 md:overflow-y-auto md:px-3 md:py-5">
         <div className="flex items-center justify-between md:px-2.5">
-          <Logo />
+          <Logo onDark />
           <Button
             variant="quiet"
-            className="-mr-2 md:hidden"
+            className="text-canvas! enabled:hover:bg-deep-raised! -mr-2 md:hidden"
             aria-expanded={menuOpen}
             aria-controls="menu"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -73,19 +73,19 @@ export function AppShell() {
                 to={to}
                 end={to === "/"}
                 onClick={() => setMenuOpen(false)}
-                className="text-muted hover:text-ink aria-[current=page]:bg-canvas aria-[current=page]:text-ink tap flex items-center gap-2.5 rounded-md px-2.5 aria-[current=page]:font-semibold aria-[current=page]:shadow-xs"
+                className="text-deep-text hover:text-canvas aria-[current=page]:bg-deep-raised aria-[current=page]:text-canvas focus-visible:outline-spark tap flex items-center gap-3 rounded-lg px-2.5 transition-colors aria-[current=page]:font-semibold"
               >
                 <Icon aria-hidden className="size-4.5 shrink-0" />
                 {label}
               </NavLink>
             ))}
           </nav>
-          <div className="border-line flex min-w-0 flex-col gap-2 max-md:mt-3 max-md:border-t max-md:pt-3 md:mt-auto">
+          <div className="border-deep-raised flex min-w-0 flex-col gap-2 max-md:mt-3 max-md:border-t max-md:pt-3 md:mt-auto">
             <div className="min-w-0 px-2.5">
               <p className="truncate font-medium">{state.user.full_name}</p>
-              <p className="text-muted truncate text-sm">{state.user.email}</p>
+              <p className="text-deep-text truncate text-sm">{state.user.email}</p>
             </div>
-            <Button variant="quiet" busy={busy} onClick={leave} className="justify-start px-2.5!">
+            <Button variant="quiet" busy={busy} onClick={leave} className="text-deep-text! enabled:hover:text-canvas! enabled:hover:bg-deep-raised! focus-visible:outline-spark justify-start px-2.5!">
               {!busy && <LogOut aria-hidden className="size-4.5" />}
               Sign out
             </Button>

@@ -57,10 +57,10 @@ function Editor({ job }: { job: Job }) {
   return (
     <>
       <title>{`Requirements for ${job.title} | Symbolon`}</title>
-      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
+      <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">
         Requirements for {job.title}
       </h1>
-      <form onSubmit={submit} noValidate className="max-w-3xl space-y-12">
+      <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-12 p-5 sm:p-7">
         <section className="space-y-5">
           <h2 className="text-lg font-semibold">Skills</h2>
           <p className="text-muted">

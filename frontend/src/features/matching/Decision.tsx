@@ -9,6 +9,12 @@ export function DecisionTag({ decision }: { decision: Decision | null }) {
   return decision && <Tag tone={tones[decision]}>{DECISIONS[decision]}</Tag>;
 }
 
+const pressed = {
+  shortlist: "aria-pressed:bg-action aria-pressed:text-white",
+  maybe: "aria-pressed:bg-spark aria-pressed:text-ink",
+  no: "aria-pressed:bg-ink aria-pressed:text-canvas",
+};
+
 interface DecisionButtonsProps {
   jobId: string;
   candidateId: string;
@@ -27,7 +33,7 @@ export function DecisionButtons(props: DecisionButtonsProps) {
       <div
         role="group"
         aria-label={`Your decision about ${name}`}
-        className="border-control/50 divide-control/50 grid max-w-sm grid-cols-3 divide-x overflow-hidden rounded-lg border"
+        className="bg-raised grid max-w-sm grid-cols-3 gap-1 rounded-xl p-1"
       >
         {(Object.keys(DECISIONS) as Decision[]).map((choice) => (
           <button
@@ -38,7 +44,7 @@ export function DecisionButtons(props: DecisionButtonsProps) {
             onClick={() =>
               decide.mutate(chosen === choice ? null : choice, { onSuccess: onDecided })
             }
-            className="tap enabled:hover:bg-panel aria-pressed:bg-ink aria-pressed:text-canvas aria-pressed:enabled:hover:bg-ink font-medium transition-colors focus-visible:-outline-offset-2"
+            className={`tap bg-canvas enabled:hover:text-action rounded-lg font-semibold shadow-xs transition-[background-color,color,transform] enabled:active:scale-[0.98] ${pressed[choice]}`}
           >
             {DECISIONS[choice]}
           </button>

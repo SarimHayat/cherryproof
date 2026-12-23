@@ -134,9 +134,10 @@ Last updated: 2026-12-24
 - Better reading rules: dates between title and employer, titles with a comma, cities behind employers and schools, more job words, degrees and headings, jobs with only a start date.
 - `Start Symbolon.bat` starts the whole app on Windows with a double-click and opens the browser. Tested by hand: normal start and stop, opening it twice, a busy port, a missing installation, and closing the window with the X. There is no automated test for it.
 - The project is now called Symbolon. It was TalentMatch before. The settings, the Docker names and the sign-in cookie were renamed too, so everyone has to sign in once more.
-- A new design for every page: a light workspace with the ranking on the left and the chosen person's evidence on the right. Looked at in a browser at laptop, tablet and phone width with invented people. Lighthouse gave the Matches page 100 for accessibility.
+- A new design for every page: white sheets on a soft green ground, a deep green side panel, the ranking on the left and the chosen person's evidence on the right. Looked at in a browser at laptop, tablet and phone width with invented people. Lighthouse gave the Matches page 100 for accessibility.
+- A picture of where everyone stands between 0 and 100% for a job, on the Matches page and on the dashboard. The dashboard starts with the open jobs and how many people still wait for a decision.
 - Shortlist, Maybe and No for each candidate of a job, with tabs and search on the Matches page (migration 0005). Decisions never change a score.
-- 910 automated tests in the project: 286 backend, 110 frontend and 514 NLP.
+- 915 automated tests in the project: 286 backend, 115 frontend and 514 NLP.
 
 ## Outstanding
 

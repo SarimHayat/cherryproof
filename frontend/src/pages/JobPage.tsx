@@ -45,7 +45,7 @@ function JobView({ job }: { job: Job }) {
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{job.title}</h1>
+          <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{job.title}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-3">
             <StatusLabel status={job.status} />
             {job.applicants === 0 ? (
@@ -74,13 +74,13 @@ function JobView({ job }: { job: Job }) {
       </div>
       {edit.isError && <Alert>{edit.error.message}</Alert>}
       {job.status === "draft" && !job.requirements_outdated && (
-        <p className="border-line rounded-lg border p-3">
+        <p className="sheet p-4">
           Check the requirements against the description and correct any mistakes, then open the job.
         </p>
       )}
       {job.requirements_outdated && <Outdated id={job.id} />}
       {job.left_out.length > 0 && (
-        <div className="border-warning/40 bg-warning/5 rounded-lg border p-3">
+        <div className="notice p-4">
           <p className="text-warning">
             Left out, because Symbolon does not use personal characteristics such as age, gender
             or nationality:
@@ -94,10 +94,10 @@ function JobView({ job }: { job: Job }) {
           </ul>
         </div>
       )}
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[5fr_4fr]">
-        <div className="min-w-0 space-y-10">
+      <div className="grid items-start gap-6 lg:grid-cols-[5fr_4fr]">
+        <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">What this job asks for</h2>
+            <h2 className="text-xl font-bold tracking-tight">What this job asks for</h2>
             <ButtonLink to="requirements" variant="outline">
               Edit requirements
             </ButtonLink>
@@ -109,7 +109,7 @@ function JobView({ job }: { job: Job }) {
           <Group title="Technical and other requirements" items={of("technical")} showImportance />
           <Group title="Responsibilities" items={of("responsibility")} />
         </div>
-        <div className="min-w-0">
+        <div className="sheet min-w-0 p-5 sm:p-7">
           <Section title="Job description">
             <p className="text-muted whitespace-pre-line wrap-anywhere">{job.description}</p>
           </Section>
@@ -158,7 +158,7 @@ function Outdated({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const analyze = useAnalyzeJob(id);
   return (
-    <div className="border-warning/40 bg-warning/5 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-3">
+    <div className="notice flex flex-wrap items-center justify-between gap-4 p-4">
       <p className="text-warning">
         The description has changed since these requirements were read from it.
       </p>

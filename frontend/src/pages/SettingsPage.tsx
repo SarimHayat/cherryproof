@@ -13,8 +13,8 @@ export function SettingsPage() {
   return (
     <>
       <title>Settings | Symbolon</title>
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-      <div className="max-w-2xl space-y-12">
+      <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+      <div className="sheet max-w-2xl space-y-12 p-5 sm:p-7">
         <Section title="Your name">
           <NameForm />
         </Section>

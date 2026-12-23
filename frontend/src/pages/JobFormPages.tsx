@@ -22,7 +22,7 @@ export function NewJobPage() {
   return (
     <>
       <title>Add a job | Symbolon</title>
-      <h1 className="text-2xl font-semibold tracking-tight">Add a job</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Add a job</h1>
       <JobFields
         initial={{ title: "", description: "" }}
         titleHint="Leave empty to read it from the description"
@@ -45,7 +45,7 @@ function EditJob({ job }: { job: Job }) {
   return (
     <>
       <title>{`Edit ${job.title} | Symbolon`}</title>
-      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">Edit {job.title}</h1>
+      <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">Edit {job.title}</h1>
       <JobFields
         initial={job}
         titleRequired
@@ -90,7 +90,7 @@ function JobFields(props: JobFieldsProps) {
   });
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-3xl space-y-6">
+    <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-6 p-5 sm:p-7">
       <TextField
         label="Job title"
         hint={titleHint}

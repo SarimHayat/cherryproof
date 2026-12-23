@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { Avatar } from "@/components/Avatar";
 import { Checkbox } from "@/components/Checkbox";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Pages } from "@/components/Pages";
@@ -22,6 +23,8 @@ import { DecisionTag } from "@/features/matching/Decision";
 import { DECISIONS, nameOf, percent } from "@/features/matching/format";
 import { MatchPanel } from "@/features/matching/MatchPanel";
 import { Meter } from "@/features/matching/Meter";
+import { Pips } from "@/features/matching/Pips";
+import { Standing } from "@/features/matching/Standing";
 
 const TABS = { "": "All", none: "To review", ...DECISIONS };
 type Tab = keyof typeof TABS;
@@ -67,22 +70,27 @@ function Matches({ job }: { job: Job }) {
   const show = (parts: Record<string, string>) =>
     setAddress(changed({ page: "", person: "", ...parts }), { preventScrollReset: true });
 
+  const open = (person: string) => setAddress(changed({ person }), { preventScrollReset: true });
+
   const { data } = matches;
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
   return (
-    <div className="lg:-my-6 lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
+    <div className="lg:-my-6 lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
       <title>{`Matches for ${job.title} | Symbolon`}</title>
-      <div ref={list} className={`min-w-0 space-y-4 lg:py-6 lg:pr-6 ${chosen ? "max-lg:hidden" : ""}`}>
+      <div ref={list} className={`min-w-0 space-y-5 lg:py-6 ${chosen ? "max-lg:hidden" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
-            <span className="sr-only">Matches for</span>{" "}
-            {job.title}
+          <h1 className="min-w-0 text-3xl font-bold tracking-tight wrap-anywhere">
+            <span className="sr-only">Matches for</span> {job.title}
           </h1>
           <div className="flex flex-wrap gap-2">
             <ButtonLink to={`/jobs/${job.id}`} variant="outline">
               See job
             </ButtonLink>
-            {data && data.candidates > 0 && <ButtonLink to="/resumes">Upload resumes</ButtonLink>}
+            {data && data.candidates > 0 && (
+              <ButtonLink to="/resumes" variant="outline">
+                Upload resumes
+              </ButtonLink>
+            )}
           </div>
         </div>
         {matches.isPending && <Loading what="matches" />}
@@ -96,8 +104,11 @@ function Matches({ job }: { job: Job }) {
               onDone={() => setAddress({})}
             />
             {(everyone > 0 || filters.applicantsOnly) && (
-              <>
-                <nav aria-label="Lists" className="border-line flex gap-3.5 overflow-x-auto border-b [scrollbar-width:none] sm:gap-5">
+              <div className="sheet overflow-hidden">
+                <nav
+                  aria-label="Lists"
+                  className="border-line flex gap-3 overflow-x-auto border-b px-4 pt-1 max-sm:text-sm sm:px-5 [scrollbar-width:none] sm:gap-6"
+                >
                   {(Object.keys(TABS) as Tab[]).map((name) => (
                     <Link
                       key={name}
@@ -106,14 +117,14 @@ function Matches({ job }: { job: Job }) {
                       aria-current={filters.decision === name}
                       className="text-muted hover:text-ink aria-[current=true]:border-action aria-[current=true]:text-ink tap inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent aria-[current=true]:font-semibold focus-visible:-outline-offset-2"
                     >
-                      {TABS[name]}{" "}
-                      <span className="tabular-nums">
-                        {name === "" ? everyone : data.decisions[name]}
-                      </span>
+                      {TABS[name]} <span>{name === "" ? everyone : data.decisions[name]}</span>
                     </Link>
                   ))}
                 </nav>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                {data.total > 1 && (
+                  <Standing items={data.items} total={data.total} shown={shown} onOpen={open} />
+                )}
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 pb-3">
                   <SearchBox key={filters.text} text={filters.text} onSearch={(q) => show({ q })} />
                   {data.applicants > 0 && (
                     <Checkbox
@@ -124,25 +135,25 @@ function Matches({ job }: { job: Job }) {
                     </Checkbox>
                   )}
                 </div>
-              </>
-            )}
-            {data.total > 0 && (
-              <Ranking
-                items={data.items}
-                shown={shown}
-                selection={selection}
-                address={(person) => changed({ person })}
-                onOpen={(person) => setAddress(changed({ person }), { preventScrollReset: true })}
-              />
-            )}
-            {data.total === 0 && (everyone > 0 || filters.applicantsOnly) && (
-              <p role="status" className="text-muted py-4">
-                {everyone === 0
-                  ? "None of the applicants have a score yet."
-                  : filters.text
-                    ? "Nobody on this list fits your search."
-                    : "Nobody is on this list yet."}
-              </p>
+                {data.total > 0 && (
+                  <Ranking
+                    items={data.items}
+                    shown={shown}
+                    selection={selection}
+                    address={(person) => changed({ person })}
+                    onOpen={open}
+                  />
+                )}
+                {data.total === 0 && (
+                  <p role="status" className="text-muted border-line border-t px-5 py-8">
+                    {everyone === 0
+                      ? "None of the applicants have a score yet."
+                      : filters.text
+                        ? "Nobody on this list fits your search."
+                        : "Nobody is on this list yet."}
+                  </p>
+                )}
+              </div>
             )}
             <Pages
               page={page}
@@ -158,7 +169,7 @@ function Matches({ job }: { job: Job }) {
           ref={panel}
           tabIndex={-1}
           aria-label="Chosen person"
-          className={`border-line outline-none [scrollbar-width:thin] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-l lg:px-6 lg:py-6 ${chosen ? "" : "max-lg:hidden"}`}
+          className={`outline-none [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-control)_transparent] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:p-6 ${chosen ? "" : "max-lg:hidden"}`}
         >
           <Link
             to={{ search: changed({ person: "" }).toString() }}
@@ -222,7 +233,7 @@ function RunPanel({ job, list, first, onDone }: RunPanelProps) {
   const run = useRunMatching(job.id);
   if (list.candidates === 0) {
     return (
-      <section className="border-control/60 max-w-xl rounded-lg border border-dashed p-6">
+      <section className="sheet max-w-xl p-6">
         <h2 className="text-lg font-semibold">Add some resumes first</h2>
         <p className="text-muted mt-1 mb-5">
           Symbolon compares the candidates it has read with this job.
@@ -235,7 +246,7 @@ function RunPanel({ job, list, first, onDone }: RunPanelProps) {
   const people = `${list.to_score} ${list.to_score === 1 ? "candidate" : "candidates"}`;
   if (job.status !== "open") {
     return (
-      <section className="bg-panel flex flex-wrap items-center justify-between gap-3 rounded-lg p-4">
+      <section className="sheet flex flex-wrap items-center justify-between gap-3 p-5">
         <p>
           {job.status === "draft"
             ? "Check the requirements and open this job, then you can match candidates."
@@ -248,7 +259,7 @@ function RunPanel({ job, list, first, onDone }: RunPanelProps) {
     );
   }
   return (
-    <section className="bg-panel space-y-3 rounded-lg p-4">
+    <section className="sheet space-y-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p>
           {first
@@ -278,12 +289,12 @@ interface RankingProps {
 }
 
 function Ranking({ items, shown, selection, address, onOpen }: RankingProps) {
-  const HEAD = "text-muted px-2 pb-2 font-normal";
+  const HEAD = "text-muted px-2 py-2 font-normal";
   return (
     <table className="w-full">
       <thead className="text-left text-sm">
         <tr>
-          <th scope="col" className={`w-9 ${HEAD}`}>
+          <th scope="col" className={`w-12 pl-5! ${HEAD}`}>
             <span className="sr-only">Select</span>
           </th>
           <th scope="col" className={HEAD}>
@@ -334,44 +345,52 @@ function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
   return (
     <tr
       onClick={click}
-      className={`border-line cursor-pointer border-t ${open ? "lg:bg-chosen max-lg:hover:bg-panel" : "hover:bg-panel"}`}
+      className={`border-line cursor-pointer border-t transition-colors ${open ? "lg:bg-chosen max-lg:hover:bg-panel" : "hover:bg-panel"}`}
     >
-      <td className="px-2">
-        <Checkbox
-          aria-label={`Select ${nameOf(match)}`}
-          checked={selected}
-          onChange={onSelect}
-        />
+      <td className="pr-2 pl-5">
+        <Checkbox aria-label={`Select ${nameOf(match)}`} checked={selected} onChange={onSelect} />
       </td>
-      <td className="px-2 py-2">
-        <Link
-          to={{ search: to }}
-          preventScrollReset
-          aria-current={open}
-          className="font-semibold wrap-anywhere"
-        >
-          {nameOf(match)}
-        </Link>
-        <p className="text-muted text-sm wrap-anywhere">
-          {match.latest_title ?? "No job title found"}
-          {match.applied && ", applied"}
-        </p>
-        {match.is_outdated && <p className="text-warning text-sm">Out of date</p>}
+      <td className="px-2 py-2.5">
+        <div className="flex items-center gap-3">
+          <span className={`max-sm:hidden ${open && !match.decision ? "lg:*:bg-canvas" : ""}`}>
+            <Avatar name={match.candidate_name} tone={match.decision} />
+          </span>
+          <div className="min-w-0">
+            <Link
+              to={{ search: to }}
+              preventScrollReset
+              aria-current={open}
+              className="text-base font-semibold wrap-anywhere"
+            >
+              {nameOf(match)}
+            </Link>
+            <p className="text-muted text-sm wrap-anywhere">
+              {match.latest_title ?? "No job title found"}
+              {match.applied && ", applied"}
+            </p>
+            {match.is_outdated && <p className="text-warning text-sm">Out of date</p>}
+          </div>
+        </div>
       </td>
       <td className="px-2">
         <div className="flex items-center gap-2.5">
-          <span className="w-10 font-semibold tabular-nums">{percent(match.score)}</span>
+          <span className="w-12 text-lg font-bold">{percent(match.score)}</span>
           <div className="w-18 max-xl:hidden">
             <Meter share={match.score} />
           </div>
         </div>
       </td>
       <td className="text-muted px-2 max-xl:hidden">
-        {match.required_skills > 0
-          ? `${match.required_skills_found} of ${match.required_skills}`
-          : "None asked for"}
+        {match.required_skills > 0 ? (
+          <span className="flex items-center gap-2.5 tabular-nums">
+            <Pips found={match.required_skills_found} of={match.required_skills} />
+            {`${match.required_skills_found} of ${match.required_skills}`}
+          </span>
+        ) : (
+          "None asked for"
+        )}
       </td>
-      <td className="px-2">
+      <td className="pr-5 pl-2">
         <DecisionTag decision={match.decision} />
       </td>
     </tr>
