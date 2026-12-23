@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ButtonLink";
 import { Dialog } from "@/components/Dialog";
 import { Section } from "@/components/Section";
 import { TextField } from "@/components/TextField";
+import { ThemeChoice } from "@/components/ThemeChoice";
 import { useSession } from "@/features/auth/session";
 
 export function SettingsPage() {
@@ -17,6 +18,9 @@ export function SettingsPage() {
       <div className="sheet max-w-2xl space-y-12 p-5 sm:p-7">
         <Section title="Your name">
           <NameForm />
+        </Section>
+        <Section title="Appearance">
+          <ThemeChoice />
         </Section>
         <Section title="Password">
           <PasswordForm />

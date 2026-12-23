@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 const tones = {
-  green: "bg-[#bfe0cd] text-[#07432f]",
-  amber: "bg-[#fdecc4] text-[#6b4700]",
-  blue: "bg-[#bfe0cd] text-[#07432f]",
-  grey: "bg-raised text-[#454a54]",
+  green: "bg-good text-good-ink",
+  amber: "bg-caution text-caution-ink",
+  blue: "bg-good text-good-ink",
+  grey: "bg-raised text-muted",
 };
 
 /** A short state in a coloured box. The word always says it too, so colour is never needed. */

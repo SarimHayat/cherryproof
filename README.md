@@ -25,6 +25,7 @@ Symbolon keeps the recruiter in charge. Every score is split into parts, and eve
 - **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
 - **Analytics:** skills, experience, applications and scores, counted from your own data.
 - **Assistant:** answers questions such as "Who knows Python and SQL?" from your records, with links. No language model writes the answers.
+- **Light and dark:** choose one, or let it follow your device.
 - **Privacy:** everything runs on your own computer or server. Each recruiter sees only their own data, and can delete all of it.
 
 | One score in full | Analytics |
@@ -32,6 +33,8 @@ Symbolon keeps the recruiter in charge. Every score is split into parts, and eve
 | ![A candidate's score for a job, with the resume lines behind it](docs/images/score.png) | ![Charts about candidates and jobs](docs/images/analytics.png) |
 
 ![The assistant answering a question with links and resume lines](docs/images/assistant.png)
+
+![The same list of candidates in dark mode](docs/images/dark.png)
 
 ## Architecture
 

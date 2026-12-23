@@ -14,6 +14,7 @@
 - Every new endpoint must require sign-in. A test fails if one does not.
 - The page is a tinted ground with white sheets on it (`sheet` in `frontend/src/styles/index.css`). Put content on a sheet, not straight on the ground.
 - Green marks what can be pressed, what is chosen, how full a bar is and what was found in the resume. Marigold means Maybe. Colour is never the only sign: there is always a word or a shape as well.
+- Every page works in light and dark. Use the named colours from `frontend/src/styles/index.css`, never a colour code in a component. A new colour gets its light and dark value there: `light-dark(#ffffff, #17211c)`. A test fails when a component has a fixed colour.
 - Never use names, photos, age, gender, nationality or other protected characteristics in matching.
 - Do not report a metric that was not measured, and never change `evaluation/first_run.json`. After changing how documents are read or scored, run `uv run --group evaluation python evaluation/run.py`.
 - GitHub Actions also builds the Docker images and uses the running app. After changing the `Dockerfile`, a `compose` file or `deploy/`, wait for that check.

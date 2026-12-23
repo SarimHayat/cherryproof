@@ -113,7 +113,7 @@ interface TurnViewProps {
 function TurnView({ turn, busy, onAsk, onChoose }: TurnViewProps) {
   return (
     <>
-      <h2 className="bg-deep text-canvas ml-auto w-fit max-w-full rounded-2xl rounded-br-md px-4 py-2.5 wrap-anywhere">
+      <h2 className="bg-deep text-on-deep ml-auto w-fit max-w-full rounded-2xl rounded-br-md px-4 py-2.5 wrap-anywhere">
         <span className="sr-only">You asked:</span> {turn.question}
       </h2>
       {turn.answer && (

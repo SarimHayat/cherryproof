@@ -81,8 +81,11 @@ function PagePictures({ resume }: { resume: ResumeDetail }) {
   const picture = usePagePicture(resume.id, page);
   return (
     <div className="space-y-4">
-      {/* The space is reserved, so the page does not jump when the picture arrives. */}
-      <div className="border-line flex min-h-[60vh] flex-col justify-center overflow-hidden rounded-lg border">
+      {/* The space is reserved, so the page does not jump when the picture arrives. It is white
+          like the paper in the picture, also in the dark. */}
+      <div
+        className={`border-line flex min-h-[60vh] flex-col justify-center overflow-hidden rounded-lg border ${picture.data ? "bg-white" : ""}`}
+      >
         {picture.isPending && (
           <div className="p-6">
             <Loading what={`page ${page}`} />
@@ -124,5 +127,5 @@ function Picture({ file, alt }: { file: Blob; alt: string }) {
     setAddress(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  return address ? <img src={address} alt={alt} className="w-full bg-white" /> : null;
+  return address ? <img src={address} alt={alt} className="w-full" /> : null;
 }

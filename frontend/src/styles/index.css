@@ -7,40 +7,54 @@
     action (green)     = something to press, what is chosen, and how far a bar is filled
     found              = the resume shows it, or something went well
     spark (marigold)   = maybe, and the second half of the logo
+  Most have two values: the first for light, the second for dark. A colour written straight into
+  a component would stay the same in the dark, so components only use the names below.
 */
 @theme {
   --font-sans: "Public Sans Variable", system-ui, sans-serif;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.5;
 
-  --color-ground: #e6ece7;
-  --color-canvas: #ffffff;
-  --color-panel: #f2f6f3;
-  --color-raised: #dfe8e2;
-  --color-line: #dde5df;
-  --color-control: #7b8a81;
-  --color-ink: #13211b;
-  --color-muted: #51615a;
+  --color-ground: light-dark(#e6ece7, #0d1512);
+  --color-canvas: light-dark(#ffffff, #17211c);
+  --color-panel: light-dark(#f2f6f3, #1c2823);
+  --color-raised: light-dark(#dfe8e2, #26342d);
+  --color-line: light-dark(#dde5df, #2b3a33);
+  --color-control: light-dark(#7b8a81, #7d8f86);
+  --color-ink: light-dark(#13211b, #e6eee9);
+  --color-muted: light-dark(#51615a, #a5b5ad);
 
   --color-deep: #10382c;
   --color-deep-raised: #1d4d3e;
   --color-deep-text: #bdd3c8;
+  --color-on-deep: #ffffff;
 
-  --color-action: #0c6b4b;
-  --color-action-hover: #084f37;
-  --color-chosen: #dcefe4;
-  --color-found: #14703f;
+  --color-action: light-dark(#0c6b4b, #57c795);
+  --color-action-hover: light-dark(#084f37, #7edbb1);
+  --color-chosen: light-dark(#dcefe4, #1b3a2d);
+  --color-found: light-dark(#14703f, #6dcf9c);
   --color-spark: #f3b43f;
-  --color-danger: #b3261e;
-  --color-warning: #8a5300;
+  --color-on-action: light-dark(#ffffff, #06251a);
+  --color-on-spark: #13211b;
+  --color-badge: light-dark(#cfe3d8, #29473b);
+  --color-good: light-dark(#bfe0cd, #1f4b39);
+  --color-good-ink: light-dark(#07432f, #b7edd2);
+  --color-caution: light-dark(#fdecc4, #453411);
+  --color-caution-ink: light-dark(#6b4700, #fbdb92);
+  --color-danger-soft: light-dark(#fdeceb, #3f1f1c);
+  --color-backdrop: light-dark(rgb(16 56 44 / 0.5), rgb(0 0 0 / 0.65));
+  --color-danger: light-dark(#b3261e, #ff9d93);
+  --color-warning: light-dark(#8a5300, #ecb95f);
 
   /* One light from above: a thin edge, a close shadow and a wide soft one. */
   --shadow-sheet:
-    0 0 0 1px rgb(16 56 44 / 0.07), 0 1px 2px rgb(16 56 44 / 0.08),
-    0 12px 28px -14px rgb(16 56 44 / 0.22);
+    0 0 0 1px light-dark(rgb(16 56 44 / 0.07), rgb(255 255 255 / 0.06)),
+    0 1px 2px light-dark(rgb(16 56 44 / 0.08), rgb(0 0 0 / 0.3)),
+    0 12px 28px -14px light-dark(rgb(16 56 44 / 0.22), rgb(0 0 0 / 0.6));
   --shadow-lifted:
-    0 0 0 1px rgb(16 56 44 / 0.08), 0 2px 4px rgb(16 56 44 / 0.08),
-    0 28px 56px -20px rgb(16 56 44 / 0.38);
+    0 0 0 1px light-dark(rgb(16 56 44 / 0.08), rgb(255 255 255 / 0.1)),
+    0 2px 4px light-dark(rgb(16 56 44 / 0.08), rgb(0 0 0 / 0.3)),
+    0 28px 56px -20px light-dark(rgb(16 56 44 / 0.38), rgb(0 0 0 / 0.8));
 }
 
 /* A piece of paper on the desk. */
@@ -52,8 +66,8 @@
 
 /* Something to know before trusting what is below it. */
 @utility notice {
-  background: #fdf0cf;
-  color: #6b4700;
+  background: var(--color-caution);
+  color: var(--color-caution-ink);
   border-radius: 0.875rem;
 }
 
@@ -79,11 +93,30 @@
 }
 
 @layer base {
+  /* Follows the device, unless someone chose light or dark (see src/theme.ts). */
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  /* Paper is white, and printers leave backgrounds out. */
+  @media print {
+    :root {
+      color-scheme: light !important;
+    }
+  }
   body {
     @apply bg-ground text-ink font-sans text-base antialiased;
   }
   :focus-visible {
     @apply outline-action outline-2 outline-offset-2;
+  }
+  ::placeholder {
+    @apply text-muted;
   }
   button:not(:disabled) {
     cursor: pointer;
@@ -97,15 +130,23 @@
     }
   }
   input[type="checkbox"] {
-    @apply border-control bg-canvas checked:border-action checked:bg-action size-4.5 shrink-0 cursor-pointer appearance-none rounded-sm border bg-center;
+    @apply border-control bg-canvas checked:border-action checked:bg-action size-4.5 shrink-0 cursor-pointer appearance-none rounded-sm border;
   }
-  input[type="checkbox"]:checked {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 10.5 3.5 3.5L15 7'/%3E%3C/svg%3E");
+  input[type="checkbox"]:checked::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--color-on-action);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 10.5 3.5 3.5L15 7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
   /* In high-contrast mode the system draws it, so it stays visible. */
   @media (forced-colors: active) {
     input[type="checkbox"] {
       appearance: auto;
+    }
+    input[type="checkbox"]:checked::before {
+      content: none;
     }
   }
 }

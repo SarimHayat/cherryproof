@@ -5,7 +5,7 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
       <svg aria-hidden viewBox="0 0 32 32" className="size-7">
         <path
           d="M17 .03A16 16 0 1 0 12 31.5L18 20l-7-9Z"
-          className={onDark ? "fill-canvas" : "fill-action"}
+          className={onDark ? "fill-on-deep" : "fill-action"}
         />
         <path d="M20.5 .65A16 16 0 0 1 15.5 32L21.5 20l-7-9Z" className="fill-spark" />
       </svg>

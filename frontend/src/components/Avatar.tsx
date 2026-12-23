@@ -4,9 +4,9 @@ const sizes = {
   large: "size-14 text-lg",
 };
 const tones = {
-  plain: "bg-[#cfe3d8] text-action-hover",
-  shortlist: "bg-action text-white",
-  maybe: "bg-spark text-ink",
+  plain: "bg-badge text-action-hover",
+  shortlist: "bg-action text-on-action",
+  maybe: "bg-spark text-on-spark",
   no: "bg-canvas text-muted ring-1 ring-inset ring-control/50",
 };
 

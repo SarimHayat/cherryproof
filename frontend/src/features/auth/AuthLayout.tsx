@@ -12,7 +12,7 @@ export function AuthLayout() {
         </div>
       </main>
       <aside className="bg-deep hidden flex-col justify-center gap-9 px-16 lg:flex">
-        <h2 className="text-canvas max-w-lg text-4xl leading-tight font-bold tracking-tight text-balance">
+        <h2 className="text-on-deep max-w-lg text-4xl leading-tight font-bold tracking-tight text-balance">
           See why a candidate fits, not just a score
         </h2>
         <EvidenceExample />

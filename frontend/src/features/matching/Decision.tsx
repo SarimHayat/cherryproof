@@ -10,8 +10,8 @@ export function DecisionTag({ decision }: { decision: Decision | null }) {
 }
 
 const pressed = {
-  shortlist: "aria-pressed:bg-action aria-pressed:text-white",
-  maybe: "aria-pressed:bg-spark aria-pressed:text-ink",
+  shortlist: "aria-pressed:bg-action aria-pressed:text-on-action",
+  maybe: "aria-pressed:bg-spark aria-pressed:text-on-spark",
   no: "aria-pressed:bg-ink aria-pressed:text-canvas",
 };
 

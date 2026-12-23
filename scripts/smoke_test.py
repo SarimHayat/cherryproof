@@ -40,6 +40,7 @@ def pages() -> None:
     check("the page opens, also at a deep address", home.text == deep.text and "root" in home.text)
     policy = home.headers.get("content-security-policy", "")
     check("only the site's own scripts may run", "default-src 'self'" in policy)
+    check("light or dark is set before drawing", "dataset.theme" in web.get("/theme.js").text)
     check("a missing file is an error", web.get("/assets/nothing.js").status_code == 404)
     check("the API answers through the web server", call("GET", "/health")["database"] == "ok")
     check("private data needs signing in", web.get("/api/v1/candidates").status_code == 401)

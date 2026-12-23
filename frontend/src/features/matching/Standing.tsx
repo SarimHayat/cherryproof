@@ -92,7 +92,7 @@ export function Standing({ items, total, shown, named = shown, onOpen }: Standin
               title={`${nameOf(match)}, ${percent(match.score)}`}
               onClick={() => onOpen(match.id)}
               className={`absolute -translate-x-1/2 rounded-full transition-[transform,box-shadow] duration-200 hover:z-20 hover:-translate-y-0.5 ${
-                open ? "z-10 ring-2 ring-action ring-offset-2" : "ring-2 ring-canvas"
+                open ? "z-10 ring-2 ring-action ring-offset-2 ring-offset-canvas" : "ring-2 ring-canvas"
               }`}
               style={{ left: percent(match.score), bottom: 8 + levels[index]! * STEP }}
             >

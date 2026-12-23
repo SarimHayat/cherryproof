@@ -7,7 +7,7 @@ export function ButtonLink({
 }: LinkProps & { variant?: "primary" | "outline" }) {
   const look =
     variant === "primary"
-      ? "bg-action text-white shadow-xs hover:bg-action-hover"
+      ? "bg-action text-on-action shadow-xs hover:bg-action-hover"
       : "bg-canvas border border-control/50 hover:border-action hover:text-action";
   return (
     <Link

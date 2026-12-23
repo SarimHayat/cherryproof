@@ -136,8 +136,9 @@ Last updated: 2026-12-24
 - The project is now called Symbolon. It was TalentMatch before. The settings, the Docker names and the sign-in cookie were renamed too, so everyone has to sign in once more.
 - A new design for every page: white sheets on a soft green ground, a deep green side panel, the ranking on the left and the chosen person's evidence on the right. Looked at in a browser at laptop, tablet and phone width with invented people. Lighthouse gave the Matches page 100 for accessibility.
 - A picture of where everyone stands between 0 and 100% for a job, on the Matches page and on the dashboard. The dashboard starts with the open jobs and how many people still wait for a decision.
+- Dark mode: Light, Dark or Same as my device, in the side panel and under Settings. The choice is remembered in that browser, and new visitors get what their device uses. All pages were checked in a browser at laptop and phone width, with text contrast of at least 4.5 to 1. Lighthouse gave the settings page in dark 100 for accessibility.
 - Shortlist, Maybe and No for each candidate of a job, with tabs and search on the Matches page (migration 0005). Decisions never change a score.
-- 915 automated tests in the project: 286 backend, 115 frontend and 514 NLP.
+- 919 automated tests in the project: 286 backend, 119 frontend and 514 NLP.
 
 ## Outstanding
 
