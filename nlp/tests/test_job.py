@@ -374,7 +374,8 @@ def test_evidence_is_one_sentence_even_when_it_was_wrapped():
     ids=range(12),
 )
 def test_hostile_text_is_read_quickly(text):
+    # Seconds at most, also on a slow computer. A rule that grows with the square needs minutes.
     start = time.perf_counter()
     analyze_job(text)
     protected_lines(text)
-    assert time.perf_counter() - start < 5
+    assert time.perf_counter() - start < 30

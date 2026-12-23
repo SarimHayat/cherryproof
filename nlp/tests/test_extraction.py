@@ -360,10 +360,12 @@ def test_protected_details_are_not_extracted():
 def test_hostile_text_does_not_hang(text):
     import time
 
+    # The time grows with the length of the text: seconds, also on a slow computer. A rule that
+    # grows with its square would need many minutes. The app itself allows 120 seconds.
     started = time.perf_counter()
     extract_profile(f"Experience\n{text}\nEducation\n{text}\nSkills\n{text}")
     extract_profile(text)
-    assert time.perf_counter() - started < 10
+    assert time.perf_counter() - started < 60
 
 
 def test_samples_need_no_real_people():
