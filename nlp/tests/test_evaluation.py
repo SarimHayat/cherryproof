@@ -16,7 +16,9 @@ from talentmatch_nlp.evaluation.benchmark import (
     write_labels,
 )
 from talentmatch_nlp.evaluation.documents import LAYOUTS, text_of
+from talentmatch_nlp.evaluation.public_resumes import COMPANIES, choose, document, read_page
 from talentmatch_nlp.evaluation.reading import (
+    UNKNOWN,
     SkillTally,
     Tally,
     check_job,
@@ -32,6 +34,7 @@ from talentmatch_nlp.extraction import (
     Job,
     ResumeProfile,
     analyze_job,
+    extract_profile,
 )
 from talentmatch_nlp.parsing import parse_document
 
@@ -465,3 +468,70 @@ def test_the_final_group_is_measured_only_when_it_is_complete(real, tmp_path):
     real.save(members[0], ANSWER)
     assert "1 unfinished" in run(tmp_path, "final", tmp_path)
     assert not (tmp_path / "runs.json").exists()
+
+
+# Public resumes. The page below is invented and has the form of the pages in the collection.
+
+PAGE = """
+<div class="section" id="SECTION_NAME1"><span class="name" id="1FNAM1"> COOK</span></div>
+<div class="section" id="SECTION_EXPR2"><div class="sectiontitle" id="SECTNAME_EXPR2"> Work History
+</div>
+<div class="paragraph" id="PARAGRAPH_2_1_7"><div class="dates_wrapper">
+<div class="jobdates" id="2JSTD1"> December 2016</div><div>  to </div>
+<div class="jobdates" id="2EDDT1"> Current</div></div>
+<span class="paddedline"><span id="2COMP1"> Company Name</span> <span> － </span>
+<span id="2JCIT1"> City</span> <span> , </span> <span id="2JSTA1"> State</span></span>
+<span class="paddedline"><span id="2JTIT1"> Head Cook, Nights</span></span>
+<span class="jobline" id="2JDES1"><ul><li> Cooked.</li><li> </li></ul></span></div>
+<div class="paragraph" id="PARAGRAPH_2_2_8"><span class="paddedline">
+<span id="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeeeJTIT2">Cook</span> <span> , </span>
+<span id="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeeeJSTD2"> 13/2015</span></span></div></div>
+<div class="section" id="SECTION_EDUC3"><div class="paragraph" id="PARAGRAPH_3_1_9">
+<span class="degree" id="3DGRE1"> B.S. in Food</span> <span> : </span>
+<span class="paddedline"><span id="3SCHO1"> Oslo College</span></span></div>
+<div class="paragraph" id="PARAGRAPH_3_2_9"><span id="3DGRE2">Select One</span></div></div>
+"""
+
+
+def test_a_public_page_becomes_a_document_and_its_answers():
+    resume = read_page("1", PAGE)
+    [first, second] = resume.key["jobs"]
+    assert first[0] == "Head Cook, Nights"
+    assert first[1] in COMPANIES
+    assert first[2:] == ["2016-12", "present"]
+    assert second == ["Cook", None, UNKNOWN, UNKNOWN]
+    assert resume.key["education"] == [["B.S.", "Oslo College"]]
+
+    assert "Company Name" not in resume.text and "City , State" not in resume.text
+    lines = resume.text.splitlines()
+    assert "December 2016 to Current" in lines
+    assert "Head Cook, Nights" in lines
+    assert "- Cooked." in lines and "-" not in lines
+    assert read_page("1", PAGE) == resume
+
+
+def test_unclear_details_are_not_counted():
+    tally = Tally()
+    key = {"jobs": [["Cook", None, UNKNOWN, UNKNOWN]], "education": []}
+    text = "A B\nExperience\nCook 2015 - 2016\n• Cooked"
+    check_resume(tally, "1", key, extract_profile(text))
+    assert tally.asked == {"Job title": 1, "Company": 1}
+    assert tally.right == {"Job title": 1, "Company": 1}
+
+
+def test_groups_of_public_resumes_never_overlap():
+    names = [f"{number}" for number in range(1000)]
+    groups = [choose(names, group) for group in ("practice", "final-1", "final-2")]
+    assert [len(group) for group in groups] == [300, 300, 300]
+    assert len({name for group in groups for name in group}) == 900
+    assert groups[0] == choose(reversed(names), "practice")
+
+
+def test_public_documents_can_be_read():
+    kinds = set()
+    for number in range(8):
+        kind, content = document(f"{number}", "Alison Hart\nCook\n")
+        kinds.add(kind)
+        if kind != "scan":
+            assert "Alison Hart" in parse_document(content, None).text
+    assert len(kinds) > 1

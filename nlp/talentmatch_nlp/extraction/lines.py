@@ -23,7 +23,38 @@ TITLE_WORD = re.compile(
 )
 _PLACE_WORD = r"[^\W\d_][\w.'’-]*"
 PLACE = re.compile(rf"(?:{_PLACE_WORD} ?){{1,3}}, ?(?:{_PLACE_WORD} ?){{1,3}}(?:, ?[A-Z][\w ]+)?")
-REGION_END = re.compile(rf",? (?:{_PLACE_WORD} )?{_PLACE_WORD}, [A-Z]{{2}}$")
+_REGION = (
+    r"(?:[A-Z]{2}|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida"
+    r"|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland"
+    r"|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada"
+    r"|New (?:Hampshire|Jersey|Mexico|York)|(?:North|South) (?:Carolina|Dakota)|Ohio|Oklahoma"
+    r"|Oregon|Pennsylvania|Rhode Island|Tennessee|Texas|Utah|Vermont|(?:West )?Virginia"
+    r"|Washington|Wisconsin|Wyoming|Ontario|Quebec|British Columbia|Alberta)"
+)
+_COUNTRY = (
+    r"(?:United States(?: of America)?|U\.?S\.?A\.?|US|United Kingdom|UK|England|Scotland|Wales"
+    r"|Ireland|Canada|Australia|New Zealand|India|Pakistan|Bangladesh|Sri Lanka|Nepal|China|Japan"
+    r"|South Korea|Singapore|Malaysia|Indonesia|Philippines|Thailand|Vietnam|Germany|France|Spain"
+    r"|Portugal|Italy|Netherlands|Belgium|Switzerland|Austria|Poland|Sweden|Norway|Denmark"
+    r"|Finland|Greece|Turkey|Egypt|Nigeria|Kenya|Ghana|South Africa|Saudi Arabia|Qatar|Kuwait"
+    r"|United Arab Emirates|UAE|Israel|Jordan|Lebanon|Brazil|Argentina|Mexico|Colombia|Chile|Peru"
+    r"|Russia|Ukraine|Iran|Iraq|Syria|Morocco|Ethiopia|Uganda|Tanzania|Zimbabwe|Jamaica|Haiti"
+    r"|Cuba|Puerto Rico|Dominican Republic|Venezuela|Ecuador|Taiwan|Hong Kong|Romania|Hungary"
+    r"|Czech Republic|Bulgaria|Serbia|Croatia)"
+)
+_PLACE_END = re.compile(
+    rf"(?:, ?{_REGION}(?: \d{{5}}(?:-\d{{4}})?)?(?:, ?{_COUNTRY})?|, ?{_COUNTRY})$"
+)
+# The first or last words of cities whose names have more than one word.
+_CITY_START = re.compile(
+    r"(?:San|Santa|Los|Las|New|Fort|Ft\.?|St\.?|Saint|El|La|Port|Mount|North|South|East|West"
+    r"|Palm|Long|Baton|Little|Des|Grand|Ann|Cape|Green|Cedar|Round|Overland|Chapel|Hong|Kuala|Tel)"
+)
+_LONG_CITY = re.compile(r"(?:San|Santa|Los|Las|St\.?|Fort|El|La|Mount)")
+_CITY_END = re.compile(
+    r"(?:City|Beach|Springs?|Falls|Heights|Park|Hills?|Rapids|Lakes?|Island|Valley|Grove|Creek"
+    r"|Haven|Bay|Harbor|Point|Station|Village|Oaks)"
+)
 _SEPARATOR = re.compile(r"\t|\s*[|•·]\s*|\s+[–—-]\s+|\s+(?:at|@)\s+")
 
 
@@ -49,6 +80,31 @@ def is_bullet(line: str) -> bool:
 def split_parts(line: str) -> list[str]:
     parts = [part.strip(" ,;:()-–—") for part in _SEPARATOR.split(line)]
     return [part for part in parts if part]
+
+
+def split_place(text: str) -> tuple[str, bool]:
+    """Take a city and region off the end: "Acme Tools San Diego, CA" becomes "Acme Tools"."""
+    match = _PLACE_END.search(text)
+    if not match:
+        return text, False
+    before = text[: match.start()].rstrip()
+    name, comma, city = before.rpartition(",")
+    words = city.split()
+    if not comma or len(words) > 3 or not all(word[0].isupper() for word in words):
+        words = before.split()
+        size = 1
+        if len(words) > 1 and _CITY_END.fullmatch(words[-1]):
+            size = 3 if words[-3:-1] == ["Salt", "Lake"] else 2
+        elif len(words) > 1 and _CITY_START.fullmatch(words[-2]):
+            size = 2
+        if not words or not words[-1][0].isupper():
+            return text, False
+        rest = words[:-size]
+        # "San Luis Obispo": what is left still looks like the start of a city.
+        if len(rest) <= 2 and rest and _LONG_CITY.fullmatch(rest[0]):
+            rest = []
+        name = " ".join(rest)
+    return name.strip(" ,;:-–—"), True
 
 
 def looks_like_place(text: str) -> bool:

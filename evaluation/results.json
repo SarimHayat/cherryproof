@@ -24,7 +24,7 @@
         "Name": 20,
         "Email": 20,
         "Phone": 20,
-        "Job title": 38,
+        "Job title": 36,
         "Company": 38,
         "Start": 38,
         "End": 38,
@@ -44,6 +44,8 @@
       },
       "mistakes": [
         "resume 08: Degree should be 'fullstackwebdevelopmentbootcamp', but was None",
+        "resume 17: Job title should be 'staffnurse', but was 'staffnursesurgicalward'",
+        "resume 17: Job title should be 'staffnurse', but was 'staffnursecareoftheelderly'",
         "resume 18: Degree should be 'level3diplomainadultcare', but was None",
         "resume 18: not in the answer key: ('level3diploma', None)"
       ]

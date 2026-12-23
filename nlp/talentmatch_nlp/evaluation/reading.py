@@ -8,6 +8,8 @@ from difflib import SequenceMatcher
 
 from talentmatch_nlp.extraction import DateRange, JobProfile, ResumeProfile, canonical_skill
 
+UNKNOWN = "?"  # in an answer key: this detail is not clear, so it is not counted
+
 
 @dataclass
 class Tally:
@@ -19,6 +21,8 @@ class Tally:
     mistakes: list[str] = field(default_factory=list)
 
     def check(self, what: str, wanted: object, got: object, where: str) -> None:
+        if wanted == UNKNOWN:
+            return
         self.asked[what] += 1
         if wanted == got:
             self.right[what] += 1
@@ -76,6 +80,8 @@ def words_in_order(wanted: str, got: str) -> float:
 
 def check_resume(tally: Tally, where: str, key: dict, profile: ResumeProfile) -> None:
     for name, attribute in (("Name", "full_name"), ("Email", "email"), ("Phone", "phone")):
+        if attribute.removeprefix("full_") not in key:
+            continue
         found = getattr(profile, attribute)
         wanted = plain(key[attribute.removeprefix("full_")])
         tally.check(name, wanted, plain(found.value) if found else None, where)

@@ -1,0 +1,166 @@
+[
+  {
+    "date": "2026-12-23",
+    "note": "Rules before any real resume was seen",
+    "group": "practice",
+    "resumes": 300,
+    "files": {
+      "docx": 79,
+      "one-column": 190,
+      "scan": 31
+    },
+    "right_and_total": {
+      "Job title": [
+        1133,
+        1414
+      ],
+      "Company": [
+        533,
+        1414
+      ],
+      "Start": [
+        1377,
+        1410
+      ],
+      "End": [
+        1391,
+        1410
+      ],
+      "Degree": [
+        442,
+        661
+      ],
+      "Institution": [
+        459,
+        661
+      ]
+    },
+    "not_in_the_answers": {
+      "Jobs": 16,
+      "Degrees": 149
+    }
+  },
+  {
+    "date": "2026-12-23",
+    "note": "Rules before any real resume was seen",
+    "group": "final-1",
+    "resumes": 300,
+    "files": {
+      "docx": 71,
+      "one-column": 203,
+      "scan": 26
+    },
+    "right_and_total": {
+      "Job title": [
+        1037,
+        1376
+      ],
+      "Company": [
+        458,
+        1376
+      ],
+      "Start": [
+        1299,
+        1368
+      ],
+      "End": [
+        1320,
+        1368
+      ],
+      "Degree": [
+        444,
+        657
+      ],
+      "Institution": [
+        423,
+        657
+      ]
+    },
+    "not_in_the_answers": {
+      "Jobs": 10,
+      "Degrees": 166
+    }
+  },
+  {
+    "date": "2026-12-23",
+    "note": "Rules improved with the practice group",
+    "group": "final-1",
+    "resumes": 300,
+    "files": {
+      "docx": 71,
+      "one-column": 203,
+      "scan": 26
+    },
+    "right_and_total": {
+      "Job title": [
+        1245,
+        1376
+      ],
+      "Company": [
+        1241,
+        1376
+      ],
+      "Start": [
+        1307,
+        1368
+      ],
+      "End": [
+        1316,
+        1368
+      ],
+      "Degree": [
+        501,
+        657
+      ],
+      "Institution": [
+        546,
+        657
+      ]
+    },
+    "not_in_the_answers": {
+      "Jobs": 10,
+      "Degrees": 56
+    }
+  },
+  {
+    "date": "2026-12-23",
+    "note": "Rules improved with the practice group",
+    "group": "practice",
+    "resumes": 300,
+    "files": {
+      "docx": 79,
+      "one-column": 190,
+      "scan": 31
+    },
+    "right_and_total": {
+      "Job title": [
+        1316,
+        1414
+      ],
+      "Company": [
+        1308,
+        1414
+      ],
+      "Start": [
+        1386,
+        1410
+      ],
+      "End": [
+        1391,
+        1410
+      ],
+      "Degree": [
+        531,
+        661
+      ],
+      "Institution": [
+        559,
+        661
+      ]
+    },
+    "not_in_the_answers": {
+      "Jobs": 14,
+      "Degrees": 53
+    }
+  }
+]

@@ -129,8 +129,10 @@ Last updated: 2026-12-23
 
 ## Added after Phase 10
 
-- A form for entering the correct details of real resumes, and a script that measures how well they are read. The resumes stay in a folder that Git ignores, and half of them are kept for a fair final test. No real resumes have been measured yet.
-- 850 automated tests in the project: 277 backend, 105 frontend and 468 NLP.
+- A form for entering the correct details of real resumes, and a script that measures how well they are read. The resumes stay in a folder that Git ignores, and half of them are kept for a fair final test. No resumes have been measured with the form yet.
+- Reading measured on 600 real, public resumes: 300 for improving the rules, 300 for a fair test. In the fair test, job titles went from 75% to 90%, employers from 33% to 90%, degrees from 68% to 76% and schools from 64% to 83%. The employers' names were filled in, because the source had removed them. See [the method and its limits](evaluation/README.md#measuring-with-public-resumes).
+- Better reading rules: dates between title and employer, titles with a comma, cities behind employers and schools, more job words, degrees and headings, jobs with only a start date.
+- 896 automated tests in the project: 277 backend, 105 frontend and 514 NLP.
 
 ## Outstanding
 
@@ -160,7 +162,7 @@ Last updated: 2026-12-23
 - "5 years of Python" counts all work experience, not only the years with Python. The assistant says so.
 - Lists for choosing a job show the newest 100 jobs.
 - Word files are previewed as text only.
-- **Reading accuracy on real documents is unknown** until real resumes are collected and measured. The benchmark documents are invented and have the same author as the rules. Even so, the first run misread 42% of employers. The recruiter's review is a necessary step, not a formality.
+- **Real layouts, names and contact details have not been measured.** The public resumes were rebuilt from web pages of one website that had removed names. Even there, about one in ten job titles and one in four degrees is misread or missed. The recruiter's review is a necessary step, not a formality.
 - Job descriptions are English only and must be pasted as text. Files cannot be uploaded.
 - Descriptions written as paragraphs without headings give less certain results than ones with a requirements section.
 - The rules for personal characteristics cannot catch every wording, so the recruiter should still read the requirements.
@@ -168,7 +170,7 @@ Last updated: 2026-12-23
 - Only skills in the built-in dictionary (`nlp/talentmatch_nlp/data/skills.json`) are found automatically. Others can be added by hand.
 - "R", "C" and "Go" are only recognised inside a skills list, because they are also ordinary letters and words.
 - With dates such as "Summer 2023" only the year is used, so the length of that job stays unknown.
-- Resumes read before Phase 9 keep the details found then. To use the improved rules, delete the candidate and upload the resume again.
+- Resumes that were already read keep the details found then. To use the improved rules, delete the candidate and upload the resume again.
 - OCR is English only, and can misread letters. In the sample scan it reads `daniel.osei` as `daniel.ocsei`, so contact details from scans are always marked "Check this".
 - Word files that contain only pictures are not read with OCR.
 - A "Check this" mark stays until the value is changed. There is no way to confirm that a value is already right.

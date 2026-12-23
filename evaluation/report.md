@@ -12,7 +12,7 @@ This page is written by `run.py`. The method, the definitions and the known limi
 | --- | --- | --- |
 | Words of the text | 100% | 100% |
 | Name, email and phone | 98% | 100% |
-| Job titles | 79% | 100% |
+| Job titles | 79% | 95% |
 | Employers | 58% | 100% |
 | Job dates | 84% | 100% |
 | Degrees | 73% | 91% |
@@ -36,9 +36,11 @@ Words read in the right order, by kind of file:
 
 Compared without spaces, punctuation and capital letters.
 
-<details><summary>Resume details (3)</summary>
+<details><summary>Resume details (5)</summary>
 
 - resume 08: Degree should be 'fullstackwebdevelopmentbootcamp', but was None
+- resume 17: Job title should be 'staffnurse', but was 'staffnursesurgicalward'
+- resume 17: Job title should be 'staffnurse', but was 'staffnursecareoftheelderly'
 - resume 18: Degree should be 'level3diplomainadultcare', but was None
 - resume 18: not in the answer key: ('level3diploma', None)
 

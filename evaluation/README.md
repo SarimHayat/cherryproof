@@ -52,11 +52,35 @@ Every person and company is invented. Resumes are turned into real files before 
 
 After the 200 pairs, 20 of them are shown again. This measures how consistent the labels are (agreement, and weighted kappa).
 
+## Measuring with public resumes
+
+```
+uv run python evaluation/public.py                    # practice group, with every mistake
+uv run python evaluation/public.py --group final-1    # final group, totals only
+```
+
+**Source.** 2,484 resumes from livecareer.com, collected by Snehaan Bhawal ([Kaggle](https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset), [copy that is used here](https://huggingface.co/datasets/opensporks/resumes)). The collection is marked CC0. It was copied from a website, so that mark is the collector's statement, not proof that every writer agreed. For this reason the resumes stay in `private/`, are never published here, and only totals are kept in [public_results.json](public_results.json).
+
+**Correct answers.** On the original web pages every job title, employer, date, degree and school has its own marked field, filled in by the writer. Those fields are the answers. They are read by separate code that uses none of the rules being measured.
+
+**Documents.** The PDF files in the collection lost their layout, so they are not used. Each resume is rebuilt from its page, with the lines and the order of the original, as a PDF (6 in 10), a Word file (3 in 10) or a scan (1 in 10).
+
+**Groups.** The resumes are shuffled in a fixed way. 300 are for practice: their mistakes were used to improve the rules. `final-1` is another 300: only totals were ever shown. The old rules were measured on it twice, because the first time the code for the answers skipped the jobs on about 7% of the pages. The improved rules were measured on it once. After more changes to the rules, use `final-2`, `final-3` and so on, because a group is only a fair test once.
+
+**What this does not show**
+
+- Names, emails and phone numbers: the website removed them.
+- Real employer names: they were replaced by "Company Name", and cities by "City , State". Invented names and cities take their place, because no real resume says that. The result for employers shows whether the right line is found, not how well unusual names are read.
+- Real page layouts, such as columns and tables. All resumes come from one website, mostly from the United States.
+- Skills: the pages do not mark them.
+- Some answers are not degrees, such as "Coursework includes", because people wrote them in that field. They count as mistakes when they are not found, so the result for degrees is somewhat too low. Dates that are unclear are not counted.
+- The practice and final groups come from the same website. Resumes from elsewhere may be read worse.
+
 ## Testing with real resumes
 
-The benchmark is invented, so it cannot show how well real resumes are read. This part can, and it keeps the resumes on your own computer.
+Original files from real people test what the public resumes cannot: real layouts, names and contact details. The resumes stay on your own computer.
 
-1. Collect PDF or Word files from people who clearly agreed. 20 to 30 with different layouts is a good number. Put them in `private/resumes/`. Git ignores the whole `private/` folder.
+1. Collect PDF or Word files from people who clearly agreed. 5 to 10 with different layouts already show problems with layouts. For percentages, use 20 to 30. Put them in `private/resumes/`. Git ignores the whole `private/` folder.
 2. Enter the correct details of each one. Do this before uploading them to TalentMatch, so its answers do not influence yours:
 
    ```
@@ -81,6 +105,7 @@ The benchmark is invented, so it cannot show how well real resumes are read. Thi
 - The report also compares the combined score with each other strategy job by job (the difference in NDCG@5, with an interval). This was added before any pair was labelled.
 - The intervals were checked with 749 random labellings. No strategy gained an advantage from the method, but with 10 jobs 11% of the 95% intervals missed the true value, where 5% would be expected. They are somewhat too narrow.
 - After the first run, the rules for reading documents were improved: more headings, "to date" and seasons in dates, company endings such as S.A., cities and descriptions behind an employer, more degrees, British spellings, and about 80 more skills. The answer key was not changed.
+- Later the rules were improved with mistakes in 300 public resumes. Since then a job title keeps everything on its line, so "Staff Nurse, Surgical Ward" differs from the "Staff Nurse" in the answer key. The answer key was still not changed, and both cases count as mistakes.
 
 ## Limits that are known in advance
 

@@ -232,17 +232,29 @@ Open a job, choose **Matches**, then **Match candidates**. Each score is made up
 
 The benchmark has 20 invented resumes and 10 invented jobs.
 
-**Reading documents.** The first run is the fair estimate for new documents of this kind. The rules were then improved using its mistakes, so "Now" is too optimistic. Real resumes are messier, so expect worse.
+**Reading documents.** The first run is the fair estimate for new documents of this kind. The rules were then improved using its mistakes, so "Now" is too optimistic. Two job titles are now wrong because the rules keep the whole title, such as "Staff Nurse, Surgical Ward". Real resumes need that.
 
 | Correct | First run | Now |
 |---|---|---|
 | Words of the text | 100% | 100% |
-| Job titles | 79% | 100% |
+| Job titles | 79% | 95% |
 | Employers | 58% | 100% |
 | Job dates | 84% | 100% |
 | Degrees | 73% | 91% |
 | Resume skills found | 76% | 95% |
 | Skills correctly marked required or preferred | 77% | 98% |
+
+**Real resumes.** 300 public resumes, whose mistakes were never looked at, were read before and after the rules were improved. Another 300 were used for finding the mistakes.
+
+| Correct in the final group | Before | After |
+|---|---|---|
+| Job titles | 75% | 90% |
+| Employers (names filled in, see below) | 33% | 90% |
+| Start and end dates | 95%, 96% | 96%, 96% |
+| Degrees | 68% | 76% |
+| Schools | 64% | 83% |
+
+The words, the dates and the order of the details are real. The page layouts are not: the documents were rebuilt from web pages of one website. The website had removed names and employers, so names, emails and phone numbers are not measured, and employers were filled in with invented names. [How this was done](evaluation/README.md#measuring-with-public-resumes)
 
 **Ranking candidates: not measured yet.** A person first judges all 200 pairs of a job and a resume. Then five ways of ranking are compared with a random order.
 
@@ -251,7 +263,8 @@ The benchmark has 20 invented resumes and 10 invented jobs.
 ## Limitations
 
 - How well the ranking works is unknown until the labels exist. The default weights are a starting point, not validated hiring criteria.
-- Even on tidy invented resumes, the first run misread 42% of employers. Checking the extracted details is a necessary step.
+- About one in ten job titles and one in four degrees in real resumes is misread or missed. Checking the extracted details is a necessary step.
+- Real page layouts, such as columns and tables, have only been tested with invented resumes.
 - English only. Skills outside the built-in dictionary must be added by hand.
 - Names and similar details are not used in scoring, but free text can still contain hints about them. This has not been tested for fairness.
 - There is no password reset, because there is no email service.
@@ -263,7 +276,7 @@ The [status page](DEVELOPMENT_STATUS.md) has the complete list.
 ## Possible improvements
 
 - Label the 200 pairs and publish the ranking results, ideally with several people labelling.
-- Measure real resumes from people who agreed. The [form and the measuring script](evaluation/README.md#testing-with-real-resumes) are ready.
+- Measure original PDF and Word files from people who agreed, to test real layouts. The [form and the measuring script](evaluation/README.md#testing-with-real-resumes) are ready.
 - Compare the rules with a trained extraction model.
 - Test for indirect bias.
 - Password reset and email verification.

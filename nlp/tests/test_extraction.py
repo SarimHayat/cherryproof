@@ -11,6 +11,7 @@ from talentmatch_nlp.extraction import (
     role_months,
 )
 from talentmatch_nlp.extraction.dates import RANGE, parse_range
+from talentmatch_nlp.extraction.sections import split_sections
 from talentmatch_nlp.extraction.skills import find_skills
 from talentmatch_nlp.parsing import parse_document
 
@@ -195,6 +196,12 @@ def test_job_without_dates_is_not_invented():
             None,
             "Oslo University",
         ),
+        (
+            "Bachelor's degree in Business Administration\nOslo University",
+            "Bachelor's degree",
+            "Business Administration",
+            "Oslo University",
+        ),
         ("Politecnico di Torino\nMSc in Physics", "MSc", "Physics", "Politecnico di Torino"),
         ("Level 2 Certificate in Plumbing", "Level 2 Certificate", "Plumbing", None),
         ("High school diploma, 2015", "High school diploma", None, None),
@@ -362,3 +369,132 @@ def test_hostile_text_does_not_hang(text):
 def test_samples_need_no_real_people():
     assert all("example.com" in text for text in (samples.ANALYST, samples.ENGINEER_LEFT))
     assert Path(samples.__file__).is_file()
+
+
+# Layouts and wordings that are common in real resumes. The examples are invented.
+
+
+@pytest.mark.parametrize(
+    ("section", "title", "company"),
+    [
+        # The dates stand between the title and the employer.
+        ("Risk Analyst\nMay 2010 to June 2011\nBluepine - Tampa, FL\n• Did things",
+         "Risk Analyst", "Bluepine"),
+        ("Crew Member\nMay 2010 to June 2011\nBluepine\n• Did things", "Crew Member", "Bluepine"),
+        # A title with a comma or a dash in it stays whole.
+        ("Vice President, Business Development 05/2010 to 06/2011\nBluepine Tampa, FL\n• Sold",
+         "Vice President, Business Development", "Bluepine"),
+        ("05/2010 to 06/2011\nVICE PRESIDENT - Retail\nBluepine LLC - Newark, NJ\n• Did things",
+         "VICE PRESIDENT - Retail", "Bluepine LLC"),
+        # The city is not part of the employer's name.
+        ("Home Health Aide 05/2010 to 06/2011\nBluepine San Diego, CA\n• Did things",
+         "Home Health Aide", "Bluepine"),
+        ("Bluepine Foods Salt Lake City, UT May 2010 to June 2011\nReporter\n• Did things",
+         "Reporter", "Bluepine Foods"),
+        ("Bluepine\nSan Luis Obispo, CA\nReporter May 2010 to June 2011\n• Did things",
+         "Reporter", "Bluepine"),
+        ("May 2010 to June 2011\nBluepine Foods, Boise, Idaho\nPetty Officer\n• Did things",
+         "Petty Officer", "Bluepine Foods"),
+        # An employer may have a job word in its name.
+        ("Billing Department/Front Desk 03/2001 to 05/2004\nHart Partners LLC Austin, TX\n• Sold",
+         "Billing Department/Front Desk", "Hart Partners LLC"),
+        # The title is not a known job word, but the place shows which line is the employer.
+        ("May 2010 to June 2011\nShipping and Receiving\nBluepine - Tampa, FL\n• Did things",
+         "Shipping and Receiving", "Bluepine"),
+    ],
+)  # fmt: skip
+def test_job_layouts_of_real_resumes(section, title, company):
+    assert jobs(section) == [(title, company)]
+
+
+def test_a_job_with_only_a_start_date_has_no_known_length():
+    text = "A B\nExperience\nBartender 10/2017\nBluepine\n• Served drinks"
+    [job] = extract_profile(text).jobs
+    assert (job.title, job.company) == ("Bartender", "Bluepine")
+    assert (job.dates.start, job.dates.end, job.dates.is_current) == (
+        date(2017, 10, 1),
+        None,
+        False,
+    )
+    assert role_months(job.dates, date(2026, 1, 1)) is None
+
+
+def test_periods_inside_running_text_are_not_jobs():
+    section = """Operations Officer, Bluepine\tJan 2000 - Dec 2009
+managed training for all of the operational units of the base (2001 - 2003, 2005 - 2006) and
+planned the yearly exercises of the whole organisation together with others (2004 - 2006)."""
+    assert len(jobs(section)) == 1
+
+
+@pytest.mark.parametrize(
+    ("section", "degree", "institution"),
+    [
+        ("A.S. Degree : Business\nOslo College", "A.S. Degree", "Oslo College"),
+        ("Oslo High School Columbus, OH\nH.S. Diploma", "H.S. Diploma", "Oslo High School"),
+        ("M.D. : Medicine 2001\nOslo Medical School San Diego, CA", "M.D.", "Oslo Medical School"),
+        ("Bachelor of Music, 2001\nOslo College, Tampa, FL, United States",
+         "Bachelor of Music", "Oslo College"),
+        ("BSN\nOslo University Portland, OR, USA", "BSN", "Oslo University"),
+        ("Certificate : Welding 2012\nOslo Institute", "Certificate", "Oslo Institute"),
+        # No word says that this is a school, but it stands beside a place below a degree.
+        ("Associate of Arts\nPenn Hart - Austin, TX", "Associate of Arts", "Penn Hart"),
+        ("MBA\nUniversity of Nebraska - Lincoln", "MBA", "University of Nebraska - Lincoln"),
+        # The entry is repeated on one more line.
+        ("Master of Science : Media\nOslo University\nMaster of Science, Media Oslo University",
+         "Master of Science", "Oslo University"),
+    ],
+)  # fmt: skip
+def test_education_of_real_resumes(section, degree, institution):
+    [entry] = education(section)
+    assert (entry.degree, entry.institution) == (degree, institution)
+
+
+def test_an_entry_without_a_known_degree_does_not_take_the_next_one():
+    entries = education(
+        "Harbour Training, 2013\nHarbour Officer School\n\nBSc : Biology, 2008\nOslo College"
+    )
+    assert [(e.degree, e.institution) for e in entries] == [
+        (None, "Harbour Officer School"),
+        ("BSc", "Oslo College"),
+    ]
+
+
+def test_sentences_and_states_are_not_education():
+    entries = education("BA, Oslo University\n\nhelped at the school book fair\nPortland, ME")
+    assert [(e.degree, e.institution) for e in entries] == [("BA", "Oslo University")]
+
+
+@pytest.mark.parametrize(
+    ("heading", "section"),
+    [
+        ("Career Overview", "summary"),
+        ("Core Qualifications", "skills"),
+        ("Highlights", "skills"),
+        ("Military Experience", "experience"),
+        ("Professional Affiliations", "other"),
+    ],
+)
+def test_headings_of_real_resumes(heading, section):
+    assert split_sections(f"A B\n{heading}\nSome text").get(section) == ["Some text"]
+
+
+def test_highlights_inside_a_job_belong_to_that_job():
+    text = "A B\nExperience\nAnalyst, Contoso\tJan 2020 - Present\nHighlights:\n• Wrote reports"
+    assert "Wrote reports" in extract_profile(text).jobs[0].description
+
+
+def test_qualifications_are_degrees_only_without_an_education_section():
+    assert split_sections("A B\nQualifications\nBSc").get("education") == ["BSc"]
+    both = split_sections("A B\nQualifications\nTeamwork\nEducation\nBSc")
+    assert (both.get("skills"), both.get("education")) == (["Teamwork"], ["BSc"])
+
+
+def test_surnames_that_are_also_jobs_are_still_names():
+    assert extract_profile("Alison Cook\nSummary\nHelpful").full_name.value == "Alison Cook"
+
+
+@pytest.mark.parametrize("piece", ["San ", "University of A - ", "A Certificate ", "A, TX ", "of "])
+@pytest.mark.parametrize("heading", ["Experience", "Education"])
+def test_hostile_places_and_schools_do_not_hang(heading, piece):
+    line = piece * (900 // len(piece))
+    extract_profile("\n".join(["A B", heading, *[f"{line} 2019 - 2020", line, ""] * 60]))
