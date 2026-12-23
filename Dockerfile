@@ -19,31 +19,31 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
 # The language model becomes part of the image, so the running app needs no internet. The script
 # reads the app's settings, which refuse to load without these two values. Neither is kept.
-RUN TALENTMATCH_DATABASE_URL=unused TALENTMATCH_JWT_SECRET=only-to-load-settings-while-building \
-    TALENTMATCH_MODEL_DIR=/opt/talentmatch/model \
+RUN SYMBOLON_DATABASE_URL=unused SYMBOLON_JWT_SECRET=only-to-load-settings-while-building \
+    SYMBOLON_MODEL_DIR=/opt/symbolon/model \
     .venv/bin/python scripts/download_model.py \
-    && chmod -R a+rX /opt/talentmatch/model
+    && chmod -R a+rX /opt/symbolon/model
 
 FROM python:3.13.18-slim-trixie AS api
-RUN useradd --system --uid 10001 --home-dir /nonexistent talentmatch \
-    && install -d -o talentmatch -m 700 /data/resumes \
-    && install -d /opt/talentmatch/tessdata
+RUN useradd --system --uid 10001 --home-dir /nonexistent symbolon \
+    && install -d -o symbolon -m 700 /data/resumes \
+    && install -d /opt/symbolon/tessdata
 ADD --checksum=sha256:7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2 --chmod=644 \
     https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/eng.traineddata \
-    /opt/talentmatch/tessdata/eng.traineddata
-COPY --from=api-build /opt/talentmatch/model /opt/talentmatch/model
+    /opt/symbolon/tessdata/eng.traineddata
+COPY --from=api-build /opt/symbolon/model /opt/symbolon/model
 COPY --from=api-build /app /app
 # FORWARDED_ALLOW_IPS: the visitor's address comes from the web server. Nothing else can reach the API.
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     FORWARDED_ALLOW_IPS="*" \
     HF_HUB_OFFLINE=1 \
-    TALENTMATCH_ENVIRONMENT=production \
-    TALENTMATCH_STORAGE_DIR=/data/resumes \
-    TALENTMATCH_TESSDATA_DIR=/opt/talentmatch/tessdata \
-    TALENTMATCH_MODEL_DIR=/opt/talentmatch/model
+    SYMBOLON_ENVIRONMENT=production \
+    SYMBOLON_STORAGE_DIR=/data/resumes \
+    SYMBOLON_TESSDATA_DIR=/opt/symbolon/tessdata \
+    SYMBOLON_MODEL_DIR=/opt/symbolon/model
 WORKDIR /app/backend
-USER talentmatch
+USER symbolon
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --retries=5 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]

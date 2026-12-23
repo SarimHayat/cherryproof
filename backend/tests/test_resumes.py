@@ -6,7 +6,7 @@ from app.models import AuditLog, Candidate, Resume, ResumeStatus
 from app.services import resumes
 from app.worker.reader import DocumentReader
 from sqlalchemy import func, select
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 from .helpers import add_candidate, process_all, sign_in, upload
 

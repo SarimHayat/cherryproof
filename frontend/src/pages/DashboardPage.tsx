@@ -14,7 +14,7 @@ export function DashboardPage() {
   if (state.status !== "signed-in") return null;
   return (
     <>
-      <title>Dashboard | TalentMatch</title>
+      <title>Dashboard | Symbolon</title>
       <h1 className="text-3xl font-semibold tracking-tight text-balance wrap-anywhere">
         Welcome, {state.user.full_name}
       </h1>
@@ -24,7 +24,7 @@ export function DashboardPage() {
           what="jobs"
           one="job"
           emptyTitle="Add a job"
-          emptyText="Paste a job description, and TalentMatch lists the skills and experience it asks for."
+          emptyText="Paste a job description, and Symbolon lists the skills and experience it asks for."
           emptyAction={<ButtonLink to="/jobs/new">Add a job</ButtonLink>}
           actions={
             <>
@@ -40,7 +40,7 @@ export function DashboardPage() {
           what="candidates"
           one="candidate"
           emptyTitle="Add some resumes"
-          emptyText="TalentMatch reads each one and builds a profile you can check and correct."
+          emptyText="Symbolon reads each one and builds a profile you can check and correct."
           emptyAction={<ButtonLink to="/resumes">Upload resumes</ButtonLink>}
           actions={
             <>

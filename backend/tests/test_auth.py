@@ -9,12 +9,12 @@ from app.core.security import create_access_token, hash_token
 from app.models import AuditLog, RefreshToken, Skill, User
 from app.models.base import Base
 from sqlalchemy import func, select
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 from .helpers import add_candidate, open_job, run, sign_in, upload
 
 EMAIL, PASSWORD = "ana@example.com", "correct horse battery"
-COOKIE = "talentmatch_session"
+COOKIE = "symbolon_session"
 
 
 def register(client, email=EMAIL, password=PASSWORD, full_name="Ana Silva"):

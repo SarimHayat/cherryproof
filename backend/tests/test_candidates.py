@@ -2,7 +2,7 @@ import pytest
 from app.models import Candidate, CandidateSkill, Education, Resume, Skill, WorkExperience
 from app.schemas.dates import precision_of, to_date, to_partial
 from sqlalchemy import func, select
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 from .helpers import add_candidate
 

@@ -10,9 +10,9 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "talentmatch-backend",
-    "talentmatch-nlp",
-    "talentmatch-workspace",
+    "symbolon-backend",
+    "symbolon-nlp",
+    "symbolon-workspace",
 ]
 
 [[package]]
@@ -1283,7 +1283,7 @@ wheels = [
 ]
 
 [[package]]
-name = "talentmatch-backend"
+name = "symbolon-backend"
 version = "0.1.0"
 source = { editable = "backend" }
 dependencies = [
@@ -1298,7 +1298,7 @@ dependencies = [
     { name = "pyjwt" },
     { name = "python-multipart" },
     { name = "sqlalchemy" },
-    { name = "talentmatch-nlp" },
+    { name = "symbolon-nlp" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -1315,12 +1315,12 @@ requires-dist = [
     { name = "pyjwt", specifier = ">=2.15,<3" },
     { name = "python-multipart", specifier = ">=0.0.20,<1" },
     { name = "sqlalchemy", specifier = ">=2.1,<2.2" },
-    { name = "talentmatch-nlp", editable = "nlp" },
+    { name = "symbolon-nlp", editable = "nlp" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.58,<0.59" },
 ]
 
 [[package]]
-name = "talentmatch-nlp"
+name = "symbolon-nlp"
 version = "0.1.0"
 source = { editable = "nlp" }
 dependencies = [
@@ -1344,12 +1344,12 @@ requires-dist = [
 ]
 
 [[package]]
-name = "talentmatch-workspace"
+name = "symbolon-workspace"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "talentmatch-backend" },
-    { name = "talentmatch-nlp" },
+    { name = "symbolon-backend" },
+    { name = "symbolon-nlp" },
 ]
 
 [package.dev-dependencies]
@@ -1364,8 +1364,8 @@ evaluation = [
 
 [package.metadata]
 requires-dist = [
-    { name = "talentmatch-backend", editable = "backend" },
-    { name = "talentmatch-nlp", editable = "nlp" },
+    { name = "symbolon-backend", editable = "backend" },
+    { name = "symbolon-nlp", editable = "nlp" },
 ]
 
 [package.metadata.requires-dev]

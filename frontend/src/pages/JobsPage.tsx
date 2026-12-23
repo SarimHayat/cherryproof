@@ -13,7 +13,7 @@ export function JobsPage() {
   const jobs = useJobs(page);
   return (
     <>
-      <title>Jobs | TalentMatch</title>
+      <title>Jobs | Symbolon</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Jobs</h1>
         <ButtonLink to="/jobs/new">Add a job</ButtonLink>
@@ -22,7 +22,7 @@ export function JobsPage() {
       {jobs.isError && <LoadFailed error={jobs.error} onRetry={jobs.refetch} />}
       {jobs.data?.total === 0 && (
         <p className="text-muted max-w-xl">
-          No jobs yet. Add one by pasting its description, and TalentMatch lists what it asks for.
+          No jobs yet. Add one by pasting its description, and Symbolon lists what it asks for.
         </p>
       )}
       {jobs.data && jobs.data.total > 0 && (

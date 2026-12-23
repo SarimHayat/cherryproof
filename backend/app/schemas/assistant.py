@@ -2,7 +2,7 @@ import uuid
 from typing import Annotated
 
 from pydantic import BaseModel, Field
-from talentmatch_nlp.questions import Intent
+from symbolon_nlp.questions import Intent
 
 from app.schemas.text import line
 

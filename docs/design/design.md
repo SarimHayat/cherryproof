@@ -1,10 +1,10 @@
-# TalentMatch design
+# Symbolon design
 
 Status: approved by the project owner on 2026-12-23.
 
 ## Intent
 
-TalentMatch helps recruiters turn resumes and job descriptions into structured, reviewable data and compare candidates against a job with explainable scores. It is a portfolio project for a BS Data Science student, so the matching engine must be real, independently testable Python, and its evaluation must be honest.
+Symbolon helps recruiters turn resumes and job descriptions into structured, reviewable data and compare candidates against a job with explainable scores. It is a portfolio project for a BS Data Science student, so the matching engine must be real, independently testable Python, and its evaluation must be honest.
 
 **Goals:** resume and job parsing with evidence, five matching strategies, candidate comparison, analytics from real data, a measured evaluation, and code its owner can explain.
 
@@ -36,11 +36,11 @@ TalentMatch helps recruiters turn resumes and job descriptions into structured, 
 React SPA --REST/JSON--> FastAPI routes --> services --> PostgreSQL
                                               |  +-----> private file storage
                                               v
-                             talentmatch_nlp (pure Python)
+                             symbolon_nlp (pure Python)
                              parsing, extraction, matching, evaluation
 ```
 
-`talentmatch_nlp` never imports FastAPI, SQLAlchemy or `app`. The same code therefore runs in the API, in tests, in notebooks and in the evaluation.
+`symbolon_nlp` never imports FastAPI, SQLAlchemy or `app`. The same code therefore runs in the API, in tests, in notebooks and in the evaluation.
 
 ## Matching
 

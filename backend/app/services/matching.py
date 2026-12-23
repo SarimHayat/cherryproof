@@ -1,6 +1,6 @@
 """Scores candidates against a job, and reads the results.
 
-The calculation itself is in talentmatch_nlp.matching. This module loads what it needs, remembers
+The calculation itself is in symbolon_nlp.matching. This module loads what it needs, remembers
 language model vectors, and keeps track of which scores are out of date.
 """
 
@@ -12,8 +12,8 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 from sqlalchemy import ColumnElement, and_, delete, exists, func, or_, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
-from talentmatch_nlp import extraction as nlp
-from talentmatch_nlp.matching import (
+from symbolon_nlp import extraction as nlp
+from symbolon_nlp.matching import (
     ENGINE_VERSION,
     MODEL_NAME,
     MODEL_REVISION,

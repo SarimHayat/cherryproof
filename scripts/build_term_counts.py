@@ -12,10 +12,10 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import talentmatch_nlp
-from talentmatch_nlp.matching.tfidf import words
+import symbolon_nlp
+from symbolon_nlp.matching.tfidf import words
 
-OUTPUT = Path(talentmatch_nlp.__file__).parent / "data" / "term_counts.json"
+OUTPUT = Path(symbolon_nlp.__file__).parent / "data" / "term_counts.json"
 COLUMNS = {
     "Occupation Data.txt": ("Title", "Description"),
     "Task Statements.txt": ("Task",),

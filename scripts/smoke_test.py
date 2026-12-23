@@ -1,4 +1,4 @@
-"""Uses a running TalentMatch the way a recruiter would, through its web address.
+"""Uses a running Symbolon the way a recruiter would, through its web address.
 
     docker compose exec -T api python - http://web < scripts/smoke_test.py
 
@@ -9,7 +9,7 @@ import sys
 import time
 
 import httpx
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 SITE = sys.argv[1].rstrip("/")
 STEP = sys.argv[2] if len(sys.argv) > 2 else ""

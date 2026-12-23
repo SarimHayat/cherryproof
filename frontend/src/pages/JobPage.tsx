@@ -37,7 +37,7 @@ function JobView({ job }: { job: Job }) {
     );
   return (
     <>
-      <title>{`${job.title} | TalentMatch`}</title>
+      <title>{`${job.title} | Symbolon`}</title>
       {saved && (
         <p role="status" className="text-job font-medium">
           Changes saved
@@ -84,7 +84,7 @@ function JobView({ job }: { job: Job }) {
       {job.left_out.length > 0 && (
         <div className="border-warning/50 rounded-lg border p-3">
           <p className="text-warning">
-            Left out, because TalentMatch does not use personal characteristics such as age, gender
+            Left out, because Symbolon does not use personal characteristics such as age, gender
             or nationality:
           </p>
           <ul className="mt-2 space-y-1">

@@ -35,7 +35,7 @@ export function CandidatePage() {
 export function CandidateMissing() {
   return (
     <div className="space-y-4">
-      <title>Candidate not found | TalentMatch</title>
+      <title>Candidate not found | Symbolon</title>
       <h1 className="text-3xl font-semibold tracking-tight">Candidate not found</h1>
       <p className="text-muted">This candidate may have been deleted.</p>
       <ButtonLink to="/candidates" variant="outline">
@@ -51,7 +51,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
   const scanned = candidate.resumes.some((resume) => resume.used_ocr);
   return (
     <>
-      <title>{`${name} | TalentMatch`}</title>
+      <title>{`${name} | Symbolon`}</title>
       {saved && (
         <p role="status" className="text-candidate font-medium">
           Changes saved

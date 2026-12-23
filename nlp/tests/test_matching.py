@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from talentmatch_nlp import samples
-from talentmatch_nlp.extraction import (
+from symbolon_nlp import samples
+from symbolon_nlp.extraction import (
     DateRange,
     Education,
     Found,
@@ -20,7 +20,7 @@ from talentmatch_nlp.extraction import (
     analyze_job,
     extract_profile,
 )
-from talentmatch_nlp.matching import (
+from symbolon_nlp.matching import (
     ModelMissingError,
     NothingToMatchError,
     SentenceModel,
@@ -29,13 +29,13 @@ from talentmatch_nlp.matching import (
     match,
     resume_texts,
 )
-from talentmatch_nlp.matching.engine import combine
-from talentmatch_nlp.matching.experience import compare_experience
-from talentmatch_nlp.matching.semantic import compare_meaning
-from talentmatch_nlp.matching.skills import compare_skills
-from talentmatch_nlp.matching.texts import job_chunks, resume_chunks
-from talentmatch_nlp.matching.tfidf import compare_words, rarity
-from talentmatch_nlp.parsing import parse_document
+from symbolon_nlp.matching.engine import combine
+from symbolon_nlp.matching.experience import compare_experience
+from symbolon_nlp.matching.semantic import compare_meaning
+from symbolon_nlp.matching.skills import compare_skills
+from symbolon_nlp.matching.texts import job_chunks, resume_chunks
+from symbolon_nlp.matching.tfidf import compare_words, rarity
+from symbolon_nlp.parsing import parse_document
 
 TODAY = date(2026, 1, 15)
 MODEL = SentenceModel(Path(__file__).parents[2] / ".local" / "models" / "all-MiniLM-L6-v2")

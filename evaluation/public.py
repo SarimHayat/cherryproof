@@ -20,10 +20,10 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from talentmatch_nlp.evaluation.public_resumes import choose, document, read_page
-from talentmatch_nlp.evaluation.reading import Tally, check_resume
-from talentmatch_nlp.extraction import extract_profile
-from talentmatch_nlp.parsing import parse_document
+from symbolon_nlp.evaluation.public_resumes import choose, document, read_page
+from symbolon_nlp.evaluation.reading import Tally, check_resume
+from symbolon_nlp.extraction import extract_profile
+from symbolon_nlp.parsing import parse_document
 
 HERE = Path(__file__).parent
 FOLDER = HERE.parent / "private" / "public-resumes"

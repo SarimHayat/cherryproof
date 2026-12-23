@@ -2,18 +2,18 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from talentmatch_nlp import samples
-from talentmatch_nlp.extraction import (
+from symbolon_nlp import samples
+from symbolon_nlp.extraction import (
     DateRange,
     canonical_skill,
     extract_profile,
     months_worked,
     role_months,
 )
-from talentmatch_nlp.extraction.dates import RANGE, parse_range
-from talentmatch_nlp.extraction.sections import split_sections
-from talentmatch_nlp.extraction.skills import find_skills
-from talentmatch_nlp.parsing import parse_document
+from symbolon_nlp.extraction.dates import RANGE, parse_range
+from symbolon_nlp.extraction.sections import split_sections
+from symbolon_nlp.extraction.skills import find_skills
+from symbolon_nlp.parsing import parse_document
 
 TODAY = date(2026, 12, 15)
 

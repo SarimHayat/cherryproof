@@ -21,7 +21,7 @@ from app.services import auth
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-COOKIE = "talentmatch_session"
+COOKIE = "symbolon_session"
 COOKIE_PATH = "/api/v1/auth"  # the browser sends the cookie nowhere else
 SessionCookie = Annotated[str | None, Cookie(alias=COOKIE, include_in_schema=False)]
 

@@ -10,8 +10,8 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from talentmatch_nlp.extraction import DateRange, ResumeProfile
-from talentmatch_nlp.parsing import DocumentError, ParsedDocument, detect_kind
+from symbolon_nlp.extraction import DateRange, ResumeProfile
+from symbolon_nlp.parsing import DocumentError, ParsedDocument, detect_kind
 
 from app.core.config import get_settings
 from app.models import (

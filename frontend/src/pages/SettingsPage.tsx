@@ -12,7 +12,7 @@ import { useSession } from "@/features/auth/session";
 export function SettingsPage() {
   return (
     <>
-      <title>Settings | TalentMatch</title>
+      <title>Settings | Symbolon</title>
       <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
       <div className="max-w-2xl space-y-12">
         <Section title="Your name">

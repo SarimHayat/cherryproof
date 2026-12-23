@@ -7,7 +7,7 @@ from functools import partial
 
 from sqlalchemy import ColumnElement, case, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
-from talentmatch_nlp.extraction import DateRange, canonical_skill, months_worked, role_months
+from symbolon_nlp.extraction import DateRange, canonical_skill, months_worked, role_months
 
 from app.models import (
     Application,

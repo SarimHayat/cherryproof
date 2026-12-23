@@ -1,7 +1,7 @@
 [project]
-name = "talentmatch-backend"
+name = "symbolon-backend"
 version = "0.1.0"
-description = "TalentMatch REST API"
+description = "Symbolon REST API"
 requires-python = ">=3.13,<3.14"
 license = "AGPL-3.0-only"
 dependencies = [
@@ -16,7 +16,7 @@ dependencies = [
     "pyjwt>=2.15,<3",
     "python-multipart>=0.0.20,<1",
     "sqlalchemy>=2.1,<2.2",
-    "talentmatch-nlp",
+    "symbolon-nlp",
     "uvicorn[standard]>=0.58,<0.59",
 ]
 

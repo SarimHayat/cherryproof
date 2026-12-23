@@ -1,4 +1,4 @@
-# How TalentMatch works
+# How Symbolon works
 
 How scores are calculated is in the [README](../README.md#how-matching-works).
 
@@ -49,7 +49,7 @@ Resume text is only ever treated as data. No language model is involved.
 
 1. Rules turn the question into a lookup: what is asked, which skills, how many years, which people and which job.
 2. The database answers it. The reply is put together from those records, with links and the resume lines behind them.
-3. If the rules do not understand the question and you have set `TALENTMATCH_OLLAMA_MODEL`, a local language model chooses the lookup instead. The page says when this happened.
+3. If the rules do not understand the question and you have set `SYMBOLON_OLLAMA_MODEL`, a local language model chooses the lookup instead. The page says when this happened.
 
 - The model never receives resumes, names or jobs from the database, and never writes an answer. So it cannot invent a qualification, and instructions hidden in a resume cannot reach it. What you type yourself is sent to it.
-- To use it, install [Ollama](https://ollama.com), run `ollama pull llama3.2:3b`, and set `TALENTMATCH_OLLAMA_MODEL=llama3.2:3b` in `.env`.
+- To use it, install [Ollama](https://ollama.com), run `ollama pull llama3.2:3b`, and set `SYMBOLON_OLLAMA_MODEL=llama3.2:3b` in `.env`.

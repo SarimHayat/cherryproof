@@ -13,8 +13,8 @@ from typing import Literal
 
 import httpx
 from pydantic import BaseModel, Field, ValidationError
-from talentmatch_nlp.extraction import canonical_skill
-from talentmatch_nlp.questions import Question
+from symbolon_nlp.extraction import canonical_skill
+from symbolon_nlp.questions import Question
 
 logger = logging.getLogger(__name__)
 

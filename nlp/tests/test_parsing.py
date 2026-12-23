@@ -6,9 +6,9 @@ from pathlib import Path
 import docx
 import pymupdf
 import pytest
-from talentmatch_nlp import samples
-from talentmatch_nlp.parsing import DocumentError, detect_kind, parse_document, render_page
-from talentmatch_nlp.parsing.text import normalize_text
+from symbolon_nlp import samples
+from symbolon_nlp.parsing import DocumentError, detect_kind, parse_document, render_page
+from symbolon_nlp.parsing.text import normalize_text
 
 TESSDATA = Path(__file__).parents[2] / ".local" / "tessdata"
 needs_tesseract = pytest.mark.skipif(

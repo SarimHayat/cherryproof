@@ -15,10 +15,10 @@ from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
 import pymupdf
-from talentmatch_nlp.evaluation.local_page import HTML, LocalPage, embed
-from talentmatch_nlp.evaluation.real_resumes import RealResumes
-from talentmatch_nlp.parsing import DocumentError, detect_kind, render_page
-from talentmatch_nlp.parsing.pdf import MAX_PAGES
+from symbolon_nlp.evaluation.local_page import HTML, LocalPage, embed
+from symbolon_nlp.evaluation.real_resumes import RealResumes
+from symbolon_nlp.parsing import DocumentError, detect_kind, render_page
+from symbolon_nlp.parsing.pdf import MAX_PAGES
 
 HERE = Path(__file__).parent
 PRIVATE = HERE.parent / "private"

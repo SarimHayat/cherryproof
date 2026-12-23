@@ -11,8 +11,8 @@
 ## Global Constraints
 
 - Nothing is written to C:. All caches and data go in `D:\Project\.local`.
-- No secrets in git. Configuration comes from environment variables prefixed `TALENTMATCH_`.
-- `talentmatch_nlp` must not import FastAPI, SQLAlchemy or `app`.
+- No secrets in git. Configuration comes from environment variables prefixed `SYMBOLON_`.
+- `symbolon_nlp` must not import FastAPI, SQLAlchemy or `app`.
 - Tests use a separate database whose name ends in `_test`.
 
 ## Review Focus
@@ -27,7 +27,7 @@
 
 **Files:** `pyproject.toml`, `backend/pyproject.toml`, `nlp/pyproject.toml`, `.gitignore`, `.env.example`, `scripts/env.ps1`, `scripts/db.ps1`
 
-**Produces:** `scripts/db.ps1 start|stop|status`; databases `talentmatch` and `talentmatch_test` on 127.0.0.1:5433.
+**Produces:** `scripts/db.ps1 start|stop|status`; databases `symbolon` and `symbolon_test` on 127.0.0.1:5433.
 
 - [x] `uv sync` succeeds and spaCy, PyTorch, scikit-learn and PyMuPDF import
 - [x] `db.ps1 start` creates the cluster on first run, and both databases accept connections

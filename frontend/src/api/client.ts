@@ -19,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-const UNREACHABLE = "Can't reach TalentMatch. Check your connection and try again.";
+const UNREACHABLE = "Can't reach Symbolon. Check your connection and try again.";
 
 // Kept in memory only. Code injected into the page could read localStorage at any time.
 let accessToken: string | null = null;

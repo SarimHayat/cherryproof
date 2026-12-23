@@ -1,5 +1,5 @@
 import pytest
-from talentmatch_nlp.questions import INTENTS, search_form, understand
+from symbolon_nlp.questions import INTENTS, search_form, understand
 
 JOBS = {"j1": "Data Analyst", "j2": "Senior Staff Nurse", "j3": "Python Developer"}
 PEOPLE = {

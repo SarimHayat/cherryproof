@@ -6,18 +6,18 @@ from pathlib import Path
 from threading import Thread
 
 import pytest
-from talentmatch_nlp import samples
-from talentmatch_nlp.evaluation import metrics
-from talentmatch_nlp.evaluation.benchmark import (
+from symbolon_nlp import samples
+from symbolon_nlp.evaluation import metrics
+from symbolon_nlp.evaluation.benchmark import (
     Benchmark,
     judge_rankings,
     labelling_order,
     read_labels,
     write_labels,
 )
-from talentmatch_nlp.evaluation.documents import LAYOUTS, text_of
-from talentmatch_nlp.evaluation.public_resumes import COMPANIES, choose, document, read_page
-from talentmatch_nlp.evaluation.reading import (
+from symbolon_nlp.evaluation.documents import LAYOUTS, text_of
+from symbolon_nlp.evaluation.public_resumes import COMPANIES, choose, document, read_page
+from symbolon_nlp.evaluation.reading import (
     UNKNOWN,
     SkillTally,
     Tally,
@@ -26,8 +26,8 @@ from talentmatch_nlp.evaluation.reading import (
     plain,
     words_in_order,
 )
-from talentmatch_nlp.evaluation.real_resumes import RealResumes, clean
-from talentmatch_nlp.extraction import (
+from symbolon_nlp.evaluation.real_resumes import RealResumes, clean
+from symbolon_nlp.extraction import (
     DateRange,
     Education,
     Found,
@@ -36,7 +36,7 @@ from talentmatch_nlp.extraction import (
     analyze_job,
     extract_profile,
 )
-from talentmatch_nlp.parsing import parse_document
+from symbolon_nlp.parsing import parse_document
 
 FOLDER = Path(__file__).parents[2] / "evaluation"
 

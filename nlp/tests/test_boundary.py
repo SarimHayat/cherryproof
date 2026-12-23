@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-import talentmatch_nlp
+import symbolon_nlp
 
 FORBIDDEN = {"app", "alembic", "fastapi", "psycopg", "sqlalchemy"}
 
@@ -24,7 +24,7 @@ def test_checker_notices_a_forbidden_import():
 
 
 def test_nlp_engine_does_not_depend_on_the_web_app():
-    files = list(Path(talentmatch_nlp.__file__).parent.rglob("*.py"))
+    files = list(Path(symbolon_nlp.__file__).parent.rglob("*.py"))
     assert files
     offenders = {
         str(file): found

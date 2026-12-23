@@ -1,20 +1,20 @@
-# Runs all of TalentMatch: docker compose up --build --wait
+# Runs all of Symbolon: docker compose up --build --wait
 # It opens on http://localhost:8080, for this computer only. See docs/deployment.md.
-name: talentmatch
+name: symbolon
 
 services:
   db:
     image: postgres:18.7-trixie
     restart: unless-stopped
     environment:
-      POSTGRES_USER: talentmatch
-      POSTGRES_DB: talentmatch
-      POSTGRES_PASSWORD: ${TALENTMATCH_DB_PASSWORD:?Set TALENTMATCH_DB_PASSWORD in .env}
+      POSTGRES_USER: symbolon
+      POSTGRES_DB: symbolon
+      POSTGRES_PASSWORD: ${SYMBOLON_DB_PASSWORD:?Set SYMBOLON_DB_PASSWORD in .env}
     volumes:
       - database:/var/lib/postgresql
     networks: [data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U talentmatch -d talentmatch"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U symbolon -d symbolon"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -28,9 +28,9 @@ services:
       db:
         condition: service_healthy
     environment:
-      TALENTMATCH_DATABASE_URL: postgresql+psycopg://talentmatch:${TALENTMATCH_DB_PASSWORD}@db:5432/talentmatch
-      TALENTMATCH_JWT_SECRET: ${TALENTMATCH_JWT_SECRET:?Set TALENTMATCH_JWT_SECRET in .env}
-      TALENTMATCH_ALLOW_REGISTRATION: ${TALENTMATCH_ALLOW_REGISTRATION:-true}
+      SYMBOLON_DATABASE_URL: postgresql+psycopg://symbolon:${SYMBOLON_DB_PASSWORD}@db:5432/symbolon
+      SYMBOLON_JWT_SECRET: ${SYMBOLON_JWT_SECRET:?Set SYMBOLON_JWT_SECRET in .env}
+      SYMBOLON_ALLOW_REGISTRATION: ${SYMBOLON_ALLOW_REGISTRATION:-true}
     volumes:
       - resumes:/data/resumes
     networks: [data, front]
@@ -49,7 +49,7 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${TALENTMATCH_PORT:-8080}:80"
+      - "127.0.0.1:${SYMBOLON_PORT:-8080}:80"
     volumes:
       - certificates:/data
     networks: [front]

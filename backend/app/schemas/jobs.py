@@ -3,8 +3,8 @@ from datetime import datetime
 from typing import Annotated
 
 from pydantic import BaseModel, Field, model_validator
-from talentmatch_nlp.extraction import mentions_protected_characteristic
-from talentmatch_nlp.extraction.job import MAX_REQUIREMENTS
+from symbolon_nlp.extraction import mentions_protected_characteristic
+from symbolon_nlp.extraction.job import MAX_REQUIREMENTS
 
 from app.models import Importance, JobStatus, RequirementKind
 from app.schemas.candidates import Evidence
@@ -90,7 +90,7 @@ class RequirementInput(BaseModel):
         if any(mentions_protected_characteristic(t) for t in (self.text or "", *self.skills)):
             raise ValueError(
                 "This mentions a personal characteristic, such as age, gender or nationality. "
-                "TalentMatch does not use those."
+                "Symbolon does not use those."
             )
         return self
 

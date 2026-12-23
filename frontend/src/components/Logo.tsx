@@ -11,7 +11,7 @@ export function Logo() {
         <circle cx="9" cy="11" r="4" className="fill-job" />
         <circle cx="23" cy="21" r="4" className="fill-candidate" />
       </svg>
-      TalentMatch
+      Symbolon
     </span>
   );
 }

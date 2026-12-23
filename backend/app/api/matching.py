@@ -3,7 +3,7 @@ from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
-from talentmatch_nlp.matching import ModelMissingError, NothingToMatchError, Weights
+from symbolon_nlp.matching import ModelMissingError, NothingToMatchError, Weights
 
 from app.api.candidates import own_candidate
 from app.api.deps import CurrentUser, DbSession

@@ -1,8 +1,8 @@
 import time
 
 import pytest
-from talentmatch_nlp import samples
-from talentmatch_nlp.extraction import analyze_job, protected_lines
+from symbolon_nlp import samples
+from symbolon_nlp.extraction import analyze_job, protected_lines
 
 
 def skills(text: str) -> dict[str, str]:

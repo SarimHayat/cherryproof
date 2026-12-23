@@ -1,7 +1,7 @@
 import pytest
 from app.models import AuditLog, Job, JobRequirement
 from sqlalchemy import func, select
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 from .helpers import create_job, sign_in
 

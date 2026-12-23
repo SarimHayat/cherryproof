@@ -6,7 +6,7 @@ from dataclasses import asdict
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
-from talentmatch_nlp.matching import Weights
+from symbolon_nlp.matching import Weights
 
 from app.models import ScoringSettings
 from app.services import audit

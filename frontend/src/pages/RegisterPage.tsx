@@ -34,7 +34,7 @@ export function RegisterPage() {
 
   return (
     <>
-      <title>Create an account | TalentMatch</title>
+      <title>Create an account | Symbolon</title>
       <h1 className="text-3xl font-semibold tracking-tight">Create an account</h1>
       <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         {failure && <Alert>{failure}</Alert>}

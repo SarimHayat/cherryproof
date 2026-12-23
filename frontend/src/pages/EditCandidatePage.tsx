@@ -166,7 +166,7 @@ function Editor({ candidate }: { candidate: Candidate }) {
 
   return (
     <>
-      <title>{`Edit ${candidate.full_name ?? "candidate"} | TalentMatch`}</title>
+      <title>{`Edit ${candidate.full_name ?? "candidate"} | Symbolon`}</title>
       <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">
         Edit {candidate.full_name ?? "candidate"}
       </h1>

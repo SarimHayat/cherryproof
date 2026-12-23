@@ -30,7 +30,7 @@ export function CandidatesPage() {
 
   return (
     <>
-      <title>Candidates | TalentMatch</title>
+      <title>Candidates | Symbolon</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Candidates</h1>
         <ButtonLink to="/resumes">Upload resumes</ButtonLink>

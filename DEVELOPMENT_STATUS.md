@@ -132,7 +132,7 @@ Last updated: 2026-12-23
 - A form for entering the correct details of real resumes, and a script that measures how well they are read. The resumes stay in a folder that Git ignores, and half of them are kept for a fair final test. No resumes have been measured with the form yet.
 - Reading measured on 600 real, public resumes: 300 for improving the rules, 300 for a fair test. In the fair test, job titles went from 75% to 90%, employers from 33% to 90%, degrees from 68% to 76% and schools from 64% to 83%. The employers' names were filled in, because the source had removed them. See [the method and its limits](evaluation/README.md#measuring-with-public-resumes).
 - Better reading rules: dates between title and employer, titles with a comma, cities behind employers and schools, more job words, degrees and headings, jobs with only a start date.
-- `Start TalentMatch.bat` starts the whole app on Windows with a double-click and opens the browser. Tested by hand: normal start and stop, opening it twice, a busy port, a missing installation, and closing the window with the X. There is no automated test for it.
+- `Start Symbolon.bat` starts the whole app on Windows with a double-click and opens the browser. Tested by hand: normal start and stop, opening it twice, a busy port, a missing installation, and closing the window with the X. There is no automated test for it.
 - 896 automated tests in the project: 277 backend, 105 frontend and 514 NLP.
 
 ## Outstanding
@@ -168,7 +168,7 @@ Last updated: 2026-12-23
 - Descriptions written as paragraphs without headings give less certain results than ones with a requirements section.
 - The rules for personal characteristics cannot catch every wording, so the recruiter should still read the requirements.
 - Editing the wording of a responsibility removes the quoted sentence it came from.
-- Only skills in the built-in dictionary (`nlp/talentmatch_nlp/data/skills.json`) are found automatically. Others can be added by hand.
+- Only skills in the built-in dictionary (`nlp/symbolon_nlp/data/skills.json`) are found automatically. Others can be added by hand.
 - "R", "C" and "Go" are only recognised inside a skills list, because they are also ordinary letters and words.
 - With dates such as "Summer 2023" only the year is used, so the length of that job stays unknown.
 - Resumes that were already read keep the details found then. To use the improved rules, delete the candidate and upload the resume again.
@@ -177,7 +177,7 @@ Last updated: 2026-12-23
 - A "Check this" mark stays until the value is changed. There is no way to confirm that a value is already right.
 - The background worker assumes one API process. Running several needs a different way to recover interrupted files.
 - Download managers such as Internet Download Manager take over PDF downloads in the browser. The app detects this and says so.
-- `uvicorn --reload` can stop at "Reloading..." on Windows. This also happens with an empty app, so it is not caused by TalentMatch.
+- `uvicorn --reload` can stop at "Reloading..." on Windows. This also happens with an empty app, so it is not caused by Symbolon.
 - NLP tests are slow the first time after installation because large libraries load from disk.
 
 ## Known bugs

@@ -29,7 +29,7 @@ export function LoginPage() {
 
   return (
     <>
-      <title>Sign in | TalentMatch</title>
+      <title>Sign in | Symbolon</title>
       <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
       {state.status === "signed-out" && state.notice && (
         <p role="status" className="text-job mt-4 font-medium">
@@ -57,7 +57,7 @@ export function LoginPage() {
         </Button>
       </form>
       <p className="text-muted mt-6">
-        New to TalentMatch?{" "}
+        New to Symbolon?{" "}
         <Link to="/register" state={location.state} className="text-job font-semibold underline">
           Create an account
         </Link>

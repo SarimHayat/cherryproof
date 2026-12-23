@@ -32,7 +32,7 @@ function Matches({ job }: { job: Job }) {
   const selection = useSelection();
   return (
     <>
-      <title>{`Matches for ${job.title} | TalentMatch`}</title>
+      <title>{`Matches for ${job.title} | Symbolon`}</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">
@@ -101,7 +101,7 @@ function RunPanel({ job, list, onDone }: { job: Job; list: MatchList; onDone: ()
       <section className="border-line max-w-xl rounded-2xl border border-dashed p-6">
         <h2 className="text-xl font-semibold">Add some resumes first</h2>
         <p className="text-muted mt-2 mb-6">
-          TalentMatch compares the candidates it has read with this job.
+          Symbolon compares the candidates it has read with this job.
         </p>
         <ButtonLink to="/resumes">Upload resumes</ButtonLink>
       </section>
@@ -138,7 +138,7 @@ function RunPanel({ job, list, onDone }: { job: Job; list: MatchList; onDone: ()
       </div>
       {run.isPending && (
         <p role="status" className="text-muted">
-          Comparing resumes. The first time after starting TalentMatch can take up to a minute.
+          Comparing resumes. The first time after starting Symbolon can take up to a minute.
         </p>
       )}
       {run.isError && <Alert>{run.error.message}</Alert>}

@@ -8,7 +8,7 @@ from app.models import Application, MatchResult, WorkExperience
 from app.services import candidates
 from app.services.analytics import _trend
 from sqlalchemy import select
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 from .helpers import add_candidate, open_job, run, sign_in
 

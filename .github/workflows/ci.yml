@@ -17,20 +17,20 @@ jobs:
         image: postgres:18
         env:
           # Throwaway credentials for a database that exists only during this job.
-          POSTGRES_USER: talentmatch
-          POSTGRES_PASSWORD: talentmatch
-          POSTGRES_DB: talentmatch_test
+          POSTGRES_USER: symbolon
+          POSTGRES_PASSWORD: symbolon
+          POSTGRES_DB: symbolon_test
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U talentmatch"
+          --health-cmd "pg_isready -U symbolon"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      TALENTMATCH_ENVIRONMENT: test
-      TALENTMATCH_DATABASE_URL: postgresql+psycopg://talentmatch:talentmatch@localhost:5432/talentmatch_test
-      TALENTMATCH_TEST_DATABASE_URL: postgresql+psycopg://talentmatch:talentmatch@localhost:5432/talentmatch_test
-      TALENTMATCH_JWT_SECRET: ci-only-secret-used-by-no-real-deployment
+      SYMBOLON_ENVIRONMENT: test
+      SYMBOLON_DATABASE_URL: postgresql+psycopg://symbolon:symbolon@localhost:5432/symbolon_test
+      SYMBOLON_TEST_DATABASE_URL: postgresql+psycopg://symbolon:symbolon@localhost:5432/symbolon_test
+      SYMBOLON_JWT_SECRET: ci-only-secret-used-by-no-real-deployment
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
@@ -73,15 +73,15 @@ jobs:
     timeout-minutes: 30
     env:
       # Throwaway values for containers that exist only during this job.
-      TALENTMATCH_DB_PASSWORD: ci-only-password
-      TALENTMATCH_JWT_SECRET: ci-only-secret-used-by-no-real-deployment
-      TALENTMATCH_DOMAIN: talentmatch.example.com
+      SYMBOLON_DB_PASSWORD: ci-only-password
+      SYMBOLON_JWT_SECRET: ci-only-secret-used-by-no-real-deployment
+      SYMBOLON_DOMAIN: symbolon.example.com
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Check the setup for a public server
         run: |
           docker compose -f compose.yaml -f compose.public.yaml config --quiet
-          docker run --rm -e TALENTMATCH_SITE=$TALENTMATCH_DOMAIN -v ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
+          docker run --rm -e SYMBOLON_SITE=$SYMBOLON_DOMAIN -v ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
       - name: Build and start everything
         run: docker compose up --build --wait --wait-timeout 300
       - name: Use it like a recruiter would
@@ -100,15 +100,15 @@ jobs:
           docker compose down
           docker compose up --wait --wait-timeout 300
           # The same commands as in docs/deployment.md.
-          docker compose exec -T db pg_dump -U talentmatch -Fc talentmatch > talentmatch.dump
+          docker compose exec -T db pg_dump -U symbolon -Fc symbolon > symbolon.dump
           docker compose exec -T api tar -C /data/resumes -cf - . > resumes.tar
           docker compose down --volumes
           docker compose up --wait db
-          docker compose exec -T db pg_restore -U talentmatch -d talentmatch --exit-on-error < talentmatch.dump
+          docker compose exec -T db pg_restore -U symbolon -d symbolon --exit-on-error < symbolon.dump
           docker compose run --rm -T api tar -C /data/resumes -xf - < resumes.tar
           docker compose up --wait --wait-timeout 300
           docker compose exec -T api python - http://web return < scripts/smoke_test.py
       - name: Show image sizes and memory use
-        run: docker images --filter reference='talentmatch-*' && docker stats --no-stream
+        run: docker images --filter reference='symbolon-*' && docker stats --no-stream
       - if: failure()
         run: docker compose ps -a && docker compose logs --tail 100

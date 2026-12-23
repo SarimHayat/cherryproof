@@ -5,7 +5,7 @@ import numpy as np
 from app.services import resumes
 from app.worker.reader import read_document
 from fastapi.testclient import TestClient
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 NO_OCR = Path("no-tesseract-here")
 

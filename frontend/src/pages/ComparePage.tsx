@@ -29,7 +29,7 @@ export function ComparePage() {
   const comparison = useComparison(jobId, ids);
   return (
     <>
-      <title>Compare candidates | TalentMatch</title>
+      <title>Compare candidates | Symbolon</title>
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Compare candidates</h1>
         <p className="text-muted mt-1 max-w-2xl">

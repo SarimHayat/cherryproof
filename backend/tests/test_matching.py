@@ -6,8 +6,8 @@ import pytest
 from app.core.config import get_settings
 from app.models import AuditLog, Embedding, MatchComponent, MatchResult
 from sqlalchemy import func, select
-from talentmatch_nlp import samples
-from talentmatch_nlp.matching import SentenceModel
+from symbolon_nlp import samples
+from symbolon_nlp.matching import SentenceModel
 
 from .helpers import add_candidate, create_job, open_job, ranking, run, sign_in
 from .test_jobs import as_input, put

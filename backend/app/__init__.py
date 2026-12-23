@@ -1,1 +1,1 @@
-"""TalentMatch REST API."""
+"""Symbolon REST API."""

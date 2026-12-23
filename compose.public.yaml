@@ -3,7 +3,7 @@
 services:
   web:
     environment:
-      TALENTMATCH_SITE: ${TALENTMATCH_DOMAIN:?Set TALENTMATCH_DOMAIN in .env, such as jobs.example.com}
+      SYMBOLON_SITE: ${SYMBOLON_DOMAIN:?Set SYMBOLON_DOMAIN in .env, such as jobs.example.com}
     ports: !override
       - "80:80"
       - "443:443"

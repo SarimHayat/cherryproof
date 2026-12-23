@@ -6,7 +6,7 @@ import pytest
 from app.models import Candidate
 from app.services import assistant
 from app.services.question_model import QuestionModel
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 from .helpers import add_candidate, create_job, run, sign_in
 

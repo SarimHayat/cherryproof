@@ -53,12 +53,12 @@ if (-not (Test-Running)) {
 $env:PGPASSWORD = [IO.File]::ReadAllText($passwordFile)
 try {
     $admin = @('-h', '127.0.0.1', '-p', "$port", '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qtAc')
-    if (-not (Invoke-Pg 'psql' ($admin + "SELECT 1 FROM pg_roles WHERE rolname = 'talentmatch'"))) {
-        Invoke-Pg 'psql' ($admin + "CREATE ROLE talentmatch LOGIN PASSWORD 'talentmatch'")
+    if (-not (Invoke-Pg 'psql' ($admin + "SELECT 1 FROM pg_roles WHERE rolname = 'symbolon'"))) {
+        Invoke-Pg 'psql' ($admin + "CREATE ROLE symbolon LOGIN PASSWORD 'symbolon'")
     }
-    foreach ($name in 'talentmatch', 'talentmatch_test') {
+    foreach ($name in 'symbolon', 'symbolon_test') {
         if (-not (Invoke-Pg 'psql' ($admin + "SELECT 1 FROM pg_database WHERE datname = '$name'"))) {
-            Invoke-Pg 'psql' ($admin + "CREATE DATABASE $name OWNER talentmatch")
+            Invoke-Pg 'psql' ($admin + "CREATE DATABASE $name OWNER symbolon")
         }
     }
 } finally {

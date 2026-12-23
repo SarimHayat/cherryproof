@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
-from talentmatch_nlp.extraction import JobProfile, analyze_job, canonical_skill, protected_lines
+from symbolon_nlp.extraction import JobProfile, analyze_job, canonical_skill, protected_lines
 
 from app.models import (
     Application,

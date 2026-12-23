@@ -11,8 +11,8 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
-from talentmatch_nlp.extraction import ResumeProfile, extract_profile
-from talentmatch_nlp.parsing import ParsedDocument, parse_document, render_page
+from symbolon_nlp.extraction import ResumeProfile, extract_profile
+from symbolon_nlp.parsing import ParsedDocument, parse_document, render_page
 
 from app.services.resumes import ReadTimeoutError
 

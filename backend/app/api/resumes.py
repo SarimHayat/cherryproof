@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, File, HTTPException, Path, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse, Response
 from sqlalchemy import func, select
-from talentmatch_nlp.parsing import DocumentError
+from symbolon_nlp.parsing import DocumentError
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import get_settings

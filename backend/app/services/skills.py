@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
-from talentmatch_nlp.extraction import canonical_skill
+from symbolon_nlp.extraction import canonical_skill
 
 from app.models import Skill
 

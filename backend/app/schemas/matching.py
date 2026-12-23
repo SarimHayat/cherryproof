@@ -2,11 +2,11 @@ import uuid
 from datetime import datetime
 
 from pydantic import BaseModel, Field, model_validator
-from talentmatch_nlp.matching.engine import ConfidenceReason
-from talentmatch_nlp.matching.experience import ExperienceDetail
-from talentmatch_nlp.matching.semantic import SemanticDetail
-from talentmatch_nlp.matching.skills import SkillsDetail
-from talentmatch_nlp.matching.tfidf import TfidfDetail
+from symbolon_nlp.matching.engine import ConfidenceReason
+from symbolon_nlp.matching.experience import ExperienceDetail
+from symbolon_nlp.matching.semantic import SemanticDetail
+from symbolon_nlp.matching.skills import SkillsDetail
+from symbolon_nlp.matching.tfidf import TfidfDetail
 
 from app.models import ComponentName, Confidence, JobStatus
 

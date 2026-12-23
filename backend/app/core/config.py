@@ -12,7 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="TALENTMATCH_", env_file=REPO_ROOT / ".env", extra="ignore"
+        env_prefix="SYMBOLON_", env_file=REPO_ROOT / ".env", extra="ignore"
     )
 
     environment: Literal["development", "test", "production"] = "development"

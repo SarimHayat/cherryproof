@@ -12,14 +12,14 @@ import re
 from pathlib import Path
 from threading import Lock
 
-from talentmatch_nlp.evaluation.benchmark import (
+from symbolon_nlp.evaluation.benchmark import (
     Benchmark,
     labelling_order,
     read_labels,
     write_labels,
 )
-from talentmatch_nlp.evaluation.documents import text_of
-from talentmatch_nlp.evaluation.local_page import HTML, LocalPage, embed
+from symbolon_nlp.evaluation.documents import text_of
+from symbolon_nlp.evaluation.local_page import HTML, LocalPage, embed
 
 HERE = Path(__file__).parent
 PORT = 8765

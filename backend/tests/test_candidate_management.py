@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from app.models import Application, Candidate, WorkExperience
 from sqlalchemy import func, select
-from talentmatch_nlp import samples
+from symbolon_nlp import samples
 
 from .helpers import add_candidate, open_job, ranking, run, sign_in
 
