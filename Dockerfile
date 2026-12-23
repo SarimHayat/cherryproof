@@ -21,11 +21,13 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # reads the app's settings, which refuse to load without these two values. Neither is kept.
 RUN TALENTMATCH_DATABASE_URL=unused TALENTMATCH_JWT_SECRET=only-to-load-settings-while-building \
     TALENTMATCH_MODEL_DIR=/opt/talentmatch/model \
-    .venv/bin/python scripts/download_model.py
+    .venv/bin/python scripts/download_model.py \
+    && chmod -R a+rX /opt/talentmatch/model
 
 FROM python:3.13.18-slim-trixie AS api
 RUN useradd --system --uid 10001 --home-dir /nonexistent talentmatch \
-    && install -d -o talentmatch -m 700 /data/resumes
+    && install -d -o talentmatch -m 700 /data/resumes \
+    && install -d /opt/talentmatch/tessdata
 ADD --checksum=sha256:7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2 --chmod=644 \
     https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/eng.traineddata \
     /opt/talentmatch/tessdata/eng.traineddata
