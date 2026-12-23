@@ -1,0 +1,238 @@
+from datetime import date
+from pathlib import Path
+
+import pytest
+from talentmatch_nlp.evaluation import metrics
+from talentmatch_nlp.evaluation.benchmark import (
+    Benchmark,
+    judge_rankings,
+    labelling_order,
+    read_labels,
+    write_labels,
+)
+from talentmatch_nlp.evaluation.documents import LAYOUTS, text_of
+from talentmatch_nlp.evaluation.reading import (
+    SkillTally,
+    Tally,
+    check_job,
+    check_resume,
+    plain,
+    words_in_order,
+)
+from talentmatch_nlp.extraction import (
+    DateRange,
+    Education,
+    Found,
+    Job,
+    ResumeProfile,
+    analyze_job,
+)
+from talentmatch_nlp.parsing import parse_document
+
+FOLDER = Path(__file__).parents[2] / "evaluation"
+
+# Rankings. The expected values were worked out by hand.
+
+
+def test_precision_and_recall():
+    labels = [3, 0, 2, 1, 2]
+    assert metrics.precision_at(labels, 3) == pytest.approx(2 / 3)
+    assert metrics.recall_at(labels, 3) == pytest.approx(2 / 3)
+    assert metrics.recall_at(labels, 5) == 1
+    assert metrics.precision_at([3], 5) == pytest.approx(1 / 5)  # an empty place is not relevant
+
+
+def test_reciprocal_rank():
+    assert metrics.reciprocal_rank([0, 1, 2, 3]) == pytest.approx(1 / 3)
+    assert metrics.reciprocal_rank([0, 1]) is None
+
+
+def test_ndcg():
+    # Gains 1 and 7. Best order: 7/log2(2) + 1/log2(3) = 7.6309. This one: 1 + 7*0.6309 = 5.4165.
+    assert metrics.ndcg_at([1, 3], 2) == pytest.approx(5.4165 / 7.6309, abs=1e-4)
+    assert metrics.ndcg_at([3, 1, 0], 3) == 1
+    assert metrics.ndcg_at([0, 0], 2) is None
+    assert metrics.ndcg_at([0, 0, 3], 2) == 0
+
+
+def test_nothing_relevant_is_left_out_instead_of_counted_as_zero():
+    quality = metrics.rank_quality([0.9, 0.1], [1, 0])
+    assert (quality["Recall@3"], quality["MRR"]) == (None, None)
+    assert metrics.mean_with_interval([None, 0.5, None]) == (0.5, 0.5, 0.5)
+    assert metrics.mean_with_interval([None]) is None
+
+
+def test_ties_are_averaged_and_not_decided_by_input_order():
+    first = metrics.rank_quality([0.5, 0.5], [3, 0])["MRR"]
+    second = metrics.rank_quality([0.5, 0.5], [0, 3])["MRR"]
+    assert first == pytest.approx(0.75, abs=0.03)  # half the time first, half the time second
+    assert second == pytest.approx(0.75, abs=0.03)
+    assert metrics.rank_quality([0.6, 0.5], [3, 0])["MRR"] == 1
+
+
+def test_every_score_needs_a_label():
+    with pytest.raises(ValueError):
+        metrics.rank_quality([1.0], [1, 2])
+
+
+def test_the_interval_contains_the_mean_and_does_not_change():
+    values = [0.2, 0.4, 0.9, 1.0, 0.5]
+    mean, low, high = metrics.mean_with_interval(values)
+    assert low < mean < high
+    assert mean == pytest.approx(0.6)
+    assert metrics.mean_with_interval(values) == (mean, low, high)
+
+
+def test_weighted_kappa():
+    assert metrics.weighted_kappa([0, 1, 2, 3], [0, 1, 2, 3]) == 1
+    # Two by two: 3 of 4 agree. Seen distance 1, by chance 2, so 1 - 1/2.
+    assert metrics.weighted_kappa([0, 0, 1, 1], [0, 0, 1, 0], levels=2) == pytest.approx(0.5)
+    assert metrics.weighted_kappa([0, 3], [3, 0]) == pytest.approx(-1)
+    assert metrics.weighted_kappa([2, 2], [2, 2]) is None
+    assert metrics.weighted_kappa([], []) is None
+
+
+# Reading documents
+
+
+def test_words_in_order():
+    assert words_in_order("one two three four", "ONE, two three four!") == 1
+    assert words_in_order("one two three four", "three four one two") == 0.5
+    assert words_in_order("one two", "") == 0
+
+
+def test_only_letters_and_digits_have_to_be_right():
+    assert plain("PolPay S.A.") == plain("polpay SA")
+    assert plain("Wójcik") != plain("Wojcik")
+    assert plain(" - ") is None
+
+
+def test_skills_with_other_spellings_are_the_same():
+    tally = SkillTally()
+    tally.add(["JavaScript", "K8s", "Juggling"], ["js", "Kubernetes", "Python"], "01")
+    assert (tally.right, tally.missed, tally.invented) == (2, ["01: Juggling"], ["01: Python"])
+    assert (tally.precision, tally.recall) == (pytest.approx(2 / 3), pytest.approx(2 / 3))
+    assert (SkillTally().precision, SkillTally().recall) == (None, None)
+
+
+KEY = {
+    "name": "Ana Silva",
+    "email": "ana@example.com",
+    "phone": None,
+    "jobs": [["Analyst", "Contoso", "2021-04", "present"], ["Clerk", "Acme", "2018", "2020"]],
+    "education": [["BSc", "University of Leeds"]],
+}
+
+
+def found(value: str) -> Found:
+    return Found(value, value, "high")
+
+
+def role(title, company, start, end, current=False):
+    return Job(title, company, DateRange(start, end, current, "month"), None, "", "high")
+
+
+def test_a_perfect_resume():
+    profile = ResumeProfile(
+        full_name=found("ANA SILVA"),
+        email=found("ana@example.com"),
+        jobs=[
+            role("Clerk", "Acme", date(2018, 1, 1), date(2020, 1, 1)),
+            role("Analyst", "Contoso", date(2021, 4, 1), None, True),
+        ],
+        education=[Education("University of Leeds", "BSc", None, None, "", "high")],
+    )
+    tally = Tally()
+    check_resume(tally, "01", KEY, profile)
+    assert tally.right == tally.asked
+    assert tally.asked["Job title"] == 2
+    assert (tally.mistakes, tally.extra.total()) == ([], 0)
+
+
+def test_mistakes_are_counted_and_described():
+    profile = ResumeProfile(
+        full_name=found("Curriculum Vitae"),
+        phone=found("2018"),
+        jobs=[
+            role("Analyst", "Acme", date(2021, 5, 1), None, True),
+            role("Hobby", "Chess", date(2001, 1, 1), date(2002, 1, 1)),
+        ],
+    )
+    tally = Tally()
+    check_resume(tally, "01", KEY, profile)
+    assert tally.right["Name"] == tally.right["Email"] == tally.right["Phone"] == 0
+    assert (tally.right["Job title"], tally.right["Company"], tally.right["Start"]) == (1, 0, 0)
+    assert tally.right["End"] == 1
+    assert (tally.right["Degree"], tally.asked["Degree"]) == (0, 1)
+    assert tally.extra["Job title"] == 1
+    assert any("Curriculum" in line or "curriculum" in line for line in tally.mistakes)
+
+
+def test_a_job_description():
+    text = """Data Analyst
+
+Requirements
+- SQL
+- 2+ years of experience
+
+Nice to have
+- dbt
+- Java"""
+    key = {"title": "Data Analyst", "years": 2, "required": [["SQL"], ["dbt"]], "preferred": []}
+    tally, skills = Tally(), SkillTally()
+    check_job(tally, skills, "01", key, analyze_job(text))
+    assert tally.right["Title"] == tally.right["Years asked for"] == 1
+    assert (skills.right, skills.missed, skills.invented) == (2, [], ["01: Java"])
+    assert (tally.right["Required or preferred"], tally.asked["Required or preferred"]) == (1, 2)
+
+
+# The benchmark itself
+
+
+def test_the_benchmark_is_complete():
+    benchmark = Benchmark.load(FOLDER)
+    assert list(benchmark.key["resumes"]) == list(benchmark.resumes)
+    assert list(benchmark.key["jobs"]) == list(benchmark.jobs)
+    assert (len(benchmark.jobs), len(benchmark.resumes)) == (10, 20)
+
+
+@pytest.mark.parametrize("layout", ["one-column", "docx"])
+def test_documents_contain_the_whole_text(layout):
+    source = "Ana Wójcik\n\nWork – 2019\n- " + "a long line of words " * 12 + "\nend\n" * 60
+    parsed = parse_document(LAYOUTS[layout](source))
+    assert words_in_order(source, parsed.text) == 1
+    if layout == "one-column":
+        assert parsed.page_count > 1
+
+
+def test_columns_are_next_to_each_other():
+    source = "Ana Silva\n=== LEFT\nSQL\n=== RIGHT\nAnalyst"
+    parsed = parse_document(LAYOUTS["two-column"](source))
+    assert text_of(source) == "Ana Silva\nSQL\nAnalyst"
+    assert parsed.text.split() == ["Ana", "Silva", "SQL", "Analyst"]
+
+
+def test_every_pair_is_labelled_once_and_some_twice():
+    order = labelling_order(["01", "02"], [f"{n:02}" for n in range(1, 21)])
+    first = [pair for pair in order if pair[0] == 1]
+    again = [pair for pair in order if pair[0] == 2]
+    assert len(set(first)) == len(first) == 40
+    assert len(set(again)) == len(again) == 20
+    assert order == first + again
+    assert order == labelling_order(["01", "02"], [f"{n:02}" for n in range(1, 21)])
+    assert len({job for _, job, _ in first[:20]}) == 1
+
+
+def test_labels_are_kept(tmp_path):
+    file = tmp_path / "labels.csv"
+    assert read_labels(file) == {}
+    labels = {(1, "01", "02"): 3, (2, "01", "02"): 2}
+    write_labels(file, labels)
+    assert read_labels(file) == labels
+    assert file.read_text("utf-8").startswith("round,job,resume,label\n1,01,02,3\n")
+
+
+def test_rankings_are_judged_per_job():
+    labels = {("01", "a"): 3, ("01", "b"): 0, ("02", "a"): 0, ("02", "b"): 2}
+    scores = {"skills": dict(zip(labels, (0.9, 0.1, 0.9, 0.1), strict=True))}
+    assert judge_rankings(scores, labels)["skills"]["MRR"] == [1, 0.5]
