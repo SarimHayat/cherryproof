@@ -93,7 +93,7 @@ Every table has a UUID primary key and timestamps. Foreign keys are indexed. A r
 | Candidates | GET list with search and filters; GET skills; GET, PATCH, DELETE one; GET matches (jobs and score history) |
 | Applications | POST `/jobs/{id}/applicants`; DELETE `/jobs/{id}/applicants/{candidateId}` |
 | Matching | POST and GET `/jobs/{id}/matches`; GET `/jobs/{id}/comparison`; GET `/matches/{id}`; GET and PUT `/settings/scoring` |
-| Analytics | GET overview, skills, coverage, experience, scores, trends |
+| Analytics | GET `/analytics` (totals, skills, experience, applicants per job, trend); GET `/analytics/matching` (score spread and skill coverage, for all jobs or one) |
 | Assistant | POST `/assistant/query` |
 
 Every query is scoped to the signed-in recruiter. Another user's record returns 404.

@@ -114,7 +114,7 @@ def list_page(
     conditions = _conditions(owner_id, wanted)
     unknown = 0
     if wanted.by_experience:
-        months = _months_of(db, conditions)
+        months = months_worked_by(db, conditions)
         unknown = sum(1 for total in months.values() if total == 0)
         low = (wanted.min_years or 0) * 12
         high = float("inf") if wanted.under_years is None else wanted.under_years * 12
@@ -134,7 +134,7 @@ def list_page(
     )
 
 
-def _months_of(db: Session, conditions: list[ColumnElement[bool]]) -> dict[uuid.UUID, int]:
+def months_worked_by(db: Session, conditions: list[ColumnElement[bool]]) -> dict[uuid.UUID, int]:
     """Time worked by each candidate. Overlapping jobs count once, so SQL cannot simply add."""
     jobs: dict[uuid.UUID, list] = {
         key: [] for key in db.scalars(select(Candidate.id).where(*conditions))

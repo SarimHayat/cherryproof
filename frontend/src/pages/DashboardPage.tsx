@@ -1,7 +1,8 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { ButtonLink } from "@/components/ButtonLink";
 import { LoadFailed, Loading } from "@/components/Loading";
+import { useOverview } from "@/features/analytics/api";
 import { useSession } from "@/features/auth/session";
 import { useCandidates } from "@/features/candidates/api";
 import { useJobs } from "@/features/jobs/api";
@@ -51,7 +52,31 @@ export function DashboardPage() {
           }
         />
       </div>
+      <RecentNumbers />
     </>
+  );
+}
+
+const DashboardCharts = lazy(() => import("@/features/analytics/DashboardCharts"));
+
+/** Shown only when there is something to count. The panels above say how to get started. */
+function RecentNumbers() {
+  const overview = useOverview();
+  if (!overview.data?.applications) return null;
+  return (
+    <section aria-labelledby="applications" className="max-w-4xl space-y-5 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="applications" className="text-2xl font-semibold">
+          Applications
+        </h2>
+        <ButtonLink to="/analytics" variant="outline">
+          See all analytics
+        </ButtonLink>
+      </div>
+      <Suspense fallback={<Loading what="charts" />}>
+        <DashboardCharts data={overview.data} />
+      </Suspense>
+    </section>
   );
 }
 

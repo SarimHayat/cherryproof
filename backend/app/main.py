@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from talentmatch_nlp.matching import ModelMissingError, SentenceModel
 
-from app.api import applications, auth, candidates, health, jobs, matching, resumes
+from app.api import analytics, applications, auth, candidates, health, jobs, matching, resumes
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
@@ -74,6 +74,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs.router, prefix="/api/v1")
     app.include_router(matching.router, prefix="/api/v1")
     app.include_router(applications.router, prefix="/api/v1")
+    app.include_router(analytics.router, prefix="/api/v1")
     return app
 
 

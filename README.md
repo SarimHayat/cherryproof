@@ -2,7 +2,7 @@
 
 An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
 
-> **In development.** Phases 1 to 6 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, and finding and comparing candidates. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> **In development.** Phases 1 to 7 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, finding and comparing candidates, and charts about them. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
@@ -191,6 +191,13 @@ Open a job, choose **Matches**, then **Match candidates**. Each score is made up
 - Only up-to-date scores are compared. If one is missing or out of date, the app asks you to update it first, so nobody is measured with older requirements or weights.
 - Schools are left out of the comparison, as they are in matching.
 - To record who applied, tick candidates and choose **Add to a job**. This does not change any score.
+
+## What the analytics count
+
+- Everything on the Analytics page is counted from your own jobs, candidates, applications and saved scores. If there is nothing to count, the page says so.
+- Skill coverage is the share of scored candidates whose resume shows a required skill. "Not found" means the app did not find it, not that nobody has it.
+- Candidates without usable job dates are left out of the experience chart, and the page says how many.
+- Every chart has a table view with the same numbers.
 
 ## Documentation
 

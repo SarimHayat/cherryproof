@@ -507,6 +507,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description Your candidates, jobs and applications in numbers.
+         */
+        get: operations["get_overview_api_v1_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/matching": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Matching
+         * @description How scores are spread, and how many scored candidates have each required skill.
+         */
+        get: operations["get_matching_api_v1_analytics_matching_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -830,6 +870,18 @@ export interface components {
             confidence: components["schemas"]["Confidence"] | null;
             source: components["schemas"]["Source"];
         };
+        /** ExperienceBand */
+        ExperienceBand: {
+            /** From Years */
+            from_years: number;
+            /**
+             * To Years
+             * @description Not included in the band. Empty for the last band
+             */
+            to_years: number | null;
+            /** Candidates */
+            candidates: number;
+        };
         /** ExperienceCheck */
         ExperienceCheck: {
             /** Requirement */
@@ -874,6 +926,28 @@ export interface components {
          * @enum {string}
          */
         Importance: "required" | "preferred";
+        /** JobApplicants */
+        JobApplicants: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["JobStatus"];
+            /** Applicants */
+            applicants: number;
+        };
+        /** JobCounts */
+        JobCounts: {
+            /** Draft */
+            draft: number;
+            /** Open */
+            open: number;
+            /** Closed */
+            closed: number;
+        };
         /** JobCreate */
         JobCreate: {
             /**
@@ -1084,6 +1158,74 @@ export interface components {
              */
             applied: boolean;
         };
+        /**
+         * MatchingOverview
+         * @description Based on the newest score of each candidate for each job.
+         */
+        MatchingOverview: {
+            /** Scores */
+            scores: number;
+            /**
+             * Outdated
+             * @description How many of them are out of date
+             */
+            outdated: number;
+            /** Distribution */
+            distribution: components["schemas"]["ScoreBand"][];
+            /**
+             * Coverage
+             * @description Required skills, least covered first
+             */
+            coverage: components["schemas"]["SkillCoverage"][];
+            /**
+             * Requirements
+             * @description Number of different required skills
+             */
+            requirements: number;
+        };
+        /**
+         * Overview
+         * @description Counts of what is in the database right now. Nothing is estimated.
+         */
+        Overview: {
+            /** Candidates */
+            candidates: number;
+            jobs: components["schemas"]["JobCounts"];
+            /** Applications */
+            applications: number;
+            /**
+             * Skills
+             * @description The most common ones, highest first
+             */
+            skills: components["schemas"]["SkillCount"][];
+            /** Experience */
+            experience: components["schemas"]["ExperienceBand"][];
+            /**
+             * Unknown Experience
+             * @description Candidates without usable job dates
+             */
+            unknown_experience: number;
+            /**
+             * Applicants Per Job
+             * @description Highest first
+             */
+            applicants_per_job: components["schemas"]["JobApplicants"][];
+            /**
+             * Jobs Not Shown
+             * @description Jobs that did not fit in the list above
+             */
+            jobs_not_shown: number;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "week" | "month" | "year";
+            /**
+             * Trend
+             * @description Every period until today, also empty ones
+             */
+            trend: components["schemas"]["Period"][];
+        };
         /** PastScore */
         PastScore: {
             /**
@@ -1102,6 +1244,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** Period */
+        Period: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Applications */
+            applications: number;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -1270,6 +1422,15 @@ export interface components {
             /** Match */
             match: string | null;
         };
+        /** ScoreBand */
+        ScoreBand: {
+            /** From Percent */
+            from_percent: number;
+            /** To Percent */
+            to_percent: number;
+            /** Scores */
+            scores: number;
+        };
         /** ScoringSettingsResponse */
         ScoringSettingsResponse: {
             weights: components["schemas"]["ScoringWeights"];
@@ -1337,6 +1498,21 @@ export interface components {
             /** Name */
             name: string;
             /** Candidates */
+            candidates: number;
+        };
+        /** SkillCoverage */
+        SkillCoverage: {
+            /** Requirement */
+            requirement: string;
+            /**
+             * Found
+             * @description Scored candidates whose resume shows it
+             */
+            found: number;
+            /**
+             * Candidates
+             * @description Scored candidates it was looked for in
+             */
             candidates: number;
         };
         /** SkillResponse */
@@ -3026,6 +3202,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CandidateJob"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_overview_api_v1_analytics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_matching_api_v1_analytics_matching_get: {
+        parameters: {
+            query?: {
+                job_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingOverview"];
                 };
             };
             /** @description Unauthorized */

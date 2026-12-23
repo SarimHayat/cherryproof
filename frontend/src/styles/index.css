@@ -21,6 +21,8 @@
   --color-action: #2a62ee;
   --color-action-hover: #3f74f5;
   --color-candidate: #ab8dff;
+  /* Slightly darker for large filled shapes, so charts do not glare. */
+  --color-chart: #9b7bf7;
   --color-danger: #ff9a9a;
   --color-warning: #f5c26b;
 }

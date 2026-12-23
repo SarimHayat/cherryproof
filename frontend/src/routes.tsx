@@ -1,7 +1,9 @@
 import type { RouteObject } from "react-router";
 import { AppShell } from "@/components/AppShell";
+import { FullPageMessage } from "@/components/FullPageMessage";
 import { AuthLayout } from "@/features/auth/AuthLayout";
 import { RequireSession, RequireSignedOut } from "@/features/auth/guards";
+import { BrokenPage } from "@/pages/BrokenPage";
 import { CandidatePage } from "@/pages/CandidatePage";
 import { CandidatesPage } from "@/pages/CandidatesPage";
 import { ComparePage } from "@/pages/ComparePage";
@@ -23,25 +25,38 @@ import { ScoringPage } from "@/pages/ScoringPage";
 export const routes: RouteObject[] = [
   {
     element: <RequireSession />,
+    errorElement: <BrokenPage />,
+    hydrateFallbackElement: <FullPageMessage title="Loading" busy />,
     children: [
       {
         element: <AppShell />,
         children: [
-          { path: "/", element: <DashboardPage /> },
-          { path: "/resumes", element: <ResumesPage /> },
-          { path: "/resumes/:id", element: <ResumePage /> },
-          { path: "/jobs", element: <JobsPage /> },
-          { path: "/jobs/new", element: <NewJobPage /> },
-          { path: "/jobs/:id", element: <JobPage /> },
-          { path: "/jobs/:id/edit", element: <EditJobPage /> },
-          { path: "/jobs/:id/requirements", element: <EditRequirementsPage /> },
-          { path: "/jobs/:id/matches", element: <MatchesPage /> },
-          { path: "/matches/:id", element: <MatchPage /> },
-          { path: "/settings/scoring", element: <ScoringPage /> },
-          { path: "/compare", element: <ComparePage /> },
-          { path: "/candidates", element: <CandidatesPage /> },
-          { path: "/candidates/:id", element: <CandidatePage /> },
-          { path: "/candidates/:id/edit", element: <EditCandidatePage /> },
+          {
+            // Inside the shell, so that the menu keeps working when one page breaks.
+            errorElement: <BrokenPage />,
+            children: [
+              { path: "/", element: <DashboardPage /> },
+              { path: "/resumes", element: <ResumesPage /> },
+              { path: "/resumes/:id", element: <ResumePage /> },
+              { path: "/jobs", element: <JobsPage /> },
+              { path: "/jobs/new", element: <NewJobPage /> },
+              { path: "/jobs/:id", element: <JobPage /> },
+              { path: "/jobs/:id/edit", element: <EditJobPage /> },
+              { path: "/jobs/:id/requirements", element: <EditRequirementsPage /> },
+              { path: "/jobs/:id/matches", element: <MatchesPage /> },
+              { path: "/matches/:id", element: <MatchPage /> },
+              { path: "/settings/scoring", element: <ScoringPage /> },
+              {
+                path: "/analytics",
+                // The chart library is large, so it is only loaded when someone opens this page.
+                lazy: async () => ({ Component: (await import("@/pages/AnalyticsPage")).AnalyticsPage }),
+              },
+              { path: "/compare", element: <ComparePage /> },
+              { path: "/candidates", element: <CandidatesPage /> },
+              { path: "/candidates/:id", element: <CandidatePage /> },
+              { path: "/candidates/:id/edit", element: <EditCandidatePage /> },
+            ],
+          },
         ],
       },
     ],

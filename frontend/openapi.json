@@ -2305,6 +2305,119 @@
           }
         }
       }
+    },
+    "/api/v1/analytics": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Get Overview",
+        "description": "Your candidates, jobs and applications in numbers.",
+        "operationId": "get_overview_api_v1_analytics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/analytics/matching": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Get Matching",
+        "description": "How scores are spread, and how many scored candidates have each required skill.",
+        "operationId": "get_matching_api_v1_analytics_matching_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchingOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3227,6 +3340,37 @@
         "title": "Evidence",
         "description": "Where a value came from. `evidence` is the matching text in the resume."
       },
+      "ExperienceBand": {
+        "properties": {
+          "from_years": {
+            "type": "integer",
+            "title": "From Years"
+          },
+          "to_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Years",
+            "description": "Not included in the band. Empty for the last band"
+          },
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_years",
+          "to_years",
+          "candidates"
+        ],
+        "title": "ExperienceBand"
+      },
       "ExperienceCheck": {
         "properties": {
           "requirement": {
@@ -3329,6 +3473,57 @@
           "preferred"
         ],
         "title": "Importance"
+      },
+      "JobApplicants": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "applicants": {
+            "type": "integer",
+            "title": "Applicants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "title",
+          "status",
+          "applicants"
+        ],
+        "title": "JobApplicants"
+      },
+      "JobCounts": {
+        "properties": {
+          "draft": {
+            "type": "integer",
+            "title": "Draft"
+          },
+          "open": {
+            "type": "integer",
+            "title": "Open"
+          },
+          "closed": {
+            "type": "integer",
+            "title": "Closed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft",
+          "open",
+          "closed"
+        ],
+        "title": "JobCounts"
       },
       "JobCreate": {
         "properties": {
@@ -3798,6 +3993,129 @@
         ],
         "title": "MatchSummary"
       },
+      "MatchingOverview": {
+        "properties": {
+          "scores": {
+            "type": "integer",
+            "title": "Scores"
+          },
+          "outdated": {
+            "type": "integer",
+            "title": "Outdated",
+            "description": "How many of them are out of date"
+          },
+          "distribution": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreBand"
+            },
+            "type": "array",
+            "title": "Distribution"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/SkillCoverage"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "description": "Required skills, least covered first"
+          },
+          "requirements": {
+            "type": "integer",
+            "title": "Requirements",
+            "description": "Number of different required skills"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scores",
+          "outdated",
+          "distribution",
+          "coverage",
+          "requirements"
+        ],
+        "title": "MatchingOverview",
+        "description": "Based on the newest score of each candidate for each job."
+      },
+      "Overview": {
+        "properties": {
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates"
+          },
+          "jobs": {
+            "$ref": "#/components/schemas/JobCounts"
+          },
+          "applications": {
+            "type": "integer",
+            "title": "Applications"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillCount"
+            },
+            "type": "array",
+            "title": "Skills",
+            "description": "The most common ones, highest first"
+          },
+          "experience": {
+            "items": {
+              "$ref": "#/components/schemas/ExperienceBand"
+            },
+            "type": "array",
+            "title": "Experience"
+          },
+          "unknown_experience": {
+            "type": "integer",
+            "title": "Unknown Experience",
+            "description": "Candidates without usable job dates"
+          },
+          "applicants_per_job": {
+            "items": {
+              "$ref": "#/components/schemas/JobApplicants"
+            },
+            "type": "array",
+            "title": "Applicants Per Job",
+            "description": "Highest first"
+          },
+          "jobs_not_shown": {
+            "type": "integer",
+            "title": "Jobs Not Shown",
+            "description": "Jobs that did not fit in the list above"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "title": "Period"
+          },
+          "trend": {
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "type": "array",
+            "title": "Trend",
+            "description": "Every period until today, also empty ones"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidates",
+          "jobs",
+          "applications",
+          "skills",
+          "experience",
+          "unknown_experience",
+          "applicants_per_job",
+          "jobs_not_shown",
+          "period",
+          "trend"
+        ],
+        "title": "Overview",
+        "description": "Counts of what is in the database right now. Nothing is estimated."
+      },
       "PastScore": {
         "properties": {
           "id": {
@@ -3827,6 +4145,25 @@
           "created_at"
         ],
         "title": "PastScore"
+      },
+      "Period": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "applications": {
+            "type": "integer",
+            "title": "Applications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "applications"
+        ],
+        "title": "Period"
       },
       "RegisterRequest": {
         "properties": {
@@ -4335,6 +4672,29 @@
         ],
         "title": "RoleCheck"
       },
+      "ScoreBand": {
+        "properties": {
+          "from_percent": {
+            "type": "integer",
+            "title": "From Percent"
+          },
+          "to_percent": {
+            "type": "integer",
+            "title": "To Percent"
+          },
+          "scores": {
+            "type": "integer",
+            "title": "Scores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_percent",
+          "to_percent",
+          "scores"
+        ],
+        "title": "ScoreBand"
+      },
       "ScoringSettingsResponse": {
         "properties": {
           "weights": {
@@ -4514,6 +4874,31 @@
           "candidates"
         ],
         "title": "SkillCount"
+      },
+      "SkillCoverage": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "found": {
+            "type": "integer",
+            "title": "Found",
+            "description": "Scored candidates whose resume shows it"
+          },
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates",
+            "description": "Scored candidates it was looked for in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement",
+          "found",
+          "candidates"
+        ],
+        "title": "SkillCoverage"
       },
       "SkillResponse": {
         "properties": {

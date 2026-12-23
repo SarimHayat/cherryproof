@@ -9,9 +9,9 @@ Last updated: 2026-12-23
 | 3. Resume upload and extraction | Built; CI passed on 2026-12-23 |
 | 4. Job description processing | Built; CI passed on 2026-12-23 |
 | 5. Matching engine | Built; CI passed on 2026-12-23 |
-| 6. Candidate management | Built; not yet run in CI |
-| 7. Dashboard and analytics | Next |
-| 8. AI assistant | Not started |
+| 6. Candidate management | Built; CI passed on 2026-12-23 |
+| 7. Dashboard and analytics | Built; not yet run in CI |
+| 8. AI assistant | Next |
 | 9. Evaluation and security review | Not started |
 | 10. Docker, deployment and documentation | Not started |
 
@@ -83,9 +83,19 @@ Last updated: 2026-12-23
 - 585 automated tests in the project: 204 backend, 82 frontend and 299 NLP.
 - Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the candidate list and the comparison.
 
+## Completed in Phase 7
+
+- An analytics page: totals, applications over time, years of experience, most common skills, applicants per job, required skill coverage and the spread of matching scores. The last two can be narrowed to one job.
+- Every number is counted from the recruiter's own records when the page opens. A chart without data says what is missing instead of showing zeros or examples.
+- Each chart can be switched to a table with the same numbers. Bars for skills, experience and jobs open the candidates behind them.
+- Recent applications on the dashboard. The chart library is loaded only when a chart is needed.
+- A menu button on phones, and an error screen with a way back if a page breaks.
+- 610 automated tests in the project: 218 backend, 93 frontend and 299 NLP.
+- Checked in a real browser on desktop and phone sizes, with 44 invented candidates and with an empty account. Lighthouse accessibility score: 100 on the analytics page.
+
 ## Outstanding
 
-- CI has not run on Phase 6 yet.
+- CI has not run on Phase 7 yet.
 - The benchmark needs about 200 resume-job pairs labelled by the project owner before Phase 9, without looking at any scores.
 - Docker cannot be tested on the development machine. It will be built and tested in CI in Phase 10.
 
@@ -108,6 +118,8 @@ Last updated: 2026-12-23
 - "Match candidates" always scores every candidate, not only those who applied. The ranking can be narrowed to applicants afterwards.
 - Applications are recorded by the recruiter. There is no page where candidates apply themselves.
 - Search finds words exactly as written. It does not correct spelling mistakes.
+- Skill coverage and the spread of scores use the newest saved score for each candidate and job, including outdated ones. The page says how many are outdated.
+- "Most common skills" and "Applicants per job" show the first ten. The number of jobs left out is shown.
 - Lists for choosing a job show the newest 100 jobs.
 - Word files are previewed as text only.
 - **Extraction accuracy has not been measured.** The sample resumes and the rules have the same author, so good results on the samples say little about real resumes. Measuring it is part of Phase 9.
