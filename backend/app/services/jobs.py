@@ -4,12 +4,13 @@ import uuid
 from collections.abc import Iterable
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session, selectinload
 from symbolon_nlp.extraction import JobProfile, analyze_job, canonical_skill, protected_lines
 
 from app.models import (
     Application,
+    CandidateDecision,
     Confidence,
     Importance,
     Job,
@@ -28,6 +29,7 @@ from app.schemas.jobs import (
     RequirementInput,
     RequirementResponse,
 )
+from app.schemas.matching import DecisionCounts
 from app.services import audit, stale
 from app.services import skills as skill_service
 
@@ -150,6 +152,26 @@ def replace_requirements(db: Session, job: Job, inputs: list[RequirementInput]) 
     db.commit()
 
 
+def _decisions(db: Session, job_ids: list[uuid.UUID]) -> dict[uuid.UUID, DecisionCounts]:
+    """How far the review of each job is, counted over everyone with a score."""
+    counts = {job_id: DecisionCounts(none=0, shortlist=0, maybe=0, no=0) for job_id in job_ids}
+    rows = db.execute(
+        select(MatchResult.job_id, CandidateDecision.decision, func.count())
+        .outerjoin(
+            CandidateDecision,
+            and_(
+                CandidateDecision.job_id == MatchResult.job_id,
+                CandidateDecision.candidate_id == MatchResult.candidate_id,
+            ),
+        )
+        .where(MatchResult.job_id.in_(job_ids), MatchResult.is_current)
+        .group_by(MatchResult.job_id, CandidateDecision.decision)
+    )
+    for job_id, decision, number in rows:
+        setattr(counts[job_id], decision or "none", number)
+    return counts
+
+
 def list_page(
     db: Session, owner_id: uuid.UUID, limit: int, offset: int
 ) -> tuple[list[JobSummary], int]:
@@ -162,7 +184,8 @@ def list_page(
         .limit(limit)
         .offset(offset)
         .options(selectinload(Job.requirements))
-    )
+    ).all()
+    decisions = _decisions(db, [job.id for job in jobs])
     return [
         JobSummary(
             id=job.id,
@@ -173,6 +196,7 @@ def list_page(
                 for item in job.requirements
                 if item.kind == RequirementKind.SKILL and item.importance == Importance.REQUIRED
             ],
+            decisions=decisions[job.id],
             created_at=job.created_at,
         )
         for job in jobs

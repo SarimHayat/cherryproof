@@ -5,7 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { EvidenceNote } from "@/components/EvidenceNote";
+import { CheckLabel, EvidenceNote, Quote } from "@/components/EvidenceNote";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
 import { CandidateJobs } from "@/features/applications/CandidateJobs";
@@ -23,7 +23,7 @@ const CONTACT = [
 export function CandidatePage() {
   const { id = "" } = useParams();
   const candidate = useCandidate(id);
-  if (candidate.isPending) return <Loading what="the candidate" />;
+  if (candidate.isPending) return <Loading what="the candidate" rows={6} />;
   if (candidate.isError) {
     if (candidate.error instanceof ApiError && [404, 422].includes(candidate.error.status)) {
       return <CandidateMissing />;
@@ -49,6 +49,7 @@ export function CandidateMissing() {
 function Profile({ candidate }: { candidate: Candidate }) {
   const saved = Boolean(useLocation().state?.saved);
   const name = candidate.full_name ?? "Name not found";
+  const contactLine = sharedLine(candidate);
   const scanned = candidate.resumes.some((resume) => resume.used_ocr);
   return (
     <>
@@ -148,7 +149,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
         </div>
         <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
           <Section title="Contact">
-            <dl className="space-y-4">
+            <dl className="space-y-3">
               {CONTACT.map(([field, label]) => (
                 <div key={field}>
                   <dt className="text-muted text-sm">{label}</dt>
@@ -157,18 +158,29 @@ function Profile({ candidate }: { candidate: Candidate }) {
                     <EvidenceNote
                       evidence={candidate.field_evidence[field]}
                       value={candidate[field]}
+                      shownBelow={contactLine !== null}
                     />
                   </dd>
                 </div>
               ))}
             </dl>
+            {contactLine && <Quote>{contactLine}</Quote>}
           </Section>
           <Section title="Skills" empty={candidate.skills.length === 0 && "No skills found."}>
-            <ul className="space-y-4">
-              {candidate.skills.map((skill) => (
-                <li key={skill.id}>
-                  <p className="font-medium wrap-anywhere">{skill.name}</p>
-                  <EvidenceNote evidence={skill} value={skill.name} />
+            <ul className="space-y-5">
+              {byLine(candidate.skills).map(([line, skills]) => (
+                <li key={line}>
+                  <ul className="flex flex-wrap gap-2">
+                    {skills.map((skill) => (
+                      <li
+                        key={skill.id}
+                        className="bg-raised rounded-lg px-2.5 py-1 font-medium wrap-anywhere"
+                      >
+                        {skill.name} <CheckLabel evidence={skill} />
+                      </li>
+                    ))}
+                  </ul>
+                  {line && line !== skills[0]!.name && <Quote>{line}</Quote>}
                 </li>
               ))}
             </ul>
@@ -184,6 +196,22 @@ function Profile({ candidate }: { candidate: Candidate }) {
       </div>
     </>
   );
+}
+
+/** Skills that come from the same line of the resume, so that the line is shown once. */
+function byLine(skills: Candidate["skills"]) {
+  const lines = new Map<string, Candidate["skills"]>();
+  for (const skill of skills) {
+    const line = skill.evidence ?? "";
+    lines.set(line, [...(lines.get(line) ?? []), skill]);
+  }
+  return [...lines];
+}
+
+/** Resumes often have all contact details on one line. */
+function sharedLine({ field_evidence }: Candidate): string | null {
+  const lines = CONTACT.flatMap(([field]) => field_evidence[field]?.evidence ?? []);
+  return lines.length > 1 && new Set(lines).size === 1 ? lines[0]! : null;
 }
 
 function ResumeFile({ resume }: { resume: Resume }) {

@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { failure, fakeApi, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
@@ -320,6 +320,45 @@ describe("the ranking", () => {
     await user.click(screen.getByRole("checkbox", { name: "Select Priya Nair" }));
     expect(screen.getByRole("heading", { name: "Grace Okafor" })).toBeVisible();
     await user.click(screen.getByRole("link", { name: "Back to the list" }));
+    expect(await screen.findByRole("heading", { name: "Priya Nair" })).toBeVisible();
+  });
+
+  it("goes to the next person, also after a decision took someone off the list", async () => {
+    const person = (n: number, name: string) => ({
+      ...priya,
+      id: `m${n}`,
+      candidate_id: `c${n}`,
+      candidate_name: name,
+    });
+    let waiting = [person(1, "Priya Nair"), person(2, "Grace Okafor"), person(3, "Omar Haddad")];
+    const one = (n: number, name: string) => () =>
+      Response.json({ ...detail, id: `m${n}`, candidate_id: `c${n}`, candidate_name: name });
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": () => list({ items: waiting, total: waiting.length })(),
+      "GET /matches/m2": one(2, "Grace Okafor"),
+      "GET /matches/m3": one(3, "Omar Haddad"),
+      "PUT /jobs/j1/decisions/c2": () => {
+        waiting = waiting.filter((match) => match.id !== "m2");
+        return new Response(null, { status: 204 });
+      },
+    });
+    const { user } = open("/jobs/j1/matches?list=none");
+    expect(await screen.findByText("1 of 3")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+    const next = screen.getByRole("button", { name: "Next" });
+    await user.click(next);
+    expect(await screen.findByRole("heading", { name: "Grace Okafor" })).toBeVisible();
+    expect(screen.getByText("2 of 3")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "No" }));
+    await waitFor(() => expect(screen.queryByText("2 of 3")).not.toBeInTheDocument());
+    // Grace stays open until you move on, and nobody is skipped.
+    expect(screen.getByRole("heading", { name: "Grace Okafor" })).toBeVisible();
+    await user.click(next);
+    expect(await screen.findByRole("heading", { name: "Omar Haddad" })).toBeVisible();
+    expect(next).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Previous" }));
     expect(await screen.findByRole("heading", { name: "Priya Nair" })).toBeVisible();
   });
 

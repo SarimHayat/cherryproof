@@ -4391,6 +4391,9 @@
             "type": "array",
             "title": "Required Skills"
           },
+          "decisions": {
+            "$ref": "#/components/schemas/DecisionCounts"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -4403,6 +4406,7 @@
           "title",
           "status",
           "required_skills",
+          "decisions",
           "created_at"
         ],
         "title": "JobSummary"

@@ -61,6 +61,34 @@ describe("the profile", () => {
     expect(screen.getByText("No education found.")).toBeVisible();
   });
 
+  it("shows a resume line once when several details come from it", async () => {
+    const line = "Leeds | priya@example.com";
+    const tools = "Python, SQL, Excel";
+    const skill = { ...origin, category: "language", evidence: tools } as const;
+    fakeApi({
+      ...shown,
+      "GET /candidates/c1": () =>
+        Response.json({
+          ...candidate,
+          location: "Leeds",
+          field_evidence: {
+            email: { ...origin, evidence: line, confidence: "low" },
+            location: { ...origin, evidence: line },
+          },
+          skills: [
+            { ...skill, id: "s1", name: "Python" },
+            { ...skill, id: "s2", name: "SQL", confidence: "low" },
+          ],
+        }),
+    });
+    open("/candidates/c1");
+    expect(await screen.findAllByText(line)).toHaveLength(1);
+    expect(screen.getAllByText(tools)).toHaveLength(1);
+    expect(screen.getByText("Python")).toBeVisible();
+    // A doubtful detail stays marked, also when its line is shared.
+    expect(screen.getAllByText("Check this")).toHaveLength(2);
+  });
+
   it("says when a candidate does not exist", async () => {
     fakeApi({ ...signedIn, "GET /candidates/nope": () => failure(404, "Candidate not found.") });
     open("/candidates/nope");

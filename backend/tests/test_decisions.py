@@ -120,3 +120,14 @@ def test_only_my_own_jobs_and_candidates(client, db, ana, job, people):
     decide(client, ana, job, {"id": uuid.uuid4()}, "no", 404)
     decide(client, ana, job, people["priya"], "hired", 422)
     assert count(db, CandidateDecision) == 0
+
+
+def test_the_job_list_says_how_far_each_review_is(client, ana, job, people):
+    other = open_job(client, ana, "Data Analyst\nRequirements\n- SQL")
+    run(client, ana, job)
+    run(client, ana, job)  # an older score of the same person does not count again
+    decide(client, ana, job, people["priya"], "shortlist")
+    items = client.get("/api/v1/jobs", headers=ana).json()["items"]
+    decisions = {item["id"]: item["decisions"] for item in items}
+    assert decisions[job["id"]] == {"none": 1, "shortlist": 1, "maybe": 0, "no": 0}
+    assert decisions[other["id"]] == {"none": 0, "shortlist": 0, "maybe": 0, "no": 0}

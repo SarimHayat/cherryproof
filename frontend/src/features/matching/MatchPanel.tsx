@@ -15,7 +15,7 @@ interface MatchPanelProps {
 /** One person next to the ranking: what the job asks for, what their resume says, your decision. */
 export function MatchPanel({ id, onDecided }: MatchPanelProps) {
   const match = useMatch(id);
-  if (match.isPending) return <Loading what="this person" />;
+  if (match.isPending) return <Loading what="this person" rows={7} />;
   if (match.isError) return <LoadFailed error={match.error} onRetry={match.refetch} />;
   return <Person match={match.data} onDecided={onDecided} />;
 }
@@ -28,7 +28,9 @@ function Person({ match, onDecided }: { match: MatchDetail; onDecided: () => voi
         <div className="mb-5 flex items-start gap-4">
           <Avatar name={match.candidate_name} size="large" tone={match.decision} />
           <div className="min-w-0 grow">
-            <h2 className="text-2xl leading-tight font-bold tracking-tight wrap-anywhere">{name}</h2>
+            <h2 className="text-2xl leading-tight font-bold tracking-tight wrap-anywhere">
+              {name}
+            </h2>
             <p className="text-muted mt-0.5 wrap-anywhere">
               {match.latest_title ?? "No job title found"}
             </p>
@@ -67,13 +69,17 @@ function Person({ match, onDecided }: { match: MatchDetail; onDecided: () => voi
         </dl>
         {match.confidence !== "high" && (
           <p className="text-muted mt-3">
-            {CONFIDENCE[match.confidence]}. {match.confidence_reasons.map((r) => REASONS[r]).join(" ")}
+            {CONFIDENCE[match.confidence]}.{" "}
+            {match.confidence_reasons.map((r) => REASONS[r]).join(" ")}
           </p>
         )}
         <p className="text-muted mt-3">The score is not a hiring recommendation.</p>
       </section>
       <p className="flex flex-wrap gap-x-5">
-        <Link to={`/matches/${match.id}`} className="text-action tap inline-flex items-center underline">
+        <Link
+          to={`/matches/${match.id}`}
+          className="text-action tap inline-flex items-center underline"
+        >
           Full explanation
         </Link>
         <Link
@@ -112,7 +118,8 @@ function Asked({ match }: { match: MatchDetail }) {
             title={check.requirement}
             preferred={check.importance === "preferred"}
           >
-            {formatYears(check.relevant_years)} relevant, {formatYears(check.needed_years)} asked for
+            {formatYears(check.relevant_years)} relevant, {formatYears(check.needed_years)} asked
+            for
           </Ask>
         ))}
         {skills.map((check, index) => (

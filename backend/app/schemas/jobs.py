@@ -8,6 +8,7 @@ from symbolon_nlp.extraction.job import MAX_REQUIREMENTS
 
 from app.models import Importance, JobStatus, RequirementKind
 from app.schemas.candidates import Evidence
+from app.schemas.matching import DecisionCounts
 from app.schemas.text import line, paragraph
 
 MAX_DESCRIPTION = 20_000
@@ -29,6 +30,7 @@ class JobSummary(BaseModel):
     title: str
     status: JobStatus
     required_skills: list[str]
+    decisions: DecisionCounts
     created_at: datetime
 
 

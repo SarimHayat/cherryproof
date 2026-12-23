@@ -55,7 +55,7 @@ export function ResumesPage() {
 
 function ResumeTable() {
   const resumes = useResumes();
-  if (resumes.isPending) return <Loading what="your uploads" />;
+  if (resumes.isPending) return <Loading what="your uploads" rows={6} />;
   if (resumes.isError) return <LoadFailed error={resumes.error} onRetry={resumes.refetch} />;
   const { items, total } = resumes.data;
   if (total === 0) {

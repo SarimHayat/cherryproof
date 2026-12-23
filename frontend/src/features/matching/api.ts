@@ -1,4 +1,11 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect } from "react";
 import { PAGE_SIZE, request } from "@/api/client";
 import type { components } from "@/api/schema";
 
@@ -69,12 +76,23 @@ export const useComparison = (jobId: string, candidateIds: string[]) =>
     staleTime: 0,
   });
 
-export const useMatch = (id: string) =>
-  useQuery({
+const oneMatch = (id: string) =>
+  queryOptions({
     queryKey: ["matches", "one", id],
     queryFn: () => request<MatchDetail>("GET", `/matches/${encodeURIComponent(id)}`),
     staleTime: 0,
   });
+
+export const useMatch = (id: string) => useQuery(oneMatch(id));
+
+/** Loads someone who will probably be opened next, so that they show at once. */
+export function usePrepareMatch(id: string | undefined) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    // What is already there is good enough: opening the person asks for the newest anyway.
+    if (id) void queryClient.prefetchQuery({ ...oneMatch(id), staleTime: Infinity });
+  }, [id, queryClient]);
+}
 
 /** Null takes a decision back. The new state is shown once every list has it. */
 export function useDecide(jobId: string, candidateId: string) {

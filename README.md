@@ -21,7 +21,7 @@ Symbolon keeps the recruiter in charge. Every score is split into parts, and eve
 - **Reads resumes:** PDF, Word and scanned files become contact details, jobs, education and skills. The source line and a confidence level are kept, and everything can be corrected.
 - **Reads job descriptions:** required and preferred skills, experience and education. Lines about personal characteristics are left out.
 - **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
-- **Shortlist:** sort people into Shortlist, Maybe or No for each job. Only you decide, and a decision never changes a score.
+- **Shortlist:** sort people into Shortlist, Maybe or No for each job. Previous and Next take you from person to person, and the Jobs page shows how far each review is. Only you decide, and a decision never changes a score.
 - **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
 - **Analytics:** skills, experience, applications and scores, counted from your own data.
 - **Assistant:** answers questions such as "Who knows Python and SQL?" from your records, with links. No language model writes the answers.

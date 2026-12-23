@@ -49,6 +49,7 @@ const job: Job = {
   ],
 };
 
+const noDecisions = { none: 0, shortlist: 0, maybe: 0, no: 0 };
 const signedIn = { "POST /auth/refresh": () => session() };
 const shown = { ...signedIn, "GET /jobs/j1": () => Response.json(job) };
 const section = (name: string) =>
@@ -62,8 +63,30 @@ describe("the job list", () => {
     expect(screen.getByRole("link", { name: "Add a job" })).toHaveAttribute("href", "/jobs/new");
   });
 
+  it("shows how far each review is, and starts it", async () => {
+    const jobs = [
+      { ...job, status: "open", decisions: { none: 9, shortlist: 2, maybe: 1, no: 0 } },
+      { ...job, id: "j2", title: "Nurse", decisions: noDecisions },
+      {
+        ...job,
+        id: "j3",
+        title: "Driver",
+        status: "closed",
+        decisions: { ...noDecisions, no: 3 },
+      },
+    ].map((item) => ({ ...item, required_skills: [] }));
+    fakeApi({ ...signedIn, "GET /jobs": () => Response.json({ items: jobs, total: 3 }) });
+    open("/jobs");
+    expect(await screen.findByText("9 of 12 to review, 2 on the shortlist, 1 maybe")).toBeVisible();
+    expect(screen.getByText("Nobody compared yet")).toBeVisible();
+    expect(screen.getByText("All 3 reviewed, 3 no")).toBeVisible();
+    const review = screen.getAllByRole("link", { name: /^Review/ });
+    expect(review).toHaveLength(1);
+    expect(review[0]).toHaveAttribute("href", "/jobs/j1/matches?list=none");
+  });
+
   it("shows status and required skills", async () => {
-    const summary = { ...job, required_skills: ["SQL", "Python"] };
+    const summary = { ...job, required_skills: ["SQL", "Python"], decisions: noDecisions };
     fakeApi({ ...signedIn, "GET /jobs": () => Response.json({ items: [summary], total: 1 }) });
     open("/jobs");
     expect(await screen.findByRole("link", { name: "Data Analyst" })).toBeVisible();

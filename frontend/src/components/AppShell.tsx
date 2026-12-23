@@ -103,7 +103,7 @@ export function AppShell() {
           </div>
         </div>
       </header>
-      <main className="w-full max-w-[90rem] space-y-6 px-4 py-5 md:px-8 md:py-6">
+      <main className="w-full max-w-[112rem] space-y-6 px-4 py-5 md:px-8 md:py-6">
         {failure && <Alert>{failure}</Alert>}
         <Outlet />
       </main>

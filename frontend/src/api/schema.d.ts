@@ -1230,6 +1230,7 @@ export interface components {
             status: components["schemas"]["JobStatus"];
             /** Required Skills */
             required_skills: string[];
+            decisions: components["schemas"]["DecisionCounts"];
             /**
              * Created At
              * Format: date-time

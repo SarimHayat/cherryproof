@@ -40,7 +40,7 @@ export function CandidatesPage() {
         // The key puts the right words in the search field after "back" or "Clear filters".
         <FilterBar key={filters.text} filters={filters} onChange={show} />
       )}
-      {candidates.isPending && <Loading what="candidates" />}
+      {candidates.isPending && <Loading what="candidates" rows={8} />}
       {candidates.isError && <LoadFailed error={candidates.error} onRetry={candidates.refetch} />}
       {data?.total === 0 && !filtered && (
         <p className="text-muted max-w-xl">

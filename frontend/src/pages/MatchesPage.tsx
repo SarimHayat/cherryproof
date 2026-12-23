@@ -1,6 +1,7 @@
-import { ChevronLeft, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { PAGE_SIZE } from "@/api/client";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
@@ -17,6 +18,7 @@ import {
   type MatchList,
   type MatchSummary,
   useMatches,
+  usePrepareMatch,
   useRunMatching,
 } from "@/features/matching/api";
 import { DecisionTag } from "@/features/matching/Decision";
@@ -58,6 +60,19 @@ function Matches({ job }: { job: Job }) {
     }
   }, [chosen]);
 
+  // Someone who was just decided about can leave the list. The next person then has their place.
+  const people = matches.data?.items ?? [];
+  const index = people.findIndex((match) => match.id === shown);
+  const [place, setPlace] = useState(0);
+  if (index >= 0 && index !== place) setPlace(index);
+  const previous = people[index < 0 ? place - 1 : index - 1]?.id;
+  const next = people[index < 0 ? place : index + 1]?.id;
+  usePrepareMatch(next);
+
+  useEffect(() => {
+    if (panel.current) panel.current.scrollTop = 0;
+  }, [shown]);
+
   /** The address with some parts changed, so that "back" works and a list can be bookmarked. */
   function changed(parts: Record<string, string>) {
     const next = new URLSearchParams(address);
@@ -72,10 +87,15 @@ function Matches({ job }: { job: Job }) {
 
   const open = (person: string) => setAddress(changed({ person }), { preventScrollReset: true });
 
+  function step(person: string) {
+    open(person);
+    document.getElementById(`person-${person}`)?.scrollIntoView?.({ block: "nearest" });
+  }
+
   const { data } = matches;
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
   return (
-    <div className="lg:-my-6 lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
+    <div className="lg:-my-6 lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:grid-cols-[minmax(0,1fr)_33rem]">
       <title>{`Matches for ${job.title} | Symbolon`}</title>
       <div ref={list} className={`min-w-0 space-y-5 lg:py-6 ${chosen ? "max-lg:hidden" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -93,7 +113,7 @@ function Matches({ job }: { job: Job }) {
             )}
           </div>
         </div>
-        {matches.isPending && <Loading what="matches" />}
+        {matches.isPending && <Loading what="matches" rows={8} />}
         {matches.isError && <LoadFailed error={matches.error} onRetry={matches.refetch} />}
         {data && (
           <>
@@ -173,11 +193,32 @@ function Matches({ job }: { job: Job }) {
         >
           <Link
             to={{ search: changed({ person: "" }).toString() }}
-            className="text-action tap mb-3 inline-flex items-center gap-1 lg:hidden"
+            className="text-action tap mb-1 inline-flex items-center gap-1 lg:hidden"
           >
             <ChevronLeft aria-hidden className="size-4.5" />
             Back to the list
           </Link>
+          {(previous || next) && (
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-muted text-sm tabular-nums">
+                {index >= 0 && data && `${page * PAGE_SIZE + index + 1} of ${data.total}`}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  disabled={!previous}
+                  onClick={() => previous && step(previous)}
+                >
+                  <ChevronLeft aria-hidden className="-ml-1 size-4.5" />
+                  Previous
+                </Button>
+                <Button variant="outline" disabled={!next} onClick={() => next && step(next)}>
+                  Next
+                  <ChevronRight aria-hidden className="-mr-1 size-4.5" />
+                </Button>
+              </div>
+            </div>
+          )}
           <MatchPanel
             key={shown}
             id={shown}
@@ -344,6 +385,7 @@ function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
   }
   return (
     <tr
+      id={`person-${match.id}`}
       onClick={click}
       className={`border-line cursor-pointer border-t transition-colors ${open ? "lg:bg-chosen max-lg:hover:bg-panel" : "hover:bg-panel"}`}
     >

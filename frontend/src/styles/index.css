@@ -84,6 +84,16 @@
   }
 }
 
+/* Grey rows while something loads. Most things load at once, and then these never show. */
+@utility appear {
+  animation: appear 200ms 150ms both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Comfortable for a mouse, and larger where people use their fingers. */
 @utility tap {
   min-height: 2.25rem;
