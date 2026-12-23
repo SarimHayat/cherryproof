@@ -262,7 +262,8 @@ The [status page](DEVELOPMENT_STATUS.md) has the complete list.
 
 ## Possible improvements
 
-- Label the 200 pairs and publish the ranking results, then repeat the study with real, consented resumes and several recruiters.
+- Label the 200 pairs and publish the ranking results, ideally with several people labelling.
+- Measure real resumes from people who agreed. The [form and the measuring script](evaluation/README.md#testing-with-real-resumes) are ready.
 - Compare the rules with a trained extraction model.
 - Test for indirect bias.
 - Password reset and email verification.

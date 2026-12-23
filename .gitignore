@@ -9,6 +9,8 @@
 samples/
 storage/
 uploads/
+# Real resumes for testing, and their answers
+private/
 
 # Python
 __pycache__/

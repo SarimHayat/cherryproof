@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real resumes: correct details</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: dark;
+    --canvas: #0a1230; --panel: #101b42; --line: #2b3a70; --control: #6577b5;
+    --ink: #e9edfb; --muted: #a7b3d6; --job: #5b9dff; --candidate: #ab8dff; --action: #2a62ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100dvh; display: flex; flex-direction: column;
+    background: var(--canvas); color: var(--ink);
+    font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+  }
+  header { display: flex; align-items: center; gap: 12px 20px; padding: 12px 24px; flex-wrap: wrap; }
+  h1 { font-size: 16px; font-weight: 600; margin: 0; }
+  #count { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+  #work { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; padding: 0 24px 16px; }
+  #document, #form { min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  #document { overflow: auto; padding: 12px; }
+  #document img { display: block; width: 100%; min-height: 200px; background: #fff; border-radius: 4px; margin-bottom: 12px; }
+  #document p { margin: 8px 8px 16px; }
+  #form { display: flex; flex-direction: column; }
+  #fields { overflow: auto; padding: 16px 20px; flex: 1; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  fieldset:disabled { opacity: .5; }
+  h2 { font-size: 16px; margin: 24px 0 4px; color: var(--candidate); }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  label { display: block; font-size: 14px; }
+  label.tick { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; }
+  input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--action); }
+  input[type="text"], textarea, select {
+    font: inherit; width: 100%; color: var(--ink); background: var(--canvas); margin-top: 4px;
+    border: 1px solid var(--control); border-radius: 8px; padding: 8px 10px;
+  }
+  header select { width: auto; max-width: 40ch; margin: 0; }
+  textarea { min-height: 120px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .entry { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .entry .remove { margin-top: 10px; }
+  button {
+    font: inherit; color: var(--ink); background: transparent; cursor: pointer;
+    border: 1px solid var(--control); border-radius: 8px; padding: 8px 14px;
+  }
+  button:hover:not(:disabled) { border-color: var(--job); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.main { background: var(--action); border-color: var(--action); color: #fff; font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--job); outline-offset: 2px; }
+  #actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line); align-items: center; }
+  #message { margin: 0; flex: 1 1 100%; min-height: 1.5em; color: #f5c26b; }
+  #message.good { color: var(--muted); }
+  #empty { max-width: 65ch; margin: auto; padding: 24px; }
+  #empty h2 { color: var(--ink); font-size: 20px; }
+  code { background: var(--panel); padding: 2px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) {
+    body { height: auto; }
+    header { padding: 12px 16px; }
+    #work { grid-template-columns: minmax(0, 1fr); padding: 0 16px 16px; }
+    #document { max-height: 60dvh; }
+    #actions { position: sticky; bottom: 0; background: var(--panel); border-radius: 0 0 12px 12px; }
+  }
+  @media (max-width: 480px) { .row { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Correct details of real resumes</h1>
+  <select id="choose" aria-label="Resume"></select>
+  <span id="count"></span>
+</header>
+<main id="work">
+  <div id="document" tabindex="0" role="region" aria-label="The resume"></div>
+  <form id="form" autocomplete="off" novalidate>
+    <div id="fields">
+      <label class="tick"><input type="checkbox" id="permission"> This person agreed that I use their resume for this test</label>
+      <fieldset id="details">
+        <p class="hint">Enter only what the resume says, in its own words. Leave a field empty when the resume does not say it.</p>
+        <label>Name <input type="text" id="name"></label>
+        <div class="row" style="margin-top:10px">
+          <label>Email <input type="text" id="email"></label>
+          <label>Phone <input type="text" id="phone"></label>
+        </div>
+        <h2>Jobs</h2>
+        <p class="hint">Every job, also internships and volunteering. Write dates like 2021-04, or 2021 if there is no month.</p>
+        <div id="jobs"></div>
+        <button type="button" data-add="jobs">Add a job</button>
+        <h2>Education</h2>
+        <p class="hint">The degree without its subject, for example "BSc" or "Bachelor of Accountancy".</p>
+        <div id="education"></div>
+        <button type="button" data-add="education">Add education</button>
+        <h2>Skills</h2>
+        <label for="skills" class="hint">One on each line, or separated by commas. Include tools and languages mentioned anywhere in the resume.</label>
+        <textarea id="skills"></textarea>
+      </fieldset>
+    </div>
+    <div id="actions">
+      <p id="message" role="status"></p>
+      <button type="submit" class="main" id="finish">Finished, next resume</button>
+      <button type="button" id="later">Save for later</button>
+    </div>
+  </form>
+</main>
+<main id="empty" hidden>
+  <h2>No resumes yet</h2>
+  <p>Put PDF or Word (.docx) files in this folder, then reload the page:</p>
+  <p><code id="folder"></code></p>
+  <p>Only use resumes of people who agreed. This folder is never uploaded to GitHub.</p>
+</main>
+<template id="jobs-entry">
+  <div class="entry" role="group">
+    <div class="row">
+      <label>Job title <input type="text"></label>
+      <label>Employer <input type="text"></label>
+      <label>Start <input type="text" placeholder="2021-04"></label>
+      <label>End <input type="text" placeholder="2023-08"></label>
+    </div>
+    <label class="tick"><input type="checkbox"> Still works there</label>
+    <button type="button" class="remove">Remove this job</button>
+  </div>
+</template>
+<template id="education-entry">
+  <div class="entry" role="group">
+    <div class="row">
+      <label>Degree <input type="text"></label>
+      <label>School or university <input type="text"></label>
+    </div>
+    <button type="button" class="remove">Remove this education</button>
+  </div>
+</template>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+  const { folder, resumes } = JSON.parse(document.getElementById("data").textContent);
+  const show = (id) => document.getElementById(id);
+  let current = Math.max(0, resumes.findIndex((resume) => !resume.answer.finished));
+  let changed = false;
+  let saving = false;
+
+  function say(text, good = false) {
+    show("message").textContent = text;
+    show("message").classList.toggle("good", good);
+  }
+
+  function add(kind, values = []) {
+    const entry = show(`${kind}-entry`).content.firstElementChild.cloneNode(true);
+    const fields = [...entry.querySelectorAll('input[type="text"]')];
+    fields.forEach((field, index) => { field.value = values[index] ?? ""; });
+    const still = entry.querySelector('input[type="checkbox"]');
+    if (still) {
+      const end = fields[3];
+      const update = () => { end.disabled = still.checked; if (still.checked) end.value = ""; };
+      still.checked = values[3] === "present";
+      still.addEventListener("change", update);
+      update();
+    }
+    entry.querySelector(".remove").addEventListener("click", () => {
+      entry.remove();
+      number(kind);
+      changed = true;
+      document.querySelector(`[data-add="${kind}"]`).focus();
+    });
+    show(kind).append(entry);
+    number(kind);
+    return entry;
+  }
+
+  function number(kind) {
+    [...show(kind).children].forEach((entry, index) =>
+      entry.setAttribute("aria-label", `${kind === "jobs" ? "Job" : "Education"} ${index + 1}`));
+  }
+
+  function rows(kind) {
+    return [...show(kind).children].map((entry) => {
+      const values = [...entry.querySelectorAll('input[type="text"]')].map((field) => field.value);
+      if (entry.querySelector('input[type="checkbox"]')?.checked) values[3] = "present";
+      return values;
+    });
+  }
+
+  function overview() {
+    show("count").textContent = `${resumes.filter((resume) => resume.answer.finished).length} of ${resumes.length} finished`;
+    show("choose").replaceChildren(...resumes.map((resume, index) =>
+      new Option(resume.answer.finished ? `${resume.file} (finished)` : resume.file, index)));
+    show("choose").value = current;
+  }
+
+  function draw() {
+    const { file, pages, answer } = resumes[current];
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = "Open the file";
+    open.addEventListener("click", async () => say(await send("/open", { file }) ?? "The file was opened in another program.", true));
+    const intro = document.createElement("p");
+    intro.append(open, pages ? " You can copy text from there." : " This file cannot be shown here.");
+    const pictures = Array.from({ length: pages }, (_, index) => {
+      const picture = new Image();
+      picture.loading = "lazy";
+      picture.alt = `Page ${index + 1} of ${file}`;
+      picture.src = `/page?${new URLSearchParams({ name: file, number: index + 1 })}`;
+      return picture;
+    });
+    show("document").replaceChildren(intro, ...pictures);
+    show("document").scrollTop = 0;
+    show("fields").scrollTop = 0;
+    show("permission").checked = answer.permission;
+    for (const id of ["name", "email", "phone"]) show(id).value = answer[id] ?? "";
+    for (const kind of ["jobs", "education"]) {
+      show(kind).replaceChildren();
+      for (const values of answer[kind]) add(kind, values);
+    }
+    show("skills").value = answer.skills.join("\n");
+    allow();
+    changed = false;
+    overview();
+  }
+
+  function allow() {
+    const agreed = show("permission").checked;
+    for (const id of ["details", "finish", "later"]) show(id).disabled = !agreed;
+  }
+
+  /** Returns what went wrong, or null. */
+  async function send(address, body) {
+    try {
+      const reply = await fetch(address, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return reply.ok ? null : await reply.text();
+    } catch {
+      return "This did not work. Check that the program is still running in the terminal, then try again.";
+    }
+  }
+
+  async function save(finished) {
+    if (saving) return false;
+    saving = true;
+    const answer = {
+      permission: show("permission").checked,
+      finished,
+      name: show("name").value, email: show("email").value, phone: show("phone").value,
+      jobs: rows("jobs"),
+      education: rows("education"),
+      skills: show("skills").value.split(/[\n,;]/).map((skill) => skill.trim()).filter(Boolean),
+    };
+    changed = false;
+    const problem = await send("/save", { file: resumes[current].file, ...answer });
+    saving = false;
+    if (problem !== null) {
+      changed = true;
+      say(problem);
+      return false;
+    }
+    resumes[current].answer = answer;
+    overview();
+    return true;
+  }
+
+  show("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!(await save(true))) return;
+    const next = [...resumes.keys()].map((step) => (current + step + 1) % resumes.length)
+      .find((index) => !resumes[index].answer.finished);
+    if (next === undefined) {
+      say("Saved. All resumes are finished.", true);
+      return;
+    }
+    current = next;
+    draw();
+    say("Saved. This is the next resume.", true);
+    show("permission").focus();
+  });
+  // Without this, Enter in a field would finish the resume too early.
+  show("form").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target.matches('input[type="text"]')) event.preventDefault();
+  });
+  show("later").addEventListener("click", async () => {
+    if (await save(false)) say("Saved. It is not finished yet.", true);
+  });
+  show("choose").addEventListener("change", async () => {
+    const wanted = Number(show("choose").value);
+    // Changes are kept when moving to another resume.
+    if (changed && show("permission").checked && !(await save(resumes[current].answer.finished))) {
+      show("choose").value = current;
+      return;
+    }
+    current = wanted;
+    draw();
+    say("");
+  });
+  for (const button of document.querySelectorAll("[data-add]")) {
+    button.addEventListener("click", () => {
+      changed = true;
+      add(button.dataset.add).querySelector("input").focus();
+    });
+  }
+  show("permission").addEventListener("change", allow);
+  show("form").addEventListener("input", () => { changed = true; });
+  window.addEventListener("beforeunload", (event) => { if (changed) event.preventDefault(); });
+
+  show("empty").hidden = resumes.length > 0;
+  show("top").hidden = show("work").hidden = resumes.length === 0;
+  show("folder").textContent = folder;
+  if (resumes.length) draw();
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 
 ## Rules
 
-- Never commit real resumes, personal data, passwords or API keys. Use synthetic data.
+- Never commit real resumes, personal data, passwords or API keys. Use synthetic data. Real resumes for testing belong in `private/`, which Git ignores.
 - `nlp/` must not import FastAPI, SQLAlchemy or `app`. A test enforces this.
 - Every schema change needs an Alembic migration. A test fails if one is missing.
 - Every new endpoint must require sign-in. A test fails if one does not.

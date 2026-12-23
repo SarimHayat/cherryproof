@@ -8,10 +8,7 @@ It works only on this computer. Every answer is saved in labels.csv at once, so 
 continue later.
 """
 
-import json
 import re
-import webbrowser
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 
@@ -22,6 +19,7 @@ from talentmatch_nlp.evaluation.benchmark import (
     write_labels,
 )
 from talentmatch_nlp.evaluation.documents import text_of
+from talentmatch_nlp.evaluation.local_page import HTML, LocalPage, embed
 
 HERE = Path(__file__).parent
 PORT = 8765
@@ -41,13 +39,16 @@ def without_contact_details(text: str, key: dict) -> str:
     return "\n".join(line for line in text.splitlines() if not personal(line)).strip()
 
 
-class Labelling(ThreadingHTTPServer):
+class Labelling(LocalPage):
     def __init__(self, port: int, file: Path) -> None:
-        super().__init__(("127.0.0.1", port), Handler)
+        super().__init__(port)
         self.file = file
         self.lock = Lock()
         self.benchmark = Benchmark.load(HERE)
         self.order = labelling_order(list(self.benchmark.jobs), list(self.benchmark.resumes))
+
+    def get(self, path: str) -> tuple[bytes, str] | None:
+        return (self.page().encode(), HTML) if path == "/" else None
 
     def page(self) -> str:
         labels = read_labels(self.file)
@@ -61,73 +62,25 @@ class Labelling(ThreadingHTTPServer):
                 for number, text in self.benchmark.resumes.items()
             },
         }
-        embedded = json.dumps(data).replace("<", "\\u003c")
-        return (HERE / "label.html").read_text("utf-8").replace("__DATA__", embedded)
+        return (HERE / "label.html").read_text("utf-8").replace("__DATA__", embed(data))
 
-    def save(self, position: int, label: int) -> None:
+    def post(self, path: str, answer: object) -> None:
+        if not isinstance(answer, dict):
+            raise ValueError("This could not be read.")
+        position, label = answer.get("position"), answer.get("label")
+        if type(position) is not int or not 0 <= position < len(self.order):
+            raise ValueError("There is no such pair.")
+        if type(label) is not int or not 0 <= label <= 3:
+            raise ValueError("A label is 0, 1, 2 or 3.")
         with self.lock:
             labels = read_labels(self.file)
             labels[self.order[position]] = label
             write_labels(self.file, labels)
 
 
-class Handler(BaseHTTPRequestHandler):
-    server: Labelling
-
-    def _allowed(self) -> bool:
-        # Another website could point its own name at this computer to reach this page.
-        port = self.server.server_port
-        return self.headers.get("Host") in {f"127.0.0.1:{port}", f"localhost:{port}"}
-
-    def _reply(self, status: int, body: str = "", kind: str = "text/plain") -> None:
-        data = body.encode()
-        self.send_response(status)
-        self.send_header("Content-Type", f"{kind}; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(data)
-
-    def do_GET(self) -> None:
-        if not self._allowed():
-            self._reply(403)
-        elif self.path == "/":
-            self._reply(200, self.server.page(), "text/html")
-        else:
-            self._reply(404)
-
-    def do_POST(self) -> None:
-        # Browsers do not let other websites send this content type without asking first.
-        if not self._allowed() or self.headers.get("Content-Type") != "application/json":
-            self._reply(403)
-            return
-        try:
-            size = min(int(self.headers.get("Content-Length", 0)), 1000)
-            answer = json.loads(self.rfile.read(size))
-            position, label = answer["position"], answer["label"]
-            valid = type(position) is int and type(label) is int
-            valid = valid and 0 <= position < len(self.server.order) and 0 <= label <= 3
-        except (ValueError, KeyError, TypeError):
-            valid = False
-        if not valid:
-            self._reply(400)
-            return
-        self.server.save(position, label)
-        self._reply(204)
-
-    def log_message(self, *_: object) -> None:
-        """Keep the terminal quiet."""
-
-
 def main() -> None:
-    server = Labelling(PORT, HERE / "labels.csv")
-    address = f"http://127.0.0.1:{PORT}"
-    print(f"Open {address} to label. Press Ctrl+C here to stop.")
-    webbrowser.open(address)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("Stopped. Your answers are in evaluation/labels.csv.")
+    page = Labelling(PORT, HERE / "labels.csv")
+    page.run("Stopped. Your answers are in evaluation/labels.csv.")
 
 
 if __name__ == "__main__":

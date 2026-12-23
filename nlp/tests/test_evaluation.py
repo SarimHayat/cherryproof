@@ -6,6 +6,7 @@ from pathlib import Path
 from threading import Thread
 
 import pytest
+from talentmatch_nlp import samples
 from talentmatch_nlp.evaluation import metrics
 from talentmatch_nlp.evaluation.benchmark import (
     Benchmark,
@@ -23,6 +24,7 @@ from talentmatch_nlp.evaluation.reading import (
     plain,
     words_in_order,
 )
+from talentmatch_nlp.evaluation.real_resumes import RealResumes, clean
 from talentmatch_nlp.extraction import (
     DateRange,
     Education,
@@ -34,6 +36,14 @@ from talentmatch_nlp.extraction import (
 from talentmatch_nlp.parsing import parse_document
 
 FOLDER = Path(__file__).parents[2] / "evaluation"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, FOLDER / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
 
 # Rankings. The expected values were worked out by hand.
 
@@ -247,19 +257,16 @@ def test_rankings_are_judged_per_job():
 
 @pytest.fixture
 def labelling(tmp_path):
-    spec = importlib.util.spec_from_file_location("label", FOLDER / "label.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    server = module.Labelling(0, tmp_path / "labels.csv")
+    server = load("label").Labelling(0, tmp_path / "labels.csv")
     Thread(target=server.serve_forever, daemon=True).start()
     yield server
     server.shutdown()
     server.server_close()
 
 
-def ask(server, method, body=None, **headers):
+def ask(server, method, body=None, path="/", **headers):
     connection = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
-    connection.request(method, "/", body, headers)
+    connection.request(method, path, body, headers)
     reply = connection.getresponse()
     return reply.status, reply.read().decode()
 
@@ -301,3 +308,160 @@ def test_other_websites_cannot_use_the_page(labelling):
     assert ask(labelling, "GET", Host="evil.example")[0] == 403
     assert ask(labelling, "POST", answer, **{"Content-Type": "text/plain"})[0] == 403
     assert not labelling.file.exists()
+
+
+# Real resumes
+
+
+ANSWER = {
+    "permission": True, "finished": True, "name": " Priya  Nair ", "email": "", "phone": None,
+    "jobs": [["Analyst", "Acme", "2021-04", "present"], ["", "", "", ""]],
+    "education": [["BSc", ""]], "skills": ["SQL", " "],
+}  # fmt: skip
+
+
+@pytest.fixture
+def real(tmp_path):
+    result = RealResumes(tmp_path)
+    result.prepare()
+    for name in ("priya-nair.pdf", "grace-okafor.docx"):
+        (result.documents / name).write_bytes(samples.SAMPLES[name]())
+    (result.documents / "~$ace-okafor.docx").write_bytes(b"left over by Word")
+    (result.documents / "photo.jpg").write_bytes(b"not a resume")
+    return result
+
+
+@pytest.fixture
+def form(real):
+    page = load("real").RealForm(0, real.folder)
+    Thread(target=page.serve_forever, daemon=True).start()
+    yield page
+    page.shutdown()
+    page.server_close()
+
+
+def test_git_never_sees_real_resumes():
+    assert "private/" in (FOLDER.parent / ".gitignore").read_text("utf-8").splitlines()
+
+
+def test_real_resumes_are_divided_evenly_and_stay_in_their_group(real):
+    for number in range(8):
+        (real.documents / f"{number}.pdf").write_bytes(b"%PDF-")
+    before = {name: entry["group"] for name, entry in real.load().items()}
+    assert sorted(before.values()) == ["final"] * 5 + ["practice"] * 5
+    real.save("priya-nair.pdf", ANSWER)
+    (real.documents / "new.pdf").write_bytes(b"%PDF-")
+    after = {name: entry["group"] for name, entry in real.load().items()}
+    assert before.items() <= after.items()
+
+
+def test_answers_are_tidied(real):
+    real.save("priya-nair.pdf", ANSWER)
+    saved = real.load()["priya-nair.pdf"]
+    assert (saved["name"], saved["email"], saved["phone"]) == ("Priya Nair", None, None)
+    assert saved["jobs"] == [["Analyst", "Acme", "2021-04", "present"]]
+    assert saved["education"] == [["BSc", None]]
+    assert saved["skills"] == ["SQL"]
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"permission": False}, "agreed"),
+        ({"jobs": [["Analyst", "Acme", "April 2021", ""]]}, "Job 1: write dates"),
+        ({"jobs": [["Analyst", "Acme", "2021-13", ""]]}, "write dates"),
+        ({"jobs": [["Analyst", "Acme", "2021-04", "2020"]]}, "before the start"),
+        ({"jobs": [["Analyst", "Acme", "present", ""]]}, "start has to be a date"),
+        ({"jobs": [["Analyst"]]}, "could not be read"),
+        ({"name": 3}, "could not be read"),
+        ({"skills": "SQL"}, "could not be read"),
+        ({"name": "x" * 301}, "at most 300"),
+        (
+            dict.fromkeys(("name", "email", "phone"), "")
+            | dict.fromkeys(("jobs", "education", "skills"), []),
+            "before finishing",
+        ),
+    ],
+)
+def test_wrong_details_are_refused(change, message):
+    with pytest.raises(ValueError, match=message):
+        clean(ANSWER | change)
+
+
+def test_unfinished_answers_may_have_wrong_dates_and_equal_years_are_fine():
+    clean(ANSWER | {"finished": False, "jobs": [["Analyst", "Acme", "April", ""]]})
+    clean(ANSWER | {"jobs": [["Analyst", "Acme", "2021-04", "2021"]]})
+
+
+def test_the_form_does_not_reveal_the_group_or_what_was_read(form):
+    status, page = ask(form, "GET")
+    assert status == 200
+    data = json.loads(page.split('type="application/json">')[1].split("</script>")[0])
+    assert [(item["file"], item["pages"]) for item in data["resumes"]] == [
+        ("grace-okafor.docx", 0),
+        ("priya-nair.pdf", 1),
+    ]
+    for item in data["resumes"]:
+        assert "group" not in item["answer"]
+        assert not item["answer"]["name"]
+
+
+def test_the_form_saves_and_shows_only_listed_files(form):
+    kind = {"Content-Type": "application/json"}
+
+    def post(path, name, **headers):
+        body = json.dumps(ANSWER | {"file": name})
+        return ask(form, "POST", body, path=path, **(kind | headers))[0]
+
+    assert post("/save", "priya-nair.pdf") == 204
+    assert form.real.load()["priya-nair.pdf"]["finished"]
+    for name in ("../runs.json", "photo.jpg", "missing.pdf", None, ["priya-nair.pdf"]):
+        assert post("/save", name) == 400
+        assert post("/open", name) == 400
+    assert post("/save", "priya-nair.pdf", **{"Content-Type": "text/plain"}) == 403
+    assert post("/save", "priya-nair.pdf", Host="evil.example") == 403
+
+    connection = HTTPConnection("127.0.0.1", form.server_port, timeout=10)
+    connection.request("GET", "/page?name=priya-nair.pdf&number=1")
+    assert connection.getresponse().read().startswith(b"\x89PNG")
+    for query in ("name=priya-nair.pdf&number=9", "name=..%2Fruns.json&number=1", "name=x", ""):
+        assert ask(form, "GET", path=f"/page?{query}")[0] == 404
+
+
+def test_measuring_real_resumes(real, tmp_path):
+    run = load("measure_real").run
+    (real.documents / "broken.pdf").write_bytes(b"%PDF-1.7 broken")
+    (real.documents / "grace-okafor.docx").unlink()
+    entries = real.load()
+    group = entries["priya-nair.pdf"]["group"]
+    assert "Nothing to measure" in run(tmp_path, group, tmp_path)
+
+    wrong = ANSWER | {"name": "Priya Nair", "skills": ["SQL", "Falconry"]}
+    for name in entries:
+        real.save(name, wrong)
+    for name in ("practice", "final"):
+        assert "Resumes: 1." in run(tmp_path, name, tmp_path)
+    page = run(tmp_path, "final", tmp_path)
+    assert "measured 1 time(s) before" in page
+    assert "Priya" not in page and "Falconry" not in page
+
+    history = json.loads((tmp_path / "runs.json").read_text("utf-8"))
+    assert [item["group"] for item in history] == ["practice", "final", "final"]
+    results = {item["group"]: item for item in history}
+    readable, broken = results[group], results[({"practice", "final"} - {group}).pop()]
+    assert readable["right_and_total"]["Name"] == [1, 1]
+    assert readable["right_and_total"]["Skills: found"] == [1, 2]
+    assert (readable["could_not_be_read"], broken["could_not_be_read"]) == (0, 1)
+    assert broken["right_and_total"]["Name"] == [0, 1]
+    listed = (tmp_path / "mistakes.md").read_text("utf-8")
+    assert ("Falconry" in listed) and ("broken.pdf" in listed) == (group == "final")
+
+
+def test_the_final_group_is_measured_only_when_it_is_complete(real, tmp_path):
+    run = load("measure_real").run
+    (real.documents / "a.pdf").write_bytes(b"%PDF-")
+    (real.documents / "b.pdf").write_bytes(b"%PDF-")
+    members = [name for name, entry in real.load().items() if entry["group"] == "final"]
+    real.save(members[0], ANSWER)
+    assert "1 unfinished" in run(tmp_path, "final", tmp_path)
+    assert not (tmp_path / "runs.json").exists()

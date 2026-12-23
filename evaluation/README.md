@@ -52,6 +52,30 @@ Every person and company is invented. Resumes are turned into real files before 
 
 After the 200 pairs, 20 of them are shown again. This measures how consistent the labels are (agreement, and weighted kappa).
 
+## Testing with real resumes
+
+The benchmark is invented, so it cannot show how well real resumes are read. This part can, and it keeps the resumes on your own computer.
+
+1. Collect PDF or Word files from people who clearly agreed. 20 to 30 with different layouts is a good number. Put them in `private/resumes/`. Git ignores the whole `private/` folder.
+2. Enter the correct details of each one. Do this before uploading them to TalentMatch, so its answers do not influence yours:
+
+   ```
+   uv run python evaluation/real.py
+   ```
+
+3. Measure:
+
+   ```
+   uv run python evaluation/measure_real.py            # practice group, with every mistake
+   uv run python evaluation/measure_real.py --final    # final group, totals only
+   ```
+
+- Every resume is put in one of two groups by chance. Mistakes in the **practice** group may be used to improve the rules. The **final** group shows only totals, so the rules cannot be adjusted to it.
+- Measure the final group once, after the improvements. Only its first result is fair. Every run is kept in `private/runs.json`.
+- A resume that cannot be read counts as one with every detail missing.
+- Only the totals may be published. `private/mistakes.md` contains personal data.
+- To remove a person, delete their file in `private/resumes/`, the file with the same name in `private/answers/`, and `private/mistakes.md`.
+
 ## Added after the rules were fixed
 
 - The report also compares the combined score with each other strategy job by job (the difference in NDCG@5, with an interval). This was added before any pair was labelled.

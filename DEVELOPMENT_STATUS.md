@@ -127,6 +127,11 @@ Last updated: 2026-12-23
 - spaCy and pandas removed: they were installed but never used.
 - 832 automated tests in the project: 277 backend, 105 frontend and 450 NLP.
 
+## Added after Phase 10
+
+- A form for entering the correct details of real resumes, and a script that measures how well they are read. The resumes stay in a folder that Git ignores, and half of them are kept for a fair final test. No real resumes have been measured yet.
+- 850 automated tests in the project: 277 backend, 105 frontend and 468 NLP.
+
 ## Outstanding
 
 - **The project owner needs to label the 200 pairs** (`uv run python evaluation/label.py`), without looking at any scores. Until then the ranking results are missing.
@@ -155,7 +160,7 @@ Last updated: 2026-12-23
 - "5 years of Python" counts all work experience, not only the years with Python. The assistant says so.
 - Lists for choosing a job show the newest 100 jobs.
 - Word files are previewed as text only.
-- **Reading accuracy on real documents is unknown.** The benchmark documents are invented and have the same author as the rules. Even so, the first run misread 42% of employers. The recruiter's review is a necessary step, not a formality.
+- **Reading accuracy on real documents is unknown** until real resumes are collected and measured. The benchmark documents are invented and have the same author as the rules. Even so, the first run misread 42% of employers. The recruiter's review is a necessary step, not a formality.
 - Job descriptions are English only and must be pasted as text. Files cannot be uploaded.
 - Descriptions written as paragraphs without headings give less certain results than ones with a requirements section.
 - The rules for personal characteristics cannot catch every wording, so the recruiter should still read the requirements.
