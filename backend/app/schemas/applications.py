@@ -4,7 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models import Confidence, JobStatus
+from app.models import Confidence, Decision, JobStatus
 
 
 class ApplicantsAdd(BaseModel):
@@ -27,6 +27,10 @@ class ApplicantsAdded(BaseModel):
     already_there: int
 
 
+class DecisionChange(BaseModel):
+    decision: Decision | None = Field(description="Send null to take a decision back")
+
+
 class PastScore(BaseModel):
     id: uuid.UUID
     score: float = Field(description="Relevance to the job description, from 0 to 1")
@@ -41,5 +45,6 @@ class CandidateJob(BaseModel):
     job_title: str
     job_status: JobStatus
     applied_on: date | None = Field(description="Empty when they did not apply")
+    decision: Decision | None = Field(description="What you decided. Empty until you do")
     is_outdated: bool = Field(description="True when something changed since the newest score")
     scores: list[PastScore] = Field(description="Newest first")

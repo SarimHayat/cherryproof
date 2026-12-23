@@ -19,6 +19,12 @@ class ResumeStatus(StrEnum):
     FAILED = "failed"
 
 
+class Decision(StrEnum):
+    SHORTLIST = "shortlist"
+    MAYBE = "maybe"
+    NO = "no"
+
+
 class Candidate(RecordMixin, Base):
     """Every detail is optional: what a resume does not say stays empty."""
 
@@ -143,3 +149,16 @@ class Application(RecordMixin, Base):
         ForeignKey("candidates.id", ondelete="CASCADE"), index=True
     )
     applied_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+
+
+class CandidateDecision(RecordMixin, Base):
+    """What the recruiter decided about a candidate for one job. Only a person sets this."""
+
+    __tablename__ = "candidate_decisions"
+    __table_args__ = (UniqueConstraint("job_id", "candidate_id"),)
+
+    job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"))
+    candidate_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("candidates.id", ondelete="CASCADE"), index=True
+    )
+    decision: Mapped[Decision] = mapped_column(choice(Decision, "decision"))

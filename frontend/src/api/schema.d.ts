@@ -413,7 +413,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Matches */
+        /**
+         * List Matches
+         * @description The ranking, or one list from it. "none" gives the people you have not decided about.
+         */
         get: operations["list_matches_api_v1_jobs__job_id__matches_get"];
         put?: never;
         /**
@@ -523,6 +526,26 @@ export interface paths {
          * @description Undo an application. The candidate and their scores stay.
          */
         delete: operations["remove_applicant_api_v1_jobs__job_id__applicants__candidate_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/decisions/{candidate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Decide
+         * @description Shortlist a candidate for a job, or say maybe or no. Scores do not change.
+         */
+        put: operations["decide_api_v1_jobs__job_id__decisions__candidate_id__put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -764,6 +787,8 @@ export interface components {
              * @description Empty when they did not apply
              */
             applied_on: string | null;
+            /** @description What you decided. Empty until you do */
+            decision: components["schemas"]["Decision"] | null;
             /**
              * Is Outdated
              * @description True when something changed since the newest score
@@ -964,6 +989,33 @@ export interface components {
          * @enum {string}
          */
         Confidence: "high" | "medium" | "low";
+        /**
+         * Decision
+         * @enum {string}
+         */
+        Decision: "shortlist" | "maybe" | "no";
+        /** DecisionChange */
+        DecisionChange: {
+            /** @description Send null to take a decision back */
+            decision: components["schemas"]["Decision"] | null;
+        };
+        /**
+         * DecisionCounts
+         * @description How many scored candidates are on each list. Search and list filters do not change these.
+         */
+        DecisionCounts: {
+            /**
+             * None
+             * @description Still to review
+             */
+            none: number;
+            /** Shortlist */
+            shortlist: number;
+            /** Maybe */
+            maybe: number;
+            /** No */
+            no: number;
+        };
         /** EducationInput */
         EducationInput: {
             /**
@@ -1226,6 +1278,10 @@ export interface components {
             candidate_id: string;
             /** Candidate Name */
             candidate_name: string | null;
+            /** Latest Title */
+            latest_title: string | null;
+            /** @description What you decided. Empty until you do */
+            decision: components["schemas"]["Decision"] | null;
             /**
              * Score
              * @description Relevance to the job description, from 0 to 1
@@ -1275,6 +1331,7 @@ export interface components {
              * @description How many of them applied for this job, scored or not
              */
             applicants: number;
+            decisions: components["schemas"]["DecisionCounts"];
             /**
              * To Score
              * @description Candidates whose score is missing or out of date
@@ -1321,6 +1378,8 @@ export interface components {
              * @description True when this candidate applied for the job
              */
             applied: boolean;
+            /** @description What you decided. Empty until you do */
+            decision: components["schemas"]["Decision"] | null;
         };
         /**
          * MatchingOverview
@@ -3169,6 +3228,8 @@ export interface operations {
                 limit?: number;
                 offset?: number;
                 applicants_only?: boolean;
+                decision?: components["schemas"]["Decision"] | "none" | null;
+                q?: string;
             };
             header?: never;
             path: {
@@ -3520,6 +3581,58 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_jobs__job_id__decisions__candidate_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionChange"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

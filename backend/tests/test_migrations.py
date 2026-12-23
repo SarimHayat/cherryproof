@@ -8,7 +8,7 @@ EXPECTED_TABLES = {
     "users", "refresh_tokens", "audit_logs", "jobs", "job_requirements",
     "job_requirement_skills", "candidates",
     "resumes", "skills", "skill_aliases", "candidate_skills", "education", "work_experience",
-    "applications", "embeddings", "match_results", "match_components",
+    "applications", "candidate_decisions", "embeddings", "match_results", "match_components",
     "scoring_settings",
 }  # fmt: skip
 

@@ -1957,6 +1957,7 @@
           "matching"
         ],
         "summary": "List Matches",
+        "description": "The ranking, or one list from it. \"none\" gives the people you have not decided about.",
         "operationId": "list_matches_api_v1_jobs__job_id__matches_get",
         "security": [
           {
@@ -2005,6 +2006,37 @@
               "type": "boolean",
               "default": false,
               "title": "Applicants Only"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Decision"
+                },
+                {
+                  "const": "none",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Decision"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
             }
           }
         ],
@@ -2410,6 +2442,88 @@
             }
           }
         ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/decisions/{candidate_id}": {
+      "put": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Decide",
+        "description": "Shortlist a candidate for a job, or say maybe or no. Scores do not change.",
+        "operationId": "decide_api_v1_jobs__job_id__decisions__candidate_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionChange"
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -3076,6 +3190,17 @@
             "title": "Applied On",
             "description": "Empty when they did not apply"
           },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What you decided. Empty until you do"
+          },
           "is_outdated": {
             "type": "boolean",
             "title": "Is Outdated",
@@ -3096,6 +3221,7 @@
           "job_title",
           "job_status",
           "applied_on",
+          "decision",
           "is_outdated",
           "scores"
         ],
@@ -3609,6 +3735,65 @@
         ],
         "title": "Confidence",
         "description": "Rule-based confidence in an extracted value. Not a probability."
+      },
+      "Decision": {
+        "type": "string",
+        "enum": [
+          "shortlist",
+          "maybe",
+          "no"
+        ],
+        "title": "Decision"
+      },
+      "DecisionChange": {
+        "properties": {
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Send null to take a decision back"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionChange"
+      },
+      "DecisionCounts": {
+        "properties": {
+          "none": {
+            "type": "integer",
+            "title": "None",
+            "description": "Still to review"
+          },
+          "shortlist": {
+            "type": "integer",
+            "title": "Shortlist"
+          },
+          "maybe": {
+            "type": "integer",
+            "title": "Maybe"
+          },
+          "no": {
+            "type": "integer",
+            "title": "No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "none",
+          "shortlist",
+          "maybe",
+          "no"
+        ],
+        "title": "DecisionCounts",
+        "description": "How many scored candidates are on each list. Search and list filters do not change these."
       },
       "EducationInput": {
         "properties": {
@@ -4318,6 +4503,28 @@
             ],
             "title": "Candidate Name"
           },
+          "latest_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Title"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What you decided. Empty until you do"
+          },
           "score": {
             "type": "number",
             "title": "Score",
@@ -4389,6 +4596,8 @@
           "job_title",
           "candidate_id",
           "candidate_name",
+          "latest_title",
+          "decision",
           "score",
           "components",
           "confidence",
@@ -4427,6 +4636,9 @@
             "title": "Applicants",
             "description": "How many of them applied for this job, scored or not"
           },
+          "decisions": {
+            "$ref": "#/components/schemas/DecisionCounts"
+          },
           "to_score": {
             "type": "integer",
             "title": "To Score",
@@ -4442,6 +4654,7 @@
           "total",
           "candidates",
           "applicants",
+          "decisions",
           "to_score",
           "weights"
         ],
@@ -4514,6 +4727,17 @@
             "type": "boolean",
             "title": "Applied",
             "description": "True when this candidate applied for the job"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What you decided. Empty until you do"
           }
         },
         "type": "object",
@@ -4528,7 +4752,8 @@
           "required_skills",
           "required_skills_found",
           "is_outdated",
-          "applied"
+          "applied",
+          "decision"
         ],
         "title": "MatchSummary"
       },

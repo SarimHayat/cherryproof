@@ -1,6 +1,6 @@
 import uuid
 from dataclasses import asdict
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from symbolon_nlp.matching import ModelMissingError, NothingToMatchError, Weights
@@ -8,7 +8,7 @@ from symbolon_nlp.matching import ModelMissingError, NothingToMatchError, Weight
 from app.api.candidates import own_candidate
 from app.api.deps import CurrentUser, DbSession
 from app.api.jobs import own_job
-from app.models import JobStatus
+from app.models import Decision, JobStatus
 from app.schemas.errors import ErrorResponse
 from app.schemas.matching import (
     Comparison,
@@ -67,9 +67,19 @@ def list_matches(
     limit: Limit = 50,
     offset: Offset = 0,
     applicants_only: bool = False,
+    decision: Decision | Literal["none"] | None = None,
+    q: Annotated[str, Query(max_length=200)] = "",
 ) -> MatchList:
-    job = own_job(db, user, job_id)
-    return matching.ranking(db, job, limit, offset, applicants_only=applicants_only)
+    """The ranking, or one list from it. "none" gives the people you have not decided about."""
+    return matching.ranking(
+        db,
+        own_job(db, user, job_id),
+        limit,
+        offset,
+        applicants_only=applicants_only,
+        decision=decision,
+        text=q,
+    )
 
 
 @router.get("/jobs/{job_id}/comparison", responses=NOT_FOUND)

@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, status
 from app.api.candidates import own_candidate
 from app.api.deps import CurrentUser, DbSession
 from app.api.jobs import own_job
-from app.schemas.applications import ApplicantsAdd, ApplicantsAdded, CandidateJob
+from app.schemas.applications import ApplicantsAdd, ApplicantsAdded, CandidateJob, DecisionChange
 from app.schemas.errors import ErrorResponse
 from app.services import applications
 
@@ -43,6 +43,23 @@ def remove_applicant(
     """Undo an application. The candidate and their scores stay."""
     if not applications.remove(db, own_job(db, user, job_id, change=True), candidate_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "This candidate did not apply for this job.")
+
+
+@router.put(
+    "/jobs/{job_id}/decisions/{candidate_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=NOT_FOUND,
+)
+def decide(
+    job_id: uuid.UUID,
+    candidate_id: uuid.UUID,
+    data: DecisionChange,
+    user: CurrentUser,
+    db: DbSession,
+) -> None:
+    """Shortlist a candidate for a job, or say maybe or no. Scores do not change."""
+    job = own_job(db, user, job_id, change=True)
+    applications.decide(db, job, own_candidate(db, user, candidate_id).id, data.decision)
 
 
 @router.get("/candidates/{candidate_id}/matches", responses=NOT_FOUND)

@@ -86,7 +86,7 @@ class Filters:
         return self.min_years is not None or self.under_years is not None
 
 
-def _conditions(owner_id: uuid.UUID, wanted: Filters) -> list[ColumnElement[bool]]:
+def conditions_for(owner_id: uuid.UUID, wanted: Filters) -> list[ColumnElement[bool]]:
     conditions = [Candidate.owner_id == owner_id]
     for word in wanted.text.replace("\0", "").split():
         has = partial(ColumnElement.icontains, other=word, autoescape=True)
@@ -118,7 +118,7 @@ def _conditions(owner_id: uuid.UUID, wanted: Filters) -> list[ColumnElement[bool
 def list_page(
     db: Session, owner_id: uuid.UUID, wanted: Filters, limit: int, offset: int
 ) -> CandidateList:
-    conditions = _conditions(owner_id, wanted)
+    conditions = conditions_for(owner_id, wanted)
     unknown = 0
     order = [Candidate.created_at.desc(), Candidate.id]
     if wanted.by_experience or wanted.most_experience:

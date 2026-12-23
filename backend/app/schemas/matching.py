@@ -8,7 +8,7 @@ from symbolon_nlp.matching.semantic import SemanticDetail
 from symbolon_nlp.matching.skills import SkillsDetail
 from symbolon_nlp.matching.tfidf import TfidfDetail
 
-from app.models import ComponentName, Confidence, JobStatus
+from app.models import ComponentName, Confidence, Decision, JobStatus
 
 
 class ScoringWeights(BaseModel):
@@ -52,6 +52,16 @@ class MatchSummary(BaseModel):
     required_skills_found: int
     is_outdated: bool = Field(description="True when something changed since this was calculated")
     applied: bool = Field(description="True when this candidate applied for the job")
+    decision: Decision | None = Field(description="What you decided. Empty until you do")
+
+
+class DecisionCounts(BaseModel):
+    """How many scored candidates are on each list. Search and list filters do not change these."""
+
+    none: int = Field(description="Still to review")
+    shortlist: int
+    maybe: int
+    no: int
 
 
 class MatchList(BaseModel):
@@ -59,6 +69,7 @@ class MatchList(BaseModel):
     total: int
     candidates: int = Field(description="How many candidates you have, scored or not")
     applicants: int = Field(description="How many of them applied for this job, scored or not")
+    decisions: DecisionCounts
     to_score: int = Field(description="Candidates whose score is missing or out of date")
     weights: ScoringWeights
 
@@ -69,6 +80,8 @@ class MatchDetail(BaseModel):
     job_title: str
     candidate_id: uuid.UUID
     candidate_name: str | None
+    latest_title: str | None
+    decision: Decision | None = Field(description="What you decided. Empty until you do")
     score: float = Field(description="Relevance to the job description, from 0 to 1")
     components: list[ComponentScore]
     confidence: Confidence = Field(description="How much information there was. Not a probability")

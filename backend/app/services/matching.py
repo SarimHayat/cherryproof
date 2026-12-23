@@ -8,6 +8,7 @@ import hashlib
 import uuid
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 import numpy as np
 from sqlalchemy import ColumnElement, and_, delete, exists, func, or_, select, update
@@ -29,8 +30,10 @@ from symbolon_nlp.matching import (
 from app.models import (
     Application,
     Candidate,
+    CandidateDecision,
     ComponentName,
     Confidence,
+    Decision,
     Embedding,
     Job,
     JobRequirement,
@@ -41,6 +44,7 @@ from app.models import (
 from app.schemas.matching import (
     ComparedCandidate,
     Comparison,
+    DecisionCounts,
     MatchDetail,
     MatchList,
     MatchSummary,
@@ -282,8 +286,28 @@ def _vectors(
 # Reading results
 
 
+def _decision(job_id: ColumnElement | uuid.UUID) -> ColumnElement[Decision | None]:
+    """What the recruiter decided about the candidate in the same row."""
+    return (
+        select(CandidateDecision.decision)
+        .where(
+            CandidateDecision.job_id == job_id,
+            CandidateDecision.candidate_id == MatchResult.candidate_id,
+        )
+        .correlate(MatchResult)
+        .scalar_subquery()
+    )
+
+
 def ranking(
-    db: Session, job: Job, limit: int, offset: int, *, applicants_only: bool = False
+    db: Session,
+    job: Job,
+    limit: int,
+    offset: int,
+    *,
+    applicants_only: bool = False,
+    decision: Decision | Literal["none"] | None = None,
+    text: str = "",
 ) -> MatchList:
     """The newest score of each candidate, highest first."""
     weights = scoring.get_weights(db, job.owner_id)
@@ -293,10 +317,28 @@ def ranking(
     )
     if applicants_only:
         current = and_(current, applied)
+    decided = _decision(job.id)
+    counts = {
+        key or "none": number
+        for key, number in db.execute(
+            select(decided.label("decided"), func.count())
+            .select_from(MatchResult)
+            .where(current)
+            .group_by("decided")
+        )
+    }
+    shown = current
+    if decision == "none":
+        shown = and_(shown, decided.is_(None))
+    elif decision:
+        shown = and_(shown, decided == decision)
+    if text.strip():
+        found = candidates.conditions_for(job.owner_id, candidates.Filters(text=text))
+        shown = and_(shown, MatchResult.candidate_id.in_(select(Candidate.id).where(*found)))
     rows = db.execute(
-        select(MatchResult, Candidate, up_to_date(weights), applied)
+        select(MatchResult, Candidate, up_to_date(weights), applied, decided)
         .join(Candidate, Candidate.id == MatchResult.candidate_id)
-        .where(current)
+        .where(shown)
         .order_by(MatchResult.final_score.desc(), MatchResult.candidate_id)
         .limit(limit)
         .offset(offset)
@@ -308,11 +350,12 @@ def ranking(
     count = select(func.count())
     return MatchList(
         items=[_summary(*row) for row in rows],
-        total=db.scalar(count.select_from(MatchResult).where(current)) or 0,
+        total=db.scalar(count.select_from(MatchResult).where(shown)) or 0,
         candidates=db.scalar(count.select_from(Candidate).where(Candidate.owner_id == job.owner_id))
         or 0,
         applicants=db.scalar(count.select_from(Application).where(Application.job_id == job.id))
         or 0,
+        decisions=DecisionCounts(**dict.fromkeys(("none", *Decision), 0) | counts),
         to_score=db.scalar(count.select_from(Candidate).where(_to_score(job, weights))) or 0,
         weights=ScoringWeights.model_validate(asdict(weights)),
     )
@@ -330,17 +373,25 @@ def _component_scores(result: MatchResult) -> list[dict]:
     ]
 
 
-def _summary(
-    result: MatchResult, candidate: Candidate, is_fresh: bool, applied: bool
-) -> MatchSummary:
+def _latest_title(candidate: Candidate) -> str | None:
     roles = candidates.newest_first(candidate.work_experience)
+    return roles[0].title if roles else None
+
+
+def _summary(
+    result: MatchResult,
+    candidate: Candidate,
+    is_fresh: bool,
+    applied: bool,
+    decision: Decision | None,
+) -> MatchSummary:
     checks = _parts(result)[ComponentName.SKILLS].explanation["checks"]
     required = [check for check in checks if check["importance"] == "required"]
     return MatchSummary(
         id=result.id,
         candidate_id=candidate.id,
         candidate_name=candidate.full_name,
-        latest_title=roles[0].title if roles else None,
+        latest_title=_latest_title(candidate),
         score=result.final_score,
         components=_component_scores(result),
         confidence=result.confidence,
@@ -348,12 +399,19 @@ def _summary(
         required_skills_found=sum(check["found"] is not None for check in required),
         is_outdated=not is_fresh,
         applied=applied,
+        decision=decision,
     )
 
 
 def find(db: Session, owner_id: uuid.UUID, match_id: uuid.UUID) -> MatchDetail | None:
     row = db.execute(
-        select(MatchResult, Job, Candidate, up_to_date(scoring.get_weights(db, owner_id)))
+        select(
+            MatchResult,
+            Job,
+            Candidate,
+            up_to_date(scoring.get_weights(db, owner_id)),
+            _decision(Job.id).correlate(Job, MatchResult),
+        )
         .join(Job, Job.id == MatchResult.job_id)
         .join(Candidate, Candidate.id == MatchResult.candidate_id)
         .where(MatchResult.id == match_id, Job.owner_id == owner_id, Candidate.owner_id == owner_id)
@@ -362,7 +420,13 @@ def find(db: Session, owner_id: uuid.UUID, match_id: uuid.UUID) -> MatchDetail |
     return _detail(*row) if row else None
 
 
-def _detail(result: MatchResult, job: Job, candidate: Candidate, is_fresh: bool) -> MatchDetail:
+def _detail(
+    result: MatchResult,
+    job: Job,
+    candidate: Candidate,
+    is_fresh: bool,
+    decision: Decision | None,
+) -> MatchDetail:
     parts = _parts(result)
     return MatchDetail(
         id=result.id,
@@ -370,6 +434,8 @@ def _detail(result: MatchResult, job: Job, candidate: Candidate, is_fresh: bool)
         job_title=job.title,
         candidate_id=candidate.id,
         candidate_name=candidate.full_name,
+        latest_title=_latest_title(candidate),
+        decision=decision,
         score=result.final_score,
         components=_component_scores(result),
         confidence=result.confidence,
@@ -386,9 +452,9 @@ def compare(db: Session, job: Job, people: list[Candidate]) -> Comparison:
     """Put candidates side by side. Only up-to-date scores used the same job and weights."""
     fresh = up_to_date(scoring.get_weights(db, job.owner_id))
     results = {
-        result.candidate_id: result
-        for result in db.scalars(
-            select(MatchResult)
+        result.candidate_id: (result, decision)
+        for result, decision in db.execute(
+            select(MatchResult, _decision(job.id))
             .where(
                 MatchResult.job_id == job.id,
                 MatchResult.candidate_id.in_([person.id for person in people]),
@@ -414,7 +480,7 @@ def compare(db: Session, job: Job, people: list[Candidate]) -> Comparison:
                     for item in candidates.newest_first(person.education)
                     if item.degree or item.field_of_study
                 ],
-                match=_detail(result, job, person, True) if result else None,
+                match=_detail(result[0], job, person, True, result[1]) if result else None,
             )
         )
     return Comparison(

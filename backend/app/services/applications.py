@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import Application, Candidate, Job, MatchResult
+from app.models import Application, Candidate, CandidateDecision, Decision, Job, MatchResult
 from app.schemas.applications import CandidateJob, PastScore
 from app.services import audit, matching, scoring
 
@@ -52,12 +52,39 @@ def remove(db: Session, job: Job, candidate_id: uuid.UUID) -> bool:
     return removed is not None
 
 
+def decide(db: Session, job: Job, candidate_id: uuid.UUID, decision: Decision | None) -> None:
+    """Save what the recruiter decided. The job is locked, so two clicks cannot collide."""
+    saved = db.scalar(
+        select(CandidateDecision).where(
+            CandidateDecision.job_id == job.id, CandidateDecision.candidate_id == candidate_id
+        )
+    )
+    if decision == (saved.decision if saved else None):
+        db.commit()
+        return
+    if decision is None:
+        db.delete(saved)
+    elif saved:
+        saved.decision = decision
+    else:
+        db.add(CandidateDecision(job_id=job.id, candidate_id=candidate_id, decision=decision))
+    audit.record(db, job.owner_id, "job.decision_changed", job.id)
+    db.commit()
+
+
 def history(db: Session, candidate: Candidate) -> list[CandidateJob]:
-    """Every job this candidate applied for or was scored against, with all their scores."""
+    """Every job this candidate applied for, was scored against or was decided about."""
     applied = dict(
         db.execute(
             select(Application.job_id, Application.applied_at).where(
                 Application.candidate_id == candidate.id
+            )
+        ).all()
+    )
+    decided = dict(
+        db.execute(
+            select(CandidateDecision.job_id, CandidateDecision.decision).where(
+                CandidateDecision.candidate_id == candidate.id
             )
         ).all()
     )
@@ -72,7 +99,10 @@ def history(db: Session, candidate: Candidate) -> list[CandidateJob]:
         scores.setdefault(result.job_id, []).append((result, fresh))
     jobs = db.scalars(
         select(Job)
-        .where(Job.id.in_(applied.keys() | scores.keys()), Job.owner_id == candidate.owner_id)
+        .where(
+            Job.id.in_(applied.keys() | scores.keys() | decided.keys()),
+            Job.owner_id == candidate.owner_id,
+        )
         .order_by(Job.created_at.desc(), Job.id)
     )
     return [
@@ -81,6 +111,7 @@ def history(db: Session, candidate: Candidate) -> list[CandidateJob]:
             job_title=job.title,
             job_status=job.status,
             applied_on=applied[job.id].astimezone(UTC).date() if job.id in applied else None,
+            decision=decided.get(job.id),
             is_outdated=job.id in scores and not scores[job.id][0][1],
             scores=[
                 PastScore(
