@@ -2,11 +2,13 @@ import { type ComponentProps, useId } from "react";
 
 interface TextAreaProps extends ComponentProps<"textarea"> {
   label: string;
+  hint?: string;
   error?: string;
 }
 
-export function TextArea({ label, error, ...textarea }: TextAreaProps) {
+export function TextArea({ label, hint, error, ...textarea }: TextAreaProps) {
   const id = useId();
+  const note = error ?? hint;
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block font-medium">
@@ -16,13 +18,13 @@ export function TextArea({ label, error, ...textarea }: TextAreaProps) {
         id={id}
         rows={4}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-note` : undefined}
+        aria-describedby={note ? `${id}-note` : undefined}
         className={`bg-canvas w-full rounded-lg border px-3 py-2 ${error ? "border-danger" : "border-control"}`}
         {...textarea}
       />
-      {error && (
-        <p id={`${id}-note`} className="text-danger mt-1.5 text-sm">
-          {error}
+      {note && (
+        <p id={`${id}-note`} className={`mt-1.5 text-sm ${error ? "text-danger" : "text-muted"}`}>
+          {note}
         </p>
       )}
     </div>

@@ -144,3 +144,45 @@ SAMPLES = {
     "daniel-osei-scanned.pdf": scanned_pdf,
     "grace-okafor.docx": nurse_docx,
 }
+
+ANALYST_JOB = """Data Analyst
+
+About us
+Northwind Traders runs 40 stores and has over 20 years of experience in retail. We use Salesforce.
+
+What you'll do
+- Build weekly sales dashboards in Power BI
+- Explain results to store managers
+
+Requirements
+- 3+ years of experience in data analysis
+- Strong SQL and Python skills
+- Bachelor's degree in Statistics, Economics or a related field
+- Clear written communication
+
+Nice to have
+- Experience with Tableau or Looker
+- Knowledge of dbt
+
+Benefits
+- 28 days of holiday
+- Free Excel training
+
+We welcome applicants regardless of age, gender or nationality.
+"""
+
+ENGINEER_JOB = """Job Title: Full-Stack Developer
+Location: Remote
+
+Fabrikam Software is looking for a developer to join its billing team. You must have at least
+two years of experience with React or Vue. Node.js is required, and TypeScript is a plus.
+
+Our tech stack: Docker, AWS, PostgreSQL
+
+Applicants must be under 35 years old.
+"""
+
+SAMPLE_JOBS = {
+    "data-analyst-job.txt": ANALYST_JOB,
+    "full-stack-developer-job.txt": ENGINEER_JOB,
+}

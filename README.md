@@ -2,7 +2,7 @@
 
 An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
 
-> **In development.** Phases 1 to 3 of 10 are built: the database, accounts and sign-in, and turning uploaded resumes into profiles you can check and correct. Job descriptions and matching do not exist yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> **In development.** Phases 1 to 4 of 10 are built: the database, accounts and sign-in, and turning resumes and job descriptions into structured details you can check and correct. Matching candidates to jobs does not exist yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
@@ -91,11 +91,13 @@ The API documentation is at <http://127.0.0.1:8000/docs>.
 
 Stop the database with `.\scripts\db.ps1 stop`.
 
-To try the app without real personal data, create four invented resumes in `samples/` and upload them:
+To try the app without real personal data, create four invented resumes and two invented job descriptions in `samples/`:
 
 ```powershell
-uv run python scripts/make_sample_resumes.py
+uv run python scripts/make_samples.py
 ```
+
+Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy the text and paste it on the Add a job page.
 
 ## Configuration
 
@@ -149,6 +151,15 @@ npm --prefix frontend run api:types
 6. The recruiter can correct every detail. Corrections are marked as edited, and the original evidence is kept.
 
 Resume text is only ever treated as data. No language model is involved.
+
+## How job descriptions are read
+
+1. The recruiter pastes the description. Rules find the job title, skills, experience, education, responsibilities and other requirements, and keep the sentence each one came from.
+2. A skill is *required* only when the description asks for it. A skill that is only mentioned, for example in the duties, is listed as *preferred* and marked "Check this".
+3. "React or Angular" is kept as one requirement that either skill meets.
+4. Lines about personal characteristics such as age, gender or nationality are left out, and the recruiter is told which ones.
+5. Every job starts as a draft. The recruiter corrects the requirements, then opens the job.
+6. Changing the description later never changes the requirements silently. The app says they may be out of date and offers to read them again.
 
 ## Documentation
 

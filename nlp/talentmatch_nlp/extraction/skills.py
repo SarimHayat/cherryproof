@@ -26,6 +26,14 @@ class SkillHit:
 
 
 @dataclass(frozen=True)
+class SkillSpan:
+    skill: Skill
+    start: int
+    end: int
+    ambiguous: bool
+
+
+@dataclass(frozen=True)
 class _Lexicon:
     by_spelling: dict[str, Skill]
     ambiguous: frozenset[str]
@@ -67,23 +75,28 @@ def canonical_skill(name: str) -> Skill | None:
     return _lexicon().by_spelling.get(re.sub(r"\s+", " ", name.strip().lower()))
 
 
+def skill_spans(line: str) -> list[SkillSpan]:
+    """Every mention of a known skill in one line, in order."""
+    lexicon = _lexicon()
+    spans = []
+    for match in lexicon.pattern.finditer(line):
+        spelling = match[0].lower()
+        skill = lexicon.by_spelling.get(spelling) or lexicon.by_spelling[spelling.replace("-", " ")]
+        if not _NEGATED.search(line[: match.start()]):
+            ambiguous = skill.name in lexicon.ambiguous
+            spans.append(SkillSpan(skill, match.start(), match.end(), ambiguous))
+    return spans
+
+
 def find_skills(lines: Iterable[str], in_skill_list: bool = False) -> list[SkillHit]:
     """Find each skill's first mention.
 
     One-letter names such as R and C are only accepted inside a list of skills. Elsewhere they
     are usually an initial or a grade.
     """
-    lexicon = _lexicon()
     found: dict[str, SkillHit] = {}
     for line in lines:
-        for match in lexicon.pattern.finditer(line):
-            spelling = match[0].lower()
-            skill = (
-                lexicon.by_spelling.get(spelling) or lexicon.by_spelling[spelling.replace("-", " ")]
-            )
-            if skill.name in lexicon.ambiguous and not in_skill_list:
-                continue
-            if _NEGATED.search(line[: match.start()]):
-                continue
-            found.setdefault(skill.name, SkillHit(skill, line))
+        for span in skill_spans(line):
+            if in_skill_list or not span.ambiguous:
+                found.setdefault(span.skill.name, SkillHit(span.skill, line))
     return list(found.values())

@@ -1,15 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { request } from "@/api/client";
+import { PAGE_SIZE, request } from "@/api/client";
 import type { components } from "@/api/schema";
 
 export type Candidate = components["schemas"]["CandidateDetail"];
 export type CandidateSummary = components["schemas"]["CandidateSummary"];
 export type CandidateUpdate = components["schemas"]["CandidateUpdate"];
-export type Evidence = components["schemas"]["Evidence"];
 export type Work = components["schemas"]["WorkResponse"];
 type CandidateList = components["schemas"]["CandidateList"];
-
-export const PAGE_SIZE = 25;
 
 export function useCandidates(page = 0) {
   return useQuery({

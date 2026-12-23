@@ -191,10 +191,10 @@ def test_deleting_a_skill_keeps_the_requirement_text(db):
             kind=RequirementKind.SKILL,
             importance=Importance.REQUIRED,
             text="Strong SQL",
-            skill_id=skill.id,
+            skills=[skill],
         ),
     )
     db.delete(skill)
     db.flush()
     db.refresh(requirement)
-    assert (requirement.text, requirement.skill_id) == ("Strong SQL", None)
+    assert (requirement.text, requirement.skills) == ("Strong SQL", [])

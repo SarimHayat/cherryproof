@@ -5,7 +5,7 @@ import { ana, emptyList, failure, fakeApi as fakeNetwork, session } from "@/test
 import { open } from "@/test/open";
 
 const fakeApi: typeof fakeNetwork = (handlers) =>
-  fakeNetwork({ "GET /candidates": emptyList, ...handlers });
+  fakeNetwork({ "GET /candidates": emptyList, "GET /jobs": emptyList, ...handlers });
 
 const signedOut = { "POST /auth/refresh": () => failure(401, "Your session has ended.") };
 

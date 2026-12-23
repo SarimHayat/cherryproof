@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { LoadFailed, Loading } from "@/components/Loading";
-import { type CandidateSummary, PAGE_SIZE, useCandidates } from "@/features/candidates/api";
+import { Pages } from "@/components/Pages";
+import { type CandidateSummary, useCandidates } from "@/features/candidates/api";
 import { formatExperience } from "@/features/candidates/format";
 
 const SHOWN_SKILLS = 6;
@@ -63,29 +63,5 @@ function CandidateRow({ candidate }: { candidate: CandidateSummary }) {
         {formatExperience(candidate)}
       </p>
     </li>
-  );
-}
-
-interface PagesProps {
-  page: number;
-  total: number;
-  onChange: (page: number) => void;
-}
-
-function Pages({ page, total, onChange }: PagesProps) {
-  const last = Math.ceil(total / PAGE_SIZE) - 1;
-  if (last < 1) return null;
-  return (
-    <nav aria-label="Pages" className="flex items-center gap-4">
-      <Button variant="outline" disabled={page === 0} onClick={() => onChange(page - 1)}>
-        Previous
-      </Button>
-      <span className="tabular-nums">
-        Page {page + 1} of {last + 1}
-      </span>
-      <Button variant="outline" disabled={page >= last} onClick={() => onChange(page + 1)}>
-        Next
-      </Button>
-    </nav>
   );
 }

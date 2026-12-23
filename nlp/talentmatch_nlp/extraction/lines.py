@@ -1,6 +1,10 @@
-"""Small helpers for reading one resume line at a time."""
+"""Small helpers for reading text one line at a time."""
 
 import re
+from textwrap import TextWrapper
+
+MAX_LINES = 5_000
+MAX_LINE = 1_000
 
 TITLE_WORD = re.compile(
     r"\b(?:engineer|developer|programmer|analyst|scientist|manager|director|lead|head|architect"
@@ -18,6 +22,21 @@ _PLACE_WORD = r"[^\W\d_][\w.'’-]*"
 PLACE = re.compile(rf"(?:{_PLACE_WORD} ?){{1,3}}, ?(?:{_PLACE_WORD} ?){{1,3}}(?:, ?[A-Z][\w ]+)?")
 REGION_END = re.compile(rf",? (?:{_PLACE_WORD} )?{_PLACE_WORD}, [A-Z]{{2}}$")
 _SEPARATOR = re.compile(r"\t|\s*[|•·]\s*|\s+[–—-]\s+|\s+(?:at|@)\s+")
+
+
+def bounded_lines(text: str) -> list[str]:
+    """Split into lines of limited number and length.
+
+    Real documents are far below these limits. They stop a crafted one from taking hours.
+    """
+    # Long lines are broken at a space where possible, so words stay whole.
+    wrapper = TextWrapper(width=MAX_LINE, expand_tabs=False, replace_whitespace=False)
+    pieces = (
+        piece
+        for line in text.split("\n")
+        for piece in (wrapper.wrap(line) if len(line) > MAX_LINE else [line])
+    )
+    return list(pieces)[:MAX_LINES]
 
 
 def is_bullet(line: str) -> bool:

@@ -1,4 +1,4 @@
-import { FileUp, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { BriefcaseBusiness, FileUp, LayoutDashboard, LogOut, Users } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { useSession } from "@/features/auth/session";
@@ -9,8 +9,9 @@ import { Logo } from "./Logo";
 // Only pages that exist. Each phase adds its own.
 const pages = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
   { to: "/candidates", label: "Candidates", icon: Users },
-  { to: "/resumes", label: "Upload resumes", icon: FileUp },
+  { to: "/resumes", label: "Resumes", icon: FileUp },
 ];
 
 export function AppShell() {

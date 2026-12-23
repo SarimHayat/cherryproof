@@ -7,8 +7,8 @@ Last updated: 2026-12-23
 | 1. Setup and database schema | Built; CI has not run yet |
 | 2. Backend foundation and authentication | Built; CI has not run yet |
 | 3. Resume upload and extraction | Built; CI has not run yet |
-| 4. Job description processing | Next |
-| 5. Matching engine | Not started |
+| 4. Job description processing | Built; CI has not run yet |
+| 5. Matching engine | Next |
 | 6. Candidate management | Not started |
 | 7. Dashboard and analytics | Not started |
 | 8. AI assistant | Not started |
@@ -45,6 +45,17 @@ Last updated: 2026-12-23
 - 265 automated tests in the project: 125 backend, 30 frontend and 110 NLP.
 - Checked in a real browser on desktop and phone sizes with the four sample resumes, including the scan. Lighthouse accessibility score: 100 on the candidate list and profile.
 
+## Completed in Phase 4
+
+- Extraction of the job title, required and preferred skills, experience, education, responsibilities and other requirements from pasted job descriptions. Each one keeps the sentence it came from and a confidence level.
+- Alternatives such as "React or Angular" are one requirement that either skill meets. Migration 0003 adds this and carries existing data over in both directions.
+- Lines about personal characteristics are left out and shown to the recruiter. The API also refuses them when typed in by hand.
+- Requirements the rules do not understand are kept under "Technical and other requirements" instead of being dropped.
+- Screens for the job list, adding a job, checking and editing requirements, editing the description, opening, closing and deleting. The dashboard shows recent jobs and candidates.
+- Changing a description marks the requirements as possibly out of date. They are replaced only when the recruiter confirms it.
+- 452 automated tests in the project: 155 backend, 46 frontend and 251 NLP.
+- Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the job page and the requirements editor.
+
 ## Outstanding
 
 - **CI has never run.** It needs the repository to be pushed to GitHub.
@@ -62,6 +73,11 @@ Last updated: 2026-12-23
 
 - The database does not check that a job and candidate in one match belong to the same recruiter. The service layer must check this, with tests, from Phase 3 onwards.
 - **Extraction accuracy has not been measured.** The sample resumes and the rules have the same author, so good results on the samples say little about real resumes. Measuring it is part of Phase 9.
+- The same is true of job descriptions: the rules were tested on postings written for this project, so their accuracy on real ones is unknown. The recruiter's review is a necessary step, not a formality.
+- Job descriptions are English only and must be pasted as text. Files cannot be uploaded.
+- Descriptions written as paragraphs without headings give less certain results than ones with a requirements section.
+- The rules for personal characteristics cannot catch every wording, so the recruiter should still read the requirements.
+- Editing the wording of a responsibility removes the quoted sentence it came from.
 - Only skills in the built-in dictionary (`nlp/talentmatch_nlp/data/skills.json`) are found automatically. Others can be added by hand.
 - "R", "C" and "Go" are only recognised inside a skills list, because they are also ordinary letters and words.
 - Dates such as "Summer 2023" are not recognised.

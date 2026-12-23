@@ -63,8 +63,9 @@ React SPA --REST/JSON--> FastAPI routes --> services --> PostgreSQL
 |---|---|
 | users | email (unique, lower case), password hash, name |
 | refresh_tokens | user, token hash, expiry, revoked time |
-| jobs | owner, title, description, status |
-| job_requirements | job, type, text, skill, importance, minimum years, evidence |
+| jobs | owner, title, description, status, whether the requirements are out of date |
+| job_requirements | job, position, type, text, importance, minimum years, evidence, confidence |
+| job_requirement_skills | requirement, skill; several skills on one requirement are alternatives |
 | candidates | owner, name, contact, location, summary |
 | resumes | owner, candidate, storage key, SHA-256, type, size, status, error, text |
 | skills, skill_aliases | canonical name and category; alias to skill |

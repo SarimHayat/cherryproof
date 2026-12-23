@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api import auth, candidates, health, resumes
+from app.api import auth, candidates, health, jobs, resumes
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
@@ -49,6 +49,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(resumes.router, prefix="/api/v1")
     app.include_router(candidates.router, prefix="/api/v1")
+    app.include_router(jobs.router, prefix="/api/v1")
     return app
 
 

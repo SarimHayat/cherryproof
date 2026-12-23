@@ -6,13 +6,13 @@ fill a gap. Age, gender, nationality and similar details are deliberately never 
 
 import re
 from dataclasses import dataclass, field, replace
-from textwrap import TextWrapper
 from typing import Literal
 
 from talentmatch_nlp.extraction.contact import find_contact
 from talentmatch_nlp.extraction.dates import DateRange
 from talentmatch_nlp.extraction.education import find_education
 from talentmatch_nlp.extraction.experience import find_jobs
+from talentmatch_nlp.extraction.lines import bounded_lines
 from talentmatch_nlp.extraction.records import Education, Found, Job
 from talentmatch_nlp.extraction.sections import Sections, split_sections
 from talentmatch_nlp.extraction.skills import SkillHit, find_skills
@@ -46,14 +46,8 @@ class ResumeProfile:
         return [job.dates for job in self.jobs if job.dates]
 
 
-MAX_LINES = 5_000
-MAX_LINE = 1_000
-
-
 def extract_profile(text: str, used_ocr: bool = False) -> ResumeProfile:
-    # Real resumes are far below these limits. They stop a crafted file from taking hours.
-    lines = [piece for line in text.split("\n") for piece in _pieces(line)]
-    sections = split_sections("\n".join(lines[:MAX_LINES]))
+    sections = split_sections("\n".join(bounded_lines(text)))
     contact = find_contact(sections)
     summary = " ".join(" ".join(sections.get("summary")).split())
     profile = ResumeProfile(
@@ -64,13 +58,6 @@ def extract_profile(text: str, used_ocr: bool = False) -> ResumeProfile:
         jobs=find_jobs(sections.get("experience")),
     )
     return _less_certain(profile) if used_ocr else profile
-
-
-def _pieces(line: str) -> list[str]:
-    if len(line) <= MAX_LINE:
-        return [line]
-    # Break at a space where possible, so words stay whole.
-    return TextWrapper(width=MAX_LINE, expand_tabs=False, replace_whitespace=False).wrap(line)
 
 
 def _skills(sections: Sections) -> list[SkillMention]:

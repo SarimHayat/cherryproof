@@ -5,7 +5,8 @@ from sqlalchemy import CheckConstraint, inspect, text
 from .conftest import alembic_config
 
 EXPECTED_TABLES = {
-    "users", "refresh_tokens", "audit_logs", "jobs", "job_requirements", "candidates",
+    "users", "refresh_tokens", "audit_logs", "jobs", "job_requirements",
+    "job_requirement_skills", "candidates",
     "resumes", "skills", "skill_aliases", "candidate_skills", "education", "work_experience",
     "applications", "embeddings", "match_results", "match_components",
 }  # fmt: skip
@@ -52,7 +53,34 @@ def test_every_foreign_key_is_indexed(engine):
     missing = []
     for table in EXPECTED_TABLES:
         leading = {index["column_names"][0] for index in inspector.get_indexes(table)}
+        leading.add(inspector.get_pk_constraint(table)["constrained_columns"][0])
         for key in inspector.get_foreign_keys(table):
             if key["constrained_columns"][0] not in leading:
                 missing.append((table, key["constrained_columns"]))
     assert missing == []
+
+
+def test_a_requirement_keeps_its_skill_when_alternatives_are_introduced(engine):
+    with engine.connect() as connection, connection.begin() as transaction:
+        config = alembic_config(connection)
+        command.downgrade(config, "0002")
+        for statement in (
+            "INSERT INTO users (id, email, password_hash, full_name) "
+            "VALUES (gen_random_uuid(), 'a@example.com', 'x', 'Ana')",
+            "INSERT INTO skills (id, name, category) VALUES (gen_random_uuid(), 'SQL', 'database')",
+            "INSERT INTO jobs (id, owner_id, title, description, status) "
+            "SELECT gen_random_uuid(), id, 'Analyst', 'SQL', 'draft' FROM users",
+            "INSERT INTO job_requirements (id, job_id, kind, importance, text, skill_id, source) "
+            "SELECT gen_random_uuid(), jobs.id, 'skill', 'required', 'SQL', skills.id, 'extracted' "
+            "FROM jobs, skills",
+        ):
+            connection.execute(text(statement))
+        names = text(
+            "SELECT skills.name FROM job_requirement_skills JOIN skills ON skills.id = skill_id"
+        )
+        command.upgrade(config, "head")
+        assert connection.scalars(names).all() == ["SQL"]
+        command.downgrade(config, "0002")
+        old = text("SELECT count(*) FROM job_requirements WHERE skill_id IS NOT NULL")
+        assert connection.scalar(old) == 1
+        transaction.rollback()

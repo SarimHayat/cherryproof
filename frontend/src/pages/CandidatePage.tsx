@@ -1,14 +1,15 @@
 import { Download } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@/api/client";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EvidenceNote } from "@/components/EvidenceNote";
 import { LoadFailed, Loading } from "@/components/Loading";
+import { Section } from "@/components/Section";
 import { type Candidate, useCandidate, useDeleteCandidate } from "@/features/candidates/api";
-import { EvidenceNote } from "@/features/candidates/EvidenceNote";
 import { formatExperience, formatMonths, formatPeriod } from "@/features/candidates/format";
 import { downloadResume, type Resume } from "@/features/resumes/api";
 
@@ -177,21 +178,6 @@ function Profile({ candidate }: { candidate: Candidate }) {
         </div>
       </div>
     </>
-  );
-}
-
-interface SectionProps {
-  title: string;
-  empty?: string | false;
-  children: ReactNode;
-}
-
-function Section({ title, empty, children }: SectionProps) {
-  return (
-    <section>
-      <h2 className="border-line mb-4 border-b pb-2 text-xl font-semibold">{title}</h2>
-      {empty ? <p className="text-muted">{empty}</p> : children}
-    </section>
   );
 }
 

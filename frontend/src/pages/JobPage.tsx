@@ -1,0 +1,199 @@
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { Alert } from "@/components/Alert";
+import { Button } from "@/components/Button";
+import { ButtonLink } from "@/components/ButtonLink";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EvidenceNote } from "@/components/EvidenceNote";
+import { Section } from "@/components/Section";
+import {
+  type Job,
+  type JobStatus,
+  type Requirement,
+  useAnalyzeJob,
+  useDeleteJob,
+  useEditJob,
+} from "@/features/jobs/api";
+import { JobLoader } from "@/features/jobs/JobLoader";
+import { StatusLabel } from "@/features/jobs/StatusLabel";
+
+export function JobPage() {
+  return <JobLoader>{(job) => <JobView job={job} />}</JobLoader>;
+}
+
+const NEXT_STATUS: Record<JobStatus, { status: JobStatus; label: string }> = {
+  draft: { status: "open", label: "Open job" },
+  open: { status: "closed", label: "Close job" },
+  closed: { status: "open", label: "Reopen job" },
+};
+
+function JobView({ job }: { job: Job }) {
+  const saved = Boolean(useLocation().state?.saved);
+  const edit = useEditJob(job.id);
+  const next = NEXT_STATUS[job.status];
+  const of = (kind: Requirement["kind"], importance?: Requirement["importance"]) =>
+    job.requirements.filter(
+      (item) => item.kind === kind && (!importance || item.importance === importance),
+    );
+  return (
+    <>
+      <title>{`${job.title} | TalentMatch`}</title>
+      {saved && (
+        <p role="status" className="text-job font-medium">
+          Changes saved
+        </p>
+      )}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{job.title}</h1>
+          <p className="mt-1">
+            <StatusLabel status={job.status} />
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant={job.status === "draft" ? "primary" : "outline"}
+            busy={edit.isPending}
+            onClick={() => edit.mutate({ status: next.status })}
+          >
+            {next.label}
+          </Button>
+          <ButtonLink to="edit" variant="outline">
+            Edit description
+          </ButtonLink>
+          <DeleteJob job={job} />
+        </div>
+      </div>
+      {edit.isError && <Alert>{edit.error.message}</Alert>}
+      {job.status === "draft" && !job.requirements_outdated && (
+        <p className="border-line rounded-lg border p-3">
+          Check the requirements against the description and correct any mistakes, then open the job.
+        </p>
+      )}
+      {job.requirements_outdated && <Outdated id={job.id} />}
+      {job.left_out.length > 0 && (
+        <div className="border-warning/50 rounded-lg border p-3">
+          <p className="text-warning">
+            Left out, because TalentMatch does not use personal characteristics such as age, gender
+            or nationality:
+          </p>
+          <ul className="mt-2 space-y-1">
+            {job.left_out.map((text, index) => (
+              <li key={index} className="wrap-anywhere">
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[5fr_4fr]">
+        <div className="min-w-0 space-y-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-2xl font-semibold">What this job asks for</h2>
+            <ButtonLink to="requirements" variant="outline">
+              Edit requirements
+            </ButtonLink>
+          </div>
+          <Group title="Required skills" items={of("skill", "required")} />
+          <Group title="Preferred skills" items={of("skill", "preferred")} />
+          <Group title="Experience" items={of("experience")} showImportance />
+          <Group title="Education" items={of("education")} showImportance />
+          <Group title="Technical and other requirements" items={of("technical")} showImportance />
+          <Group title="Responsibilities" items={of("responsibility")} />
+        </div>
+        <div className="min-w-0">
+          <Section title="Job description">
+            <p className="text-muted whitespace-pre-line wrap-anywhere">{job.description}</p>
+          </Section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+interface GroupProps {
+  title: string;
+  items: Requirement[];
+  showImportance?: boolean;
+}
+
+function Group({ title, items, showImportance = false }: GroupProps) {
+  return (
+    <Section title={title} empty={items.length === 0 && "None found."}>
+      <ul className="space-y-4">
+        {items.map((item) => (
+          <li key={item.id}>
+            <p className="font-medium wrap-anywhere">{item.text}</p>
+            {item.kind === "experience" && (
+              <p className="text-muted text-sm">
+                {[
+                  item.minimum_years != null &&
+                    `At least ${item.minimum_years} ${item.minimum_years === 1 ? "year" : "years"}`,
+                  item.skills.length > 0 && `with ${item.skills.join(" or ")}`,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              </p>
+            )}
+            {showImportance && item.importance === "preferred" && (
+              <p className="text-muted text-sm">Preferred</p>
+            )}
+            <EvidenceNote evidence={item} value={item.text} side="job" />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Outdated({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const analyze = useAnalyzeJob(id);
+  return (
+    <div className="border-warning/50 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-3">
+      <p className="text-warning">
+        The description has changed since these requirements were read from it.
+      </p>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Read requirements again
+      </Button>
+      {open && (
+        <ConfirmDialog
+          title="Read requirements again?"
+          confirmLabel="Replace requirements"
+          busy={analyze.isPending}
+          error={analyze.error?.message}
+          onConfirm={() => analyze.mutate(undefined, { onSuccess: () => setOpen(false) })}
+          onClose={() => setOpen(false)}
+        >
+          <p>All current requirements are replaced, including the ones you edited.</p>
+        </ConfirmDialog>
+      )}
+    </div>
+  );
+}
+
+function DeleteJob({ job }: { job: Job }) {
+  const [open, setOpen] = useState(false);
+  const remove = useDeleteJob(job.id);
+  const navigate = useNavigate();
+  return (
+    <>
+      <Button variant="danger" onClick={() => setOpen(true)}>
+        Delete
+      </Button>
+      {open && (
+        <ConfirmDialog
+          title={`Delete ${job.title}?`}
+          confirmLabel="Delete job"
+          busy={remove.isPending}
+          error={remove.error?.message}
+          onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate("/jobs") })}
+          onClose={() => setOpen(false)}
+        >
+          <p>The job and its requirements are removed permanently. This cannot be undone.</p>
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}

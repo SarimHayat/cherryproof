@@ -5,6 +5,9 @@ export type Session = components["schemas"]["SessionResponse"];
 export type LoginRequest = components["schemas"]["LoginRequest"];
 export type RegisterRequest = components["schemas"]["RegisterRequest"];
 
+/** Entries per page in every list. */
+export const PAGE_SIZE = 25;
+
 export class ApiError extends Error {
   /** `status` is 0 when no usable answer came back. `fields` maps form fields to messages. */
   constructor(
