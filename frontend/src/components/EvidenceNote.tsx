@@ -5,12 +5,10 @@ export type Evidence = components["schemas"]["Evidence"];
 interface EvidenceNoteProps {
   evidence?: Evidence;
   value?: string | null;
-  /** Violet marks what a resume says, blue what a job description says. */
-  side?: "candidate" | "job";
 }
 
 /** Shows the document text behind a value. */
-export function EvidenceNote({ evidence, value, side = "candidate" }: EvidenceNoteProps) {
+export function EvidenceNote({ evidence, value }: EvidenceNoteProps) {
   if (!evidence) return null;
   // Repeating a line that is identical to the value above it would add nothing.
   const quote = evidence.evidence && evidence.evidence !== value ? evidence.evidence : null;
@@ -18,9 +16,7 @@ export function EvidenceNote({ evidence, value, side = "candidate" }: EvidenceNo
     <>
       <CheckLabel evidence={evidence} />
       {quote && (
-        <blockquote
-          className={`text-muted mt-1.5 border-l-2 pl-3 text-sm whitespace-pre-line wrap-anywhere ${side === "job" ? "border-job/60" : "border-candidate/60"}`}
-        >
+        <blockquote className="text-muted mt-1 text-sm whitespace-pre-line wrap-anywhere">
           {quote}
         </blockquote>
       )}

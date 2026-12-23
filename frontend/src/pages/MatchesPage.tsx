@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { ChevronLeft, Search } from "lucide-react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
@@ -11,96 +12,219 @@ import { useSelection } from "@/features/candidates/selection";
 import type { Job } from "@/features/jobs/api";
 import { JobLoader } from "@/features/jobs/JobLoader";
 import {
-  COMPONENT_NAMES,
-  COMPONENTS,
+  type MatchFilters,
   type MatchList,
   type MatchSummary,
   useMatches,
   useRunMatching,
 } from "@/features/matching/api";
-import { CONFIDENCE, nameOf, partOf, percent } from "@/features/matching/format";
+import { DecisionTag } from "@/features/matching/Decision";
+import { DECISIONS, nameOf, percent } from "@/features/matching/format";
+import { MatchPanel } from "@/features/matching/MatchPanel";
 import { Meter } from "@/features/matching/Meter";
 
+const TABS = { "": "All", none: "To review", ...DECISIONS };
+type Tab = keyof typeof TABS;
+
 export function MatchesPage() {
-  return <JobLoader>{(job) => <Matches job={job} />}</JobLoader>;
+  return <JobLoader>{(job) => <Matches key={job.id} job={job} />}</JobLoader>;
 }
 
+/** The ranking on the left and one person on the right. A phone shows one of the two. */
 function Matches({ job }: { job: Job }) {
-  const [page, setPage] = useState(0);
-  const [applicantsOnly, setApplicantsOnly] = useState(false);
-  const matches = useMatches(job.id, page, applicantsOnly);
+  const [address, setAddress] = useSearchParams();
+  const tab = address.get("list") ?? "";
+  const filters: MatchFilters = {
+    decision: Object.hasOwn(TABS, tab) ? (tab as Tab) : "",
+    text: address.get("q") ?? "",
+    applicantsOnly: address.has("applied"),
+  };
+  const page = Math.max(0, (Number.parseInt(address.get("page") ?? "1", 10) || 1) - 1);
+  const matches = useMatches(job.id, page, filters);
   const selection = useSelection();
+  const chosen = address.get("person");
+  const shown = chosen ?? matches.data?.items[0]?.id;
+  const list = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // On a phone the person takes the place of the list, so start at the top of their details.
+    if (chosen && list.current?.offsetParent === null) {
+      window.scrollTo(0, 0);
+      panel.current?.focus();
+    }
+  }, [chosen]);
+
+  /** The address with some parts changed, so that "back" works and a list can be bookmarked. */
+  function changed(parts: Record<string, string>) {
+    const next = new URLSearchParams(address);
+    for (const [name, value] of Object.entries(parts)) {
+      if (value) next.set(name, value);
+      else next.delete(name);
+    }
+    return next;
+  }
+  const show = (parts: Record<string, string>) =>
+    setAddress(changed({ page: "", person: "", ...parts }), { preventScrollReset: true });
+
+  const { data } = matches;
+  const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
   return (
-    <>
+    <div className="lg:-my-6 lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
       <title>{`Matches for ${job.title} | Symbolon`}</title>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">
-            Matches for {job.title}
+      <div ref={list} className={`min-w-0 space-y-4 lg:py-6 lg:pr-6 ${chosen ? "max-lg:hidden" : ""}`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
+            <span className="sr-only">Matches for</span>{" "}
+            {job.title}
           </h1>
-          <p className="text-muted mt-1 max-w-2xl">
-            Scores show how relevant each resume is to this job description. They are not hiring
-            recommendations, and nobody is rejected.
-          </p>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink to={`/jobs/${job.id}`} variant="outline">
+              See job
+            </ButtonLink>
+            {data && data.candidates > 0 && <ButtonLink to="/resumes">Upload resumes</ButtonLink>}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink to={`/jobs/${job.id}`} variant="outline">
-            See job
-          </ButtonLink>
-          <ButtonLink to="/settings/scoring" variant="outline">
-            Scoring weights
-          </ButtonLink>
-        </div>
+        {matches.isPending && <Loading what="matches" />}
+        {matches.isError && <LoadFailed error={matches.error} onRetry={matches.refetch} />}
+        {data && (
+          <>
+            <RunPanel
+              job={job}
+              list={data}
+              first={everyone === 0 && !filters.applicantsOnly}
+              onDone={() => setAddress({})}
+            />
+            {(everyone > 0 || filters.applicantsOnly) && (
+              <>
+                <nav aria-label="Lists" className="border-line flex gap-3.5 overflow-x-auto border-b [scrollbar-width:none] sm:gap-5">
+                  {(Object.keys(TABS) as Tab[]).map((name) => (
+                    <Link
+                      key={name}
+                      to={{ search: changed({ list: name, page: "", person: "" }).toString() }}
+                      preventScrollReset
+                      aria-current={filters.decision === name}
+                      className="text-muted hover:text-ink aria-[current=true]:border-action aria-[current=true]:text-ink tap inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent aria-[current=true]:font-semibold focus-visible:-outline-offset-2"
+                    >
+                      {TABS[name]}{" "}
+                      <span className="tabular-nums">
+                        {name === "" ? everyone : data.decisions[name]}
+                      </span>
+                    </Link>
+                  ))}
+                </nav>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                  <SearchBox key={filters.text} text={filters.text} onSearch={(q) => show({ q })} />
+                  {data.applicants > 0 && (
+                    <Checkbox
+                      checked={filters.applicantsOnly}
+                      onChange={(event) => show({ applied: event.target.checked ? "yes" : "" })}
+                    >
+                      Only the {data.applicants} who applied
+                    </Checkbox>
+                  )}
+                </div>
+              </>
+            )}
+            {data.total > 0 && (
+              <Ranking
+                items={data.items}
+                shown={shown}
+                selection={selection}
+                address={(person) => changed({ person })}
+                onOpen={(person) => setAddress(changed({ person }), { preventScrollReset: true })}
+              />
+            )}
+            {data.total === 0 && (everyone > 0 || filters.applicantsOnly) && (
+              <p role="status" className="text-muted py-4">
+                {everyone === 0
+                  ? "None of the applicants have a score yet."
+                  : filters.text
+                    ? "Nobody on this list fits your search."
+                    : "Nobody is on this list yet."}
+              </p>
+            )}
+            <Pages
+              page={page}
+              total={data.total}
+              onChange={(next) => setAddress(changed({ page: String(next + 1), person: "" }))}
+            />
+            <SelectionBar selection={selection} jobId={job.id} />
+          </>
+        )}
       </div>
-      {matches.isPending && <Loading what="matches" />}
-      {matches.isError && <LoadFailed error={matches.error} onRetry={matches.refetch} />}
-      {matches.data && (
-        <>
-          <RunPanel job={job} list={matches.data} onDone={() => setPage(0)} />
-          {matches.data.applicants > 0 && (
-            <Checkbox
-              checked={applicantsOnly}
-              onChange={(event) => {
-                setApplicantsOnly(event.target.checked);
-                setPage(0);
-              }}
-            >
-              Show only the {matches.data.applicants}{" "}
-              {matches.data.applicants === 1 ? "candidate" : "candidates"} who applied
-            </Checkbox>
-          )}
-          {applicantsOnly && matches.data.total === 0 && (
-            <p className="text-muted">None of the applicants have a score yet.</p>
-          )}
-          {matches.data.total > 0 && (
-            <>
-              <ol className="border-line divide-line divide-y rounded-2xl border">
-                {matches.data.items.map((match) => (
-                  <MatchRow
-                    key={match.id}
-                    match={match}
-                    selected={selection.has(match.candidate_id)}
-                    onSelect={() => selection.toggle(match.candidate_id)}
-                  />
-                ))}
-              </ol>
-              <Pages page={page} total={matches.data.total} onChange={setPage} />
-            </>
-          )}
-          <SelectionBar selection={selection} jobId={job.id} />
-        </>
+      {shown && (
+        <aside
+          ref={panel}
+          tabIndex={-1}
+          aria-label="Chosen person"
+          className={`border-line outline-none [scrollbar-width:thin] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-l lg:px-6 lg:py-6 ${chosen ? "" : "max-lg:hidden"}`}
+        >
+          <Link
+            to={{ search: changed({ person: "" }).toString() }}
+            className="text-action tap mb-3 inline-flex items-center gap-1 lg:hidden"
+          >
+            <ChevronLeft aria-hidden className="size-4.5" />
+            Back to the list
+          </Link>
+          <MatchPanel
+            key={shown}
+            id={shown}
+            // A decision can move someone to another list. They stay open until you choose another.
+            onDecided={() =>
+              setAddress(changed({ person: shown }), { replace: true, preventScrollReset: true })
+            }
+          />
+        </aside>
       )}
-    </>
+    </div>
   );
 }
 
-function RunPanel({ job, list, onDone }: { job: Job; list: MatchList; onDone: () => void }) {
+function SearchBox({ text, onSearch }: { text: string; onSearch: (text: string) => void }) {
+  const [value, setValue] = useState(text);
+  return (
+    <form
+      role="search"
+      className="relative min-w-0 grow basis-60"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch(value.trim());
+      }}
+    >
+      <Search aria-hidden className="text-muted absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+      <input
+        type="search"
+        name="q"
+        aria-label="Search this list"
+        placeholder="Name, job title, company or skill"
+        maxLength={200}
+        value={value}
+        onChange={(event) => {
+          setValue(event.target.value);
+          // The cross in the field clears the search at once.
+          if (event.target.value === "" && text) onSearch("");
+        }}
+        className="border-control bg-canvas tap placeholder:text-muted w-full rounded-lg border pr-3 pl-9"
+      />
+    </form>
+  );
+}
+
+interface RunPanelProps {
+  job: Job;
+  list: MatchList;
+  first: boolean;
+  onDone: () => void;
+}
+
+function RunPanel({ job, list, first, onDone }: RunPanelProps) {
   const run = useRunMatching(job.id);
   if (list.candidates === 0) {
     return (
-      <section className="border-line max-w-xl rounded-2xl border border-dashed p-6">
-        <h2 className="text-xl font-semibold">Add some resumes first</h2>
-        <p className="text-muted mt-2 mb-6">
+      <section className="border-control/60 max-w-xl rounded-lg border border-dashed p-6">
+        <h2 className="text-lg font-semibold">Add some resumes first</h2>
+        <p className="text-muted mt-1 mb-5">
           Symbolon compares the candidates it has read with this job.
         </p>
         <ButtonLink to="/resumes">Upload resumes</ButtonLink>
@@ -109,25 +233,24 @@ function RunPanel({ job, list, onDone }: { job: Job; list: MatchList; onDone: ()
   }
   if (list.to_score === 0) return null;
   const people = `${list.to_score} ${list.to_score === 1 ? "candidate" : "candidates"}`;
-  const first = list.total === 0;
   if (job.status !== "open") {
     return (
-      <section className="border-line max-w-2xl rounded-2xl border border-dashed p-6">
+      <section className="bg-panel flex flex-wrap items-center justify-between gap-3 rounded-lg p-4">
         <p>
           {job.status === "draft"
             ? "Check the requirements and open this job, then you can match candidates."
             : `This job is closed. Reopen it to score ${people}.`}
         </p>
-        <ButtonLink to={`/jobs/${job.id}`} className="mt-4">
+        <ButtonLink to={`/jobs/${job.id}`}>
           {job.status === "draft" ? "Check requirements" : "See job"}
         </ButtonLink>
       </section>
     );
   }
   return (
-    <section className="border-line space-y-4 rounded-2xl border border-dashed p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="max-w-xl">
+    <section className="bg-panel space-y-3 rounded-lg p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p>
           {first
             ? `${people} ready to compare with this job.`
             : `${people} not scored yet, or changed since the last score.`}
@@ -146,52 +269,111 @@ function RunPanel({ job, list, onDone }: { job: Job; list: MatchList; onDone: ()
   );
 }
 
-interface MatchRowProps {
-  match: MatchSummary;
-  selected: boolean;
-  onSelect: () => void;
+interface RankingProps {
+  items: MatchSummary[];
+  shown?: string;
+  selection: ReturnType<typeof useSelection>;
+  address: (person: string) => URLSearchParams;
+  onOpen: (person: string) => void;
 }
 
-function MatchRow({ match, selected, onSelect }: MatchRowProps) {
+function Ranking({ items, shown, selection, address, onOpen }: RankingProps) {
+  const HEAD = "text-muted px-2 pb-2 font-normal";
   return (
-    <li className="hover:bg-panel relative grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 p-4 md:grid-cols-[auto_2fr_7rem_3fr] md:gap-x-8">
-      <Checkbox
-        className="relative z-10 row-span-3 self-start md:row-span-1"
-        aria-label={`Select ${nameOf(match)}`}
-        checked={selected}
-        onChange={onSelect}
-      />
-      <div className="min-w-0">
+    <table className="w-full">
+      <thead className="text-left text-sm">
+        <tr>
+          <th scope="col" className={`w-9 ${HEAD}`}>
+            <span className="sr-only">Select</span>
+          </th>
+          <th scope="col" className={HEAD}>
+            Name
+          </th>
+          <th scope="col" className={HEAD}>
+            Fit
+          </th>
+          <th scope="col" className={`max-xl:hidden ${HEAD}`}>
+            Required skills
+          </th>
+          <th scope="col" className={HEAD}>
+            Decision
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((match) => (
+          <Row
+            key={match.id}
+            match={match}
+            open={match.id === shown}
+            selected={selection.has(match.candidate_id)}
+            onSelect={() => selection.toggle(match.candidate_id)}
+            to={address(match.id).toString()}
+            onOpen={() => onOpen(match.id)}
+          />
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+interface RowProps {
+  match: MatchSummary;
+  open: boolean;
+  selected: boolean;
+  onSelect: () => void;
+  to: string;
+  onOpen: () => void;
+}
+
+function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
+  function click(event: MouseEvent) {
+    // The whole row opens the person. The link and the checkbox already do their own work.
+    if (!(event.target as Element).closest("a, label")) onOpen();
+  }
+  return (
+    <tr
+      onClick={click}
+      className={`border-line cursor-pointer border-t ${open ? "lg:bg-chosen max-lg:hover:bg-panel" : "hover:bg-panel"}`}
+    >
+      <td className="px-2">
+        <Checkbox
+          aria-label={`Select ${nameOf(match)}`}
+          checked={selected}
+          onChange={onSelect}
+        />
+      </td>
+      <td className="px-2 py-2">
         <Link
-          to={`/matches/${match.id}`}
-          className="text-lg font-semibold wrap-anywhere after:absolute after:inset-0"
+          to={{ search: to }}
+          preventScrollReset
+          aria-current={open}
+          className="font-semibold wrap-anywhere"
         >
           {nameOf(match)}
         </Link>
-        <p className="text-muted wrap-anywhere">{match.latest_title ?? "No job title found"}</p>
-        {match.applied && <p className="text-job text-sm font-medium">Applied for this job</p>}
-        {match.is_outdated && <p className="text-warning text-sm font-medium">Out of date</p>}
-      </div>
-      <div>
-        <p className="mb-1.5 text-2xl font-semibold">{percent(match.score)}</p>
-        <Meter share={match.score} />
-      </div>
-      <div className="text-muted text-sm">
-        <ul className="flex flex-wrap gap-x-5 gap-y-1">
-          {COMPONENT_NAMES.filter((name) => partOf(match, name).weight > 0).map((name) => (
-            <li key={name}>
-              {COMPONENTS[name].label}{" "}
-              <span className="text-ink font-medium">{percent(partOf(match, name).score ?? 0)}</span>
-            </li>
-          ))}
-        </ul>
-        {match.required_skills > 0 && (
-          <p className="mt-1">
-            {match.required_skills_found} of {match.required_skills} required skills found
-          </p>
-        )}
-        {match.confidence !== "high" && <p className="mt-1">{CONFIDENCE[match.confidence]}</p>}
-      </div>
-    </li>
+        <p className="text-muted text-sm wrap-anywhere">
+          {match.latest_title ?? "No job title found"}
+          {match.applied && ", applied"}
+        </p>
+        {match.is_outdated && <p className="text-warning text-sm">Out of date</p>}
+      </td>
+      <td className="px-2">
+        <div className="flex items-center gap-2.5">
+          <span className="w-10 font-semibold tabular-nums">{percent(match.score)}</span>
+          <div className="w-18 max-xl:hidden">
+            <Meter share={match.score} />
+          </div>
+        </div>
+      </td>
+      <td className="text-muted px-2 max-xl:hidden">
+        {match.required_skills > 0
+          ? `${match.required_skills_found} of ${match.required_skills}`
+          : "None asked for"}
+      </td>
+      <td className="px-2">
+        <DecisionTag decision={match.decision} />
+      </td>
+    </tr>
   );
 }

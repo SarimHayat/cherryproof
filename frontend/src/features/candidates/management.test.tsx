@@ -169,6 +169,7 @@ describe("the jobs of a candidate", () => {
       job_title: "Data Analyst",
       job_status: "open",
       applied_on: "2026-11-02",
+      decision: "shortlist",
       is_outdated: true,
       scores: [past("m2", 0.8), past("m1", 0.6)],
     },
@@ -177,6 +178,7 @@ describe("the jobs of a candidate", () => {
       job_title: "Nurse",
       job_status: "draft",
       applied_on: null,
+      decision: null,
       is_outdated: false,
       scores: [],
     },
@@ -193,6 +195,7 @@ describe("the jobs of a candidate", () => {
     expect(await screen.findByText("Applied on 2 Nov 2026")).toBeVisible();
     expect(screen.getByRole("link", { name: "80% relevant" })).toHaveAttribute("href", "/matches/m2");
     expect(screen.getByText(/out of date/)).toBeVisible();
+    expect(screen.getByText("Shortlist").closest("h3")).toHaveTextContent("Data Analyst");
     expect(screen.getByText("1 earlier score")).toBeVisible();
     expect(screen.getByText("No score, because this job is still a draft.")).toBeVisible();
   });
@@ -228,6 +231,8 @@ describe("comparing", () => {
       job_title: "Data Analyst",
       candidate_id: id,
       candidate_name: name,
+      latest_title: "Analyst",
+      decision: null,
       score,
       components: [
         { name: "skills" as const, score, weight: 0.6 },

@@ -31,7 +31,7 @@ export function ComparePage() {
     <>
       <title>Compare candidates | Symbolon</title>
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Compare candidates</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Compare candidates</h1>
         <p className="text-muted mt-1 max-w-2xl">
           Everyone is measured on what one job asks for, in the same way. The scores are not hiring
           recommendations.
@@ -105,7 +105,7 @@ function NotScored({ comparison }: { comparison: Comparison }) {
   const missing = comparison.candidates.filter((person) => !person.match).map(nameOf);
   const isOpen = comparison.job_status === "open";
   return (
-    <section className="border-line max-w-2xl space-y-4 rounded-2xl border border-dashed p-6">
+    <section className="border-line max-w-2xl space-y-4 rounded-lg border border-dashed p-6">
       <p className="wrap-anywhere">
         No up-to-date score for this job: {missing.join(", ")}.{" "}
         {isOpen
@@ -161,7 +161,7 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
       <section
         aria-label={`Comparison for ${comparison.job_title}`}
         tabIndex={0}
-        className="border-line overflow-x-auto rounded-2xl border"
+        className="border-line overflow-x-auto rounded-lg border"
       >
         {/*
           On a phone each criterion gets a line of its own, so that two people fit side by side.
@@ -184,7 +184,7 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
                 >
                   <Link
                     to={`/candidates/${person.id}`}
-                    className="text-lg font-semibold wrap-anywhere underline-offset-4 hover:underline"
+                    className="font-semibold wrap-anywhere underline-offset-4 hover:underline"
                   >
                     {nameOf(person)}
                   </Link>
@@ -195,7 +195,7 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
                     <Link
                       to={compareAddress(ids.filter((id) => id !== person.id), comparison.job_id)}
                       aria-label={`Remove ${nameOf(person)} from the comparison`}
-                      className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline"
+                      className="text-muted hover:text-ink inline-flex tap items-center text-sm underline"
                     >
                       Remove
                     </Link>
@@ -211,7 +211,7 @@ function Table({ comparison, people }: { comparison: Comparison; people: Compare
                   role="rowheader"
                   scope="rowgroup"
                   colSpan={people.length + 1}
-                  className="border-line border-t px-4 pt-6 pb-2 text-left text-xl font-semibold max-md:col-span-full"
+                  className="border-line border-t px-4 pt-6 pb-2 text-left text-lg font-semibold max-md:col-span-full"
                 >
                   <span className={PINNED}>{group.title}</span>
                 </th>
@@ -264,13 +264,13 @@ function rowsFor(people: Compared[]): { title: string; rows: Row[] }[] {
       values: matches.map((match) => percent(match.score)),
       cells: matches.map((match) => (
         <>
-          <p className="mb-1.5 text-2xl font-semibold">{percent(match.score)}</p>
+          <p className="mb-1.5 text-xl font-semibold">{percent(match.score)}</p>
           <Meter share={match.score} />
           <p className="text-muted mt-2 text-sm">{CONFIDENCE[match.confidence]}</p>
           <Link
             to={`/matches/${match.id}`}
             aria-label={`Explain the score of ${match.candidate_name ?? "this candidate"}`}
-            className="text-candidate inline-flex min-h-11 items-center underline"
+            className="text-action inline-flex tap items-center underline"
           >
             Explain
           </Link>
@@ -300,7 +300,7 @@ function rowsFor(people: Compared[]): { title: string; rows: Row[] }[] {
         cells: found.map((item) =>
           item.found ? (
             <>
-              <p className="text-candidate font-medium">
+              <p className="text-found font-medium">
                 {item.found === check.requirement ? "Found" : `Found ${item.found}`}
               </p>
               {item.evidence && item.evidence !== item.found && (

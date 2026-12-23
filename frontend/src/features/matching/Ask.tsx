@@ -1,0 +1,32 @@
+import { Check, CircleAlert, Minus } from "lucide-react";
+import type { ReactNode } from "react";
+
+const states = {
+  found: { icon: Check, label: "Found", colour: "text-found" },
+  part: { icon: CircleAlert, label: "Partly", colour: "text-warning" },
+  none: { icon: Minus, label: "Not found", colour: "text-control" },
+};
+
+interface AskProps {
+  state: keyof typeof states;
+  title: string;
+  preferred?: boolean;
+  children: ReactNode;
+}
+
+/** One thing a job asks for, and what the resume says about it. */
+export function Ask({ state, title, preferred = false, children }: AskProps) {
+  const { icon: Icon, label, colour } = states[state];
+  return (
+    <li className="flex gap-3 py-2.5">
+      <Icon role="img" aria-label={label} className={`mt-0.5 size-4.5 shrink-0 ${colour}`} />
+      <div className="min-w-0">
+        <p className="wrap-anywhere">
+          <span className="font-semibold">{title}</span>
+          {preferred && <span className="text-muted"> preferred</span>}
+        </p>
+        <p className="text-muted wrap-anywhere">{children}</p>
+      </div>
+    </li>
+  );
+}

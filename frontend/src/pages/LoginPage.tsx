@@ -30,9 +30,9 @@ export function LoginPage() {
   return (
     <>
       <title>Sign in | Symbolon</title>
-      <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
       {state.status === "signed-out" && state.notice && (
-        <p role="status" className="text-job mt-4 font-medium">
+        <p role="status" className="mt-4 font-medium">
           {state.notice}
         </p>
       )}
@@ -58,7 +58,7 @@ export function LoginPage() {
       </form>
       <p className="text-muted mt-6">
         New to Symbolon?{" "}
-        <Link to="/register" state={location.state} className="text-job font-semibold underline">
+        <Link to="/register" state={location.state} className="text-action font-semibold underline">
           Create an account
         </Link>
       </p>

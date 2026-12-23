@@ -36,7 +36,7 @@ export function CandidateMissing() {
   return (
     <div className="space-y-4">
       <title>Candidate not found | Symbolon</title>
-      <h1 className="text-3xl font-semibold tracking-tight">Candidate not found</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Candidate not found</h1>
       <p className="text-muted">This candidate may have been deleted.</p>
       <ButtonLink to="/candidates" variant="outline">
         See all candidates
@@ -53,13 +53,13 @@ function Profile({ candidate }: { candidate: Candidate }) {
     <>
       <title>{`${name} | Symbolon`}</title>
       {saved && (
-        <p role="status" className="text-candidate font-medium">
+        <p role="status" className="text-found font-medium">
           Changes saved
         </p>
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
           <EvidenceNote evidence={candidate.field_evidence.full_name} value={candidate.full_name} />
           <p className="text-muted mt-1">
             {formatExperience(candidate)}
@@ -73,7 +73,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
         </div>
       </div>
       {scanned && (
-        <p className="border-warning/50 text-warning rounded-lg border p-3">
+        <p className="border-warning/40 bg-warning/5 text-warning rounded-lg border p-3">
           This resume was a scan, so letters and digits may have been misread. Check the contact
           details against the original file.
         </p>
@@ -84,7 +84,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
           {candidate.same_email.map((other, index) => (
             <span key={other.id}>
               {index > 0 && ", "}
-              <Link to={`/candidates/${other.id}`} className="text-candidate underline">
+              <Link to={`/candidates/${other.id}`} className="text-action underline">
                 {other.full_name ?? "Name not found"}
               </Link>
             </span>
@@ -104,7 +104,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
             <ul className="space-y-7">
               {candidate.work_experience.map((job) => (
                 <li key={job.id}>
-                  <h3 className="text-lg font-semibold wrap-anywhere">
+                  <h3 className="font-semibold wrap-anywhere">
                     {job.title ?? "Title not found"}
                   </h3>
                   <p className="wrap-anywhere">{job.company ?? "Company not found"}</p>
@@ -129,7 +129,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
             <ul className="space-y-5">
               {candidate.education.map((item) => (
                 <li key={item.id}>
-                  <h3 className="text-lg font-semibold wrap-anywhere">
+                  <h3 className="font-semibold wrap-anywhere">
                     {[item.degree ?? "Degree not found", item.field_of_study]
                       .filter(Boolean)
                       .join(", ")}

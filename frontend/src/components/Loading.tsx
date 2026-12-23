@@ -5,7 +5,7 @@ import { Button } from "./Button";
 export function Loading({ what }: { what: string }) {
   return (
     <p role="status" className="text-muted flex items-center gap-3 py-8">
-      <LoaderCircle aria-hidden className="text-job size-5 motion-safe:animate-spin" />
+      <LoaderCircle aria-hidden className="text-action size-5 motion-safe:animate-spin" />
       Loading {what}
     </p>
   );

@@ -47,9 +47,9 @@ export function AppShell() {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
-      <header className="border-line bg-panel border-b p-4 md:flex md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:gap-6 md:border-r md:border-b-0 md:p-5">
-        <div className="flex items-center justify-between">
+    <div className="min-h-dvh md:grid md:grid-cols-[13rem_minmax(0,1fr)]">
+      <header className="border-line bg-panel border-b px-4 py-2 md:flex md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:gap-5 md:overflow-y-auto md:border-r md:border-b-0 md:px-3 md:py-5">
+        <div className="flex items-center justify-between md:px-2.5">
           <Logo />
           <Button
             variant="quiet"
@@ -66,33 +66,33 @@ export function AppShell() {
           id="menu"
           className={`md:flex md:grow md:flex-col ${menuOpen ? "mt-3 max-md:block" : "max-md:hidden"}`}
         >
-          <nav aria-label="Main" className="flex flex-col gap-1">
+          <nav aria-label="Main" className="flex flex-col gap-0.5">
             {pages.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === "/"}
                 onClick={() => setMenuOpen(false)}
-                className="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium"
+                className="text-muted hover:text-ink aria-[current=page]:bg-canvas aria-[current=page]:text-ink tap flex items-center gap-2.5 rounded-md px-2.5 aria-[current=page]:font-semibold aria-[current=page]:shadow-xs"
               >
-                <Icon aria-hidden className="size-5 shrink-0" />
+                <Icon aria-hidden className="size-4.5 shrink-0" />
                 {label}
               </NavLink>
             ))}
           </nav>
           <div className="border-line flex min-w-0 flex-col gap-2 max-md:mt-3 max-md:border-t max-md:pt-3 md:mt-auto">
-            <div className="min-w-0 px-3">
+            <div className="min-w-0 px-2.5">
               <p className="truncate font-medium">{state.user.full_name}</p>
               <p className="text-muted truncate text-sm">{state.user.email}</p>
             </div>
-            <Button variant="quiet" busy={busy} onClick={leave} className="justify-start px-3">
-              {!busy && <LogOut aria-hidden className="size-5" />}
+            <Button variant="quiet" busy={busy} onClick={leave} className="justify-start px-2.5!">
+              {!busy && <LogOut aria-hidden className="size-4.5" />}
               Sign out
             </Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl space-y-6 p-6 md:p-10">
+      <main className="w-full max-w-[90rem] space-y-6 px-4 py-5 md:px-8 md:py-6">
         {failure && <Alert>{failure}</Alert>}
         <Outlet />
       </main>

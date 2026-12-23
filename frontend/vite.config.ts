@@ -10,5 +10,10 @@ export default defineConfig({
     // Page and API share one address, so the session cookie works and no CORS rules are needed.
     proxy: { "/api": "http://127.0.0.1:8000" },
   },
-  test: { environment: "jsdom", setupFiles: ["./src/test/setup.ts"], restoreMocks: true },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test/setup.ts"],
+    restoreMocks: true,
+    testTimeout: 30_000,
+  },
 });

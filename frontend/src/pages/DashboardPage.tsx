@@ -15,10 +15,10 @@ export function DashboardPage() {
   return (
     <>
       <title>Dashboard | Symbolon</title>
-      <h1 className="text-3xl font-semibold tracking-tight text-balance wrap-anywhere">
+      <h1 className="text-2xl font-semibold tracking-tight text-balance wrap-anywhere">
         Welcome, {state.user.full_name}
       </h1>
-      <div className="grid max-w-4xl gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <Panel
           list={jobs}
           what="jobs"
@@ -64,9 +64,9 @@ function RecentNumbers() {
   const overview = useOverview();
   if (!overview.data?.applications) return null;
   return (
-    <section aria-labelledby="applications" className="max-w-4xl space-y-5 pt-4">
+    <section aria-labelledby="applications" className="space-y-5 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 id="applications" className="text-2xl font-semibold">
+        <h2 id="applications" className="text-lg font-semibold">
           Applications
         </h2>
         <ButtonLink to="/analytics" variant="outline">
@@ -96,16 +96,16 @@ function Panel({ list, what, one, emptyTitle, emptyText, emptyAction, actions }:
   const { total } = list.data;
   if (total === 0) {
     return (
-      <section className="border-line rounded-2xl border border-dashed p-6">
-        <h2 className="text-xl font-semibold">{emptyTitle}</h2>
+      <section className="border-line rounded-lg border border-dashed p-6">
+        <h2 className="text-lg font-semibold">{emptyTitle}</h2>
         <p className="text-muted mt-2 mb-6">{emptyText}</p>
         {emptyAction}
       </section>
     );
   }
   return (
-    <section className="border-line bg-panel rounded-2xl border p-6">
-      <h2 className="text-xl font-semibold">
+    <section className="border-line rounded-lg border p-6">
+      <h2 className="text-lg font-semibold">
         {total} {total === 1 ? one : what}
       </h2>
       <div className="mt-6 flex flex-wrap gap-3">{actions}</div>

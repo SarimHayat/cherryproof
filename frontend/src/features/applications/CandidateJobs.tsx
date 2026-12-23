@@ -6,6 +6,7 @@ import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
 import { formatDay } from "@/features/candidates/format";
 import { percent } from "@/features/matching/format";
+import { DecisionTag } from "@/features/matching/Decision";
 import { Meter } from "@/features/matching/Meter";
 import { AddToJob } from "./AddToJob";
 import { type CandidateJob, useCandidateJobs, useRemoveApplicant } from "./api";
@@ -30,7 +31,7 @@ export function CandidateJobs({ id }: { id: string }) {
       <Button variant="outline" className="mt-5" onClick={() => setAdding(true)}>
         Add to a job
       </Button>
-      <p role="status" className="text-candidate mt-3 font-medium empty:hidden">
+      <p role="status" className="text-found mt-3 font-medium empty:hidden">
         {message}
       </p>
       {adding && (
@@ -52,10 +53,11 @@ function JobEntry({ job, candidateId }: { job: CandidateJob; candidateId: string
   const [newest, ...earlier] = job.scores;
   return (
     <li>
-      <h3 className="text-lg font-semibold wrap-anywhere">
+      <h3 className="font-semibold wrap-anywhere">
         <Link to={`/jobs/${job.job_id}`} className="hover:underline">
           {job.job_title}
-        </Link>
+        </Link>{" "}
+        <DecisionTag decision={job.decision} />
       </h3>
       <div className="flex flex-wrap items-center gap-x-4">
         <p className="text-muted">
@@ -76,7 +78,7 @@ function JobEntry({ job, candidateId }: { job: CandidateJob; candidateId: string
       {newest ? (
         <div className="mt-1 max-w-md">
           <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-4">
-            <Link to={`/matches/${newest.id}`} className="text-candidate underline">
+            <Link to={`/matches/${newest.id}`} className="text-action underline">
               {percent(newest.score)} relevant
             </Link>
             <span className="text-muted text-sm">
@@ -87,7 +89,7 @@ function JobEntry({ job, candidateId }: { job: CandidateJob; candidateId: string
           <Meter share={newest.score} />
           {earlier.length > 0 && (
             <details className="mt-2">
-              <summary className="text-muted inline-flex min-h-11 cursor-pointer items-center text-sm">
+              <summary className="text-muted inline-flex tap cursor-pointer items-center text-sm">
                 {earlier.length} earlier {earlier.length === 1 ? "score" : "scores"}
               </summary>
               <ul className="space-y-1">

@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 /** The label gives it a comfortable size to tap. */
 export function Checkbox({ children, className = "", ...input }: ComponentProps<"input">) {
   return (
-    <label className={`inline-flex min-h-11 cursor-pointer items-center gap-3 ${className}`}>
+    <label className={`inline-flex tap cursor-pointer items-center gap-3 ${className}`}>
       <input type="checkbox" {...input} />
       {children}
     </label>

@@ -7,6 +7,7 @@ export type MatchList = components["schemas"]["MatchList"];
 export type MatchSummary = components["schemas"]["MatchSummary"];
 export type Comparison = components["schemas"]["Comparison"];
 export type Weights = components["schemas"]["ScoringWeights"];
+export type Decision = components["schemas"]["Decision"];
 export type ComponentName = components["schemas"]["ComponentName"];
 type ScoringSettings = components["schemas"]["ScoringSettingsResponse"];
 
@@ -30,14 +31,29 @@ export const COMPONENTS: Record<ComponentName, { label: string; about: string }>
 };
 export const COMPONENT_NAMES = Object.keys(COMPONENTS) as ComponentName[];
 
-const path = (jobId: string, page: number, applicantsOnly: boolean) =>
-  `/jobs/${encodeURIComponent(jobId)}/matches?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}&applicants_only=${applicantsOnly}`;
+export interface MatchFilters {
+  /** "none" shows the people the recruiter has not decided about. */
+  decision: Decision | "none" | "";
+  text: string;
+  applicantsOnly: boolean;
+}
+
+function path(jobId: string, page: number, { decision, text, applicantsOnly }: MatchFilters) {
+  const query = new URLSearchParams({
+    limit: String(PAGE_SIZE),
+    offset: String(page * PAGE_SIZE),
+    applicants_only: String(applicantsOnly),
+  });
+  if (decision) query.set("decision", decision);
+  if (text) query.set("q", text);
+  return `/jobs/${encodeURIComponent(jobId)}/matches?${query}`;
+}
 
 // Always asks again when a page opens: editing a job or candidate makes scores out of date.
-export const useMatches = (jobId: string, page = 0, applicantsOnly = false) =>
+export const useMatches = (jobId: string, page: number, filters: MatchFilters) =>
   useQuery({
-    queryKey: ["matches", "job", jobId, page, applicantsOnly],
-    queryFn: () => request<MatchList>("GET", path(jobId, page, applicantsOnly)),
+    queryKey: ["matches", "job", jobId, page, filters],
+    queryFn: () => request<MatchList>("GET", path(jobId, page, filters)),
     staleTime: 0,
     placeholderData: keepPreviousData,
   });
@@ -59,6 +75,16 @@ export const useMatch = (id: string) =>
     queryFn: () => request<MatchDetail>("GET", `/matches/${encodeURIComponent(id)}`),
     staleTime: 0,
   });
+
+/** Null takes a decision back. The new state is shown once every list has it. */
+export function useDecide(jobId: string, candidateId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (decision: Decision | null) =>
+      request<void>("PUT", `/jobs/${jobId}/decisions/${candidateId}`, { decision }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["matches"] }),
+  });
+}
 
 export function useRunMatching(jobId: string) {
   const queryClient = useQueryClient();

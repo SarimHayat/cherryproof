@@ -57,12 +57,12 @@ function Editor({ job }: { job: Job }) {
   return (
     <>
       <title>{`Requirements for ${job.title} | Symbolon`}</title>
-      <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">
+      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
         Requirements for {job.title}
       </h1>
       <form onSubmit={submit} noValidate className="max-w-3xl space-y-12">
         <section className="space-y-5">
-          <h2 className="text-xl font-semibold">Skills</h2>
+          <h2 className="text-lg font-semibold">Skills</h2>
           <p className="text-muted">
             Write one skill per line. When either of two is enough, write them together, such as
             “React or Angular”.
@@ -123,7 +123,7 @@ function Rows({ kind, control, register, errors }: RowsProps) {
   const { title, one } = WORDING[kind];
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {fields.map((field, index) => {
         const error = errors[kind]?.[index];
         const name = `${kind}.${index}` as const;
@@ -131,7 +131,7 @@ function Rows({ kind, control, register, errors }: RowsProps) {
         return (
           <fieldset
             key={field.id}
-            className="border-line grid gap-5 rounded-2xl border p-5 sm:grid-cols-2"
+            className="border-line grid gap-5 rounded-lg border p-5 sm:grid-cols-2"
           >
             <legend className="px-2 font-semibold">{label}</legend>
             <div className="sm:col-span-2">

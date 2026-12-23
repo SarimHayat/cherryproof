@@ -39,7 +39,7 @@ export function AssistantPage() {
       <title>Assistant | Symbolon</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 basis-80">
-          <h1 className="text-3xl font-semibold tracking-tight">Assistant</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Assistant</h1>
           <p className="text-muted mt-1">
             Ask about your candidates and jobs. Every answer is looked up in your records and links
             to them.
@@ -111,7 +111,7 @@ interface TurnViewProps {
 function TurnView({ turn, busy, onAsk, onChoose }: TurnViewProps) {
   return (
     <>
-      <h2 className="bg-raised ml-auto w-fit max-w-full rounded-2xl px-4 py-2.5 wrap-anywhere">
+      <h2 className="bg-raised ml-auto w-fit max-w-full rounded-lg px-4 py-2.5 wrap-anywhere">
         <span className="sr-only">You asked:</span> {turn.question}
       </h2>
       {turn.answer && (

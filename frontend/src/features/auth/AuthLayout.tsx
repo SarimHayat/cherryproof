@@ -11,8 +11,8 @@ export function AuthLayout() {
           <Outlet />
         </div>
       </main>
-      <aside className="border-line hidden flex-col justify-center gap-10 border-l bg-[#0d1739] px-16 lg:flex">
-        <h2 className="max-w-lg text-4xl leading-tight font-semibold tracking-tight text-balance">
+      <aside className="border-line hidden flex-col justify-center gap-8 border-l bg-panel px-16 lg:flex">
+        <h2 className="max-w-lg text-3xl leading-tight font-semibold tracking-tight text-balance">
           See why a candidate fits, not just a score
         </h2>
         <EvidenceExample />

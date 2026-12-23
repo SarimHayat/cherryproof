@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 | Phase | Status |
 |---|---|
@@ -133,7 +133,10 @@ Last updated: 2026-12-23
 - Reading measured on 600 real, public resumes: 300 for improving the rules, 300 for a fair test. In the fair test, job titles went from 75% to 90%, employers from 33% to 90%, degrees from 68% to 76% and schools from 64% to 83%. The employers' names were filled in, because the source had removed them. See [the method and its limits](evaluation/README.md#measuring-with-public-resumes).
 - Better reading rules: dates between title and employer, titles with a comma, cities behind employers and schools, more job words, degrees and headings, jobs with only a start date.
 - `Start Symbolon.bat` starts the whole app on Windows with a double-click and opens the browser. Tested by hand: normal start and stop, opening it twice, a busy port, a missing installation, and closing the window with the X. There is no automated test for it.
-- 896 automated tests in the project: 277 backend, 105 frontend and 514 NLP.
+- The project is now called Symbolon. It was TalentMatch before. The settings, the Docker names and the sign-in cookie were renamed too, so everyone has to sign in once more.
+- A new design for every page: a light workspace with the ranking on the left and the chosen person's evidence on the right. Looked at in a browser at laptop, tablet and phone width with invented people. Lighthouse gave the Matches page 100 for accessibility.
+- Shortlist, Maybe and No for each candidate of a job, with tabs and search on the Matches page (migration 0005). Decisions never change a score.
+- 910 automated tests in the project: 286 backend, 110 frontend and 514 NLP.
 
 ## Outstanding
 

@@ -31,6 +31,13 @@ Resume text is only ever treated as data. No language model is involved.
 5. Every job starts as a draft. The recruiter corrects the requirements, then opens the job.
 6. Changing the description later never changes the requirements silently. The app says they may be out of date and offers to read them again.
 
+## Deciding who to talk to
+
+- On a job's **Matches** page, choose a person to see their evidence, then press **Shortlist**, **Maybe** or **No**. Press the same button again to take the decision back.
+- The tabs show everyone, the people still to review, and each of the three groups.
+- A decision belongs to one job. The same person can be on the shortlist for one job and a "No" for another.
+- Decisions never change a score, and they stay when scores are calculated again. The app never decides by itself, and "No" does not delete or hide anyone.
+
 ## Comparing candidates
 
 - Tick two to four candidates, choose **Compare**, and pick a job. Each row is one thing the job asks for, with the resume line that shows it.

@@ -8,10 +8,10 @@ export function ButtonLink({
   const look =
     variant === "primary"
       ? "bg-action text-white hover:bg-action-hover"
-      : "border border-control hover:bg-raised";
+      : "border border-control/60 hover:bg-panel";
   return (
     <Link
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors ${look} ${className}`}
+      className={`tap inline-flex items-center justify-center gap-2 rounded-lg px-3.5 font-medium transition-colors ${look} ${className}`}
       {...rest}
     />
   );

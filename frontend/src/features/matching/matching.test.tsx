@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { failure, fakeApi, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
-import type { MatchDetail, MatchList, MatchSummary } from "./api";
+import type { Decision, MatchDetail, MatchList, MatchSummary } from "./api";
 
 const weights = { skills: 40, semantic: 35, experience: 25, tfidf: 0 };
 const job = {
@@ -33,6 +33,7 @@ const priya: MatchSummary = {
   required_skills: 2,
   required_skills_found: 1,
   applied: false,
+  decision: null,
   is_outdated: false,
 };
 const detail: MatchDetail = {
@@ -41,6 +42,8 @@ const detail: MatchDetail = {
   job_title: "Data Analyst",
   candidate_id: "c1",
   candidate_name: "Priya Nair",
+  latest_title: "Senior Data Analyst",
+  decision: null,
   score: 0.66,
   components,
   confidence: "medium",
@@ -78,7 +81,17 @@ const detail: MatchDetail = {
 };
 
 const list = (changes: Partial<MatchList> = {}) => () =>
-  Response.json({ items: [priya], total: 1, candidates: 1, applicants: 0, to_score: 0, weights, ...changes });
+  Response.json({
+    items: [priya],
+    total: 1,
+    candidates: 1,
+    applicants: 0,
+    decisions: { none: 1, shortlist: 0, maybe: 0, no: 0 },
+    to_score: 0,
+    weights,
+    ...changes,
+  });
+const nobody = { items: [], total: 0, decisions: { none: 0, shortlist: 0, maybe: 0, no: 0 } };
 const shown = {
   "POST /auth/refresh": () => session(),
   "GET /jobs/j1": () => Response.json(job),
@@ -90,15 +103,22 @@ const section = (name: string) =>
   within(screen.getByRole("heading", { name }).closest("section")!);
 
 describe("the ranking", () => {
-  it("shows each score with its parts and says what it is not", async () => {
+  it("shows each score, and the evidence of the first person next to it", async () => {
     fakeApi(shown);
     open("/jobs/j1/matches");
-    const row = within((await screen.findByRole("link", { name: "Priya Nair" })).closest("li")!);
+    const row = within((await screen.findByRole("link", { name: "Priya Nair" })).closest("tr")!);
     expect(row.getByText("66%")).toBeVisible();
-    expect(row.getByText("1 of 2 required skills found")).toBeVisible();
-    expect(row.getByText("Relevant experience")).toHaveTextContent("Relevant experience 100%");
-    expect(row.queryByText(/Shared words/)).not.toBeInTheDocument();
-    expect(screen.getByText(/not hiring recommendations/)).toBeVisible();
+    expect(row.getByText("1 of 2")).toBeVisible();
+    const person = within(screen.getByRole("complementary", { name: "Chosen person" }));
+    expect(await person.findByRole("heading", { name: "Priya Nair" })).toBeVisible();
+    const asked = (name: string) => person.getByText(name).closest("li")!;
+    expect(within(asked("SQL or MySQL")).getByRole("img", { name: "Found" })).toBeVisible();
+    expect(asked("SQL or MySQL")).toHaveTextContent("Wrote SQL reports");
+    expect(within(asked("Python")).getByRole("img", { name: "Not found" })).toBeVisible();
+    expect(within(asked("3+ years of SQL")).getByRole("img", { name: "Partly" })).toBeVisible();
+    expect(person.getByText("Relevant experience").parentElement).toHaveTextContent("100%");
+    expect(person.queryByText(/Shared words/)).not.toBeInTheDocument();
+    expect(person.getByText(/not a hiring recommendation/)).toBeVisible();
     expect(screen.queryByRole("button", { name: /Match|Update/ })).not.toBeInTheDocument();
   });
 
@@ -107,7 +127,7 @@ describe("the ranking", () => {
     const calls = fakeApi({
       ...shown,
       "GET /jobs/j1/matches": () =>
-        scored ? list()() : list({ items: [], total: 0, to_score: 1 })(),
+        scored ? list()() : list({ ...nobody, to_score: 1 })(),
       "POST /jobs/j1/matches": () => {
         scored = true;
         return list()();
@@ -133,7 +153,7 @@ describe("the ranking", () => {
   it("explains why matching failed and lets the recruiter try again", async () => {
     fakeApi({
       ...shown,
-      "GET /jobs/j1/matches": list({ items: [], total: 0, to_score: 1 }),
+      "GET /jobs/j1/matches": list({ ...nobody, to_score: 1 }),
       "POST /jobs/j1/matches": () => failure(409, "This job has nothing to measure."),
     });
     const { user } = open("/jobs/j1/matches");
@@ -150,12 +170,91 @@ describe("the ranking", () => {
     fakeApi({
       ...shown,
       "GET /jobs/j1": () => Response.json({ ...job, status }),
-      "GET /jobs/j1/matches": list({ items: [], total: 0, to_score: 1, ...changes }),
+      "GET /jobs/j1/matches": list({ ...nobody, to_score: 1, ...changes }),
     });
     open("/jobs/j1/matches");
     const links = await screen.findAllByRole("link", { name });
     expect(links.at(-1)).toHaveAttribute("href", href);
     expect(screen.queryByRole("button", { name: "Match candidates" })).not.toBeInTheDocument();
+  });
+
+  it("saves a decision, shows it everywhere and takes it back", async () => {
+    let decision: Decision | null = null;
+    const calls = fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": () =>
+        list({
+          items: [{ ...priya, decision }],
+          decisions: { ...nobody.decisions, [decision ?? "none"]: 1 },
+        })(),
+      "GET /matches/m1": () => Response.json({ ...detail, decision }),
+      "PUT /jobs/j1/decisions/c1": (init) => {
+        decision = JSON.parse(init.body as string).decision;
+        return new Response(null, { status: 204 });
+      },
+    });
+    const { user, router } = open("/jobs/j1/matches");
+    const button = await screen.findByRole("button", { name: "Shortlist" });
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    await user.click(button);
+    expect(await screen.findByRole("link", { name: "Shortlist 1" })).toBeVisible();
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    const row = screen.getByRole("link", { name: "Priya Nair" }).closest("tr")!;
+    expect(row).toHaveTextContent("Shortlist");
+    expect(router.state.location.search).toBe("?person=m1");
+    await user.click(button);
+    expect(await screen.findByRole("link", { name: "To review 1" })).toBeVisible();
+    expect(calls.filter((call) => call.endpoint.startsWith("PUT")).map((call) => call.body)).toEqual(
+      [{ decision: "shortlist" }, { decision: null }],
+    );
+  });
+
+  it("says why a decision was not saved", async () => {
+    fakeApi({
+      ...shown,
+      "PUT /jobs/j1/decisions/c1": () => failure(404, "Candidate not found."),
+    });
+    const { user } = open("/jobs/j1/matches");
+    await user.click(await screen.findByRole("button", { name: "Maybe" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Candidate not found.");
+    expect(screen.getByRole("button", { name: "Maybe" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("shows one list, and searches it", async () => {
+    const calls = fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": (_, query) => (query.has("q") ? list({ items: [], total: 0 }) : list())(),
+    });
+    const { user, router } = open("/jobs/j1/matches");
+    await user.click(await screen.findByRole("link", { name: "To review 1" }));
+    expect(screen.getByRole("link", { name: "To review 1" })).toHaveAttribute("aria-current", "true");
+    await user.type(screen.getByRole("searchbox"), "grace{Enter}");
+    expect(await screen.findByText("Nobody on this list fits your search.")).toBeVisible();
+    expect(router.state.location.search).toBe("?list=none&q=grace");
+    const { query } = calls.at(-1)!;
+    expect(query).toContain("decision=none&q=grace");
+    await user.clear(screen.getByRole("searchbox"));
+    expect(await screen.findByRole("link", { name: "Priya Nair" })).toBeVisible();
+  });
+
+  it("opens another person from anywhere in their row", async () => {
+    const grace = { ...priya, id: "m2", candidate_id: "c2", candidate_name: "Grace Okafor" };
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": list({ items: [priya, grace], total: 2 }),
+      "GET /matches/m2": () =>
+        Response.json({ ...detail, id: "m2", candidate_id: "c2", candidate_name: "Grace Okafor" }),
+    });
+    const { user } = open("/jobs/j1/matches");
+    const link = await screen.findByRole("link", { name: "Grace Okafor" });
+    await user.click(within(link.closest("tr")!).getByText("66%"));
+    expect(await screen.findByRole("heading", { name: "Grace Okafor" })).toBeVisible();
+    expect(link).toHaveAttribute("aria-current", "true");
+    // Selecting someone to compare is a different thing, and does not open them.
+    await user.click(screen.getByRole("checkbox", { name: "Select Priya Nair" }));
+    expect(screen.getByRole("heading", { name: "Grace Okafor" })).toBeVisible();
+    await user.click(screen.getByRole("link", { name: "Back to the list" }));
+    expect(await screen.findByRole("heading", { name: "Priya Nair" })).toBeVisible();
   });
 
   it("can be opened from the job", async () => {
@@ -180,6 +279,16 @@ describe("one match", () => {
     expect(row("Shared words")).toEqual(["20%", "0%", "0.0"]);
     expect(screen.getByText("Some gaps")).toBeVisible();
     expect(screen.getByText(/gives only years/)).toBeVisible();
+  });
+
+  it("can be decided about here too", async () => {
+    fakeApi({
+      ...shown,
+      "GET /matches/m1": () => Response.json({ ...detail, decision: "maybe" }),
+    });
+    open("/matches/m1");
+    const group = await screen.findByRole("group", { name: "Your decision about Priya Nair" });
+    expect(within(group).getByRole("button", { pressed: true })).toHaveTextContent("Maybe");
   });
 
   it("shows the evidence for skills, and which ones are missing", async () => {

@@ -15,7 +15,7 @@ export function JobLoader({ children }: { children: (job: Job) => ReactNode }) {
       return (
         <div className="space-y-4">
           <title>Job not found | Symbolon</title>
-          <h1 className="text-3xl font-semibold tracking-tight">Job not found</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Job not found</h1>
           <p className="text-muted">This job may have been deleted.</p>
           <ButtonLink to="/jobs" variant="outline">
             See all jobs

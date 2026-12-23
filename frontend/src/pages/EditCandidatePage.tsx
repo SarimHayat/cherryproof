@@ -167,12 +167,12 @@ function Editor({ candidate }: { candidate: Candidate }) {
   return (
     <>
       <title>{`Edit ${candidate.full_name ?? "candidate"} | Symbolon`}</title>
-      <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">
+      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
         Edit {candidate.full_name ?? "candidate"}
       </h1>
       <form onSubmit={submit} noValidate className="max-w-3xl space-y-12">
         <fieldset className="grid gap-5 sm:grid-cols-2">
-          <legend className="mb-4 text-xl font-semibold">Contact</legend>
+          <legend className="mb-4 text-lg font-semibold">Contact</legend>
           <TextField label="Full name" error={errors.full_name?.message} {...register("full_name")} />
           <TextField
             label="Email"
@@ -217,12 +217,12 @@ function WorkFields({ control, register, errors }: FieldsProps) {
   const jobs = useWatch({ control, name: "work_experience" });
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">Work experience</h2>
+      <h2 className="text-lg font-semibold">Work experience</h2>
       {fields.map((field, index) => {
         const error = errors.work_experience?.[index];
         const name = `work_experience.${index}` as const;
         return (
-          <fieldset key={field.id} className="border-line grid gap-5 rounded-2xl border p-5 sm:grid-cols-2">
+          <fieldset key={field.id} className="border-line grid gap-5 rounded-lg border p-5 sm:grid-cols-2">
             <legend className="px-2 font-semibold">Job {index + 1}</legend>
             <TextField
               label="Job title"
@@ -252,7 +252,7 @@ function WorkFields({ control, register, errors }: FieldsProps) {
                 {...register(`${name}.end`, DATE)}
               />
             )}
-            <label className="flex min-h-11 items-center gap-3 sm:col-span-2">
+            <label className="flex tap items-center gap-3 sm:col-span-2">
               <input type="checkbox" {...register(`${name}.is_current`)} />
               This is their current job
             </label>
@@ -287,12 +287,12 @@ function EducationFields({ control, register, errors }: FieldsProps) {
   const { fields, append, remove } = useFieldArray({ control, name: "education" });
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">Education</h2>
+      <h2 className="text-lg font-semibold">Education</h2>
       {fields.map((field, index) => {
         const error = errors.education?.[index];
         const name = `education.${index}` as const;
         return (
-          <fieldset key={field.id} className="border-line grid gap-5 rounded-2xl border p-5 sm:grid-cols-2">
+          <fieldset key={field.id} className="border-line grid gap-5 rounded-lg border p-5 sm:grid-cols-2">
             <legend className="px-2 font-semibold">Education {index + 1}</legend>
             <TextField
               label="Degree"

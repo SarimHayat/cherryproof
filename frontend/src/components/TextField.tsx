@@ -18,7 +18,7 @@ export function TextField({ label, hint, error, ...input }: TextFieldProps) {
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className={`bg-canvas min-h-11 w-full rounded-lg border px-3 ${error ? "border-danger" : "border-control"}`}
+        className={`bg-canvas tap w-full rounded-lg border px-3 ${error ? "border-danger" : "border-control"}`}
         {...input}
       />
       {note && (

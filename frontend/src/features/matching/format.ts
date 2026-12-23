@@ -1,4 +1,4 @@
-import type { ComponentName, MatchDetail, MatchSummary } from "./api";
+import type { ComponentName, Decision, MatchDetail, MatchSummary } from "./api";
 
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
@@ -7,6 +7,12 @@ export const nameOf = (candidate: { candidate_name: string | null }) =>
 
 export const partOf = (match: MatchDetail | MatchSummary, name: ComponentName) =>
   match.components.find((part) => part.name === name)!;
+
+export const DECISIONS: Record<Decision, string> = {
+  shortlist: "Shortlist",
+  maybe: "Maybe",
+  no: "No",
+};
 
 /** One decimal at most: "2.5 years". More would suggest the dates are more exact than they are. */
 export function formatYears(years: number): string {

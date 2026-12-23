@@ -8,7 +8,7 @@ interface ButtonProps extends ComponentProps<"button"> {
 
 const variants = {
   primary: "bg-action text-white enabled:hover:bg-action-hover",
-  outline: "border border-control enabled:hover:bg-raised",
+  outline: "border border-control/60 enabled:hover:bg-panel",
   danger: "border border-danger/60 text-danger enabled:hover:bg-danger/10",
   quiet: "text-muted enabled:hover:bg-raised enabled:hover:text-ink",
 };
@@ -27,7 +27,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`tap inline-flex items-center justify-center gap-2 rounded-lg px-3.5 font-medium transition-colors disabled:opacity-60 ${variants[variant]} ${className}`}
       {...rest}
     >
       {busy && <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" />}

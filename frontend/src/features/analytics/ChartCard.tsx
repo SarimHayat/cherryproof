@@ -34,10 +34,10 @@ export function ChartCard({ title, note, points, shape, full, headings, empty }:
   return (
     <section
       aria-labelledby={titleId}
-      className="border-line bg-panel flex min-w-0 flex-col rounded-2xl border p-5 sm:p-6"
+      className="border-line flex min-w-0 flex-col rounded-lg border p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
-        <h3 id={titleId} className="pt-2 text-lg font-semibold">
+        <h3 id={titleId} className="pt-2 font-semibold">
           {title}
         </h3>
         {hasData && (

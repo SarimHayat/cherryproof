@@ -32,7 +32,7 @@ export function CandidatesPage() {
     <>
       <title>Candidates | Symbolon</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Candidates</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Candidates</h1>
         <ButtonLink to="/resumes">Upload resumes</ButtonLink>
       </div>
       {(filtered || (data && data.total > 0)) && (
@@ -71,13 +71,13 @@ export function CandidatesPage() {
       {data && data.items.length > 0 && (
         <div>
           <Checkbox
-            className="px-4"
+            className="px-2"
             checked={data.items.every((item) => selection.has(item.id))}
             onChange={() => selection.toggleAll(data.items.map((item) => item.id))}
           >
             Select everyone on this page
           </Checkbox>
-          <ul className="border-line divide-line divide-y rounded-2xl border">
+          <ul className="border-line divide-line divide-y border-y">
             {data.items.map((candidate) => (
               <CandidateRow
                 key={candidate.id}
@@ -108,18 +108,18 @@ function CandidateRow({ candidate, selected, onSelect }: CandidateRowProps) {
   const more = candidate.skills.length - SHOWN_SKILLS;
   const name = candidate.full_name ?? "Name not found";
   return (
-    <li className="hover:bg-panel relative flex gap-4 p-4">
+    <li className="hover:bg-panel relative flex gap-3 px-2 py-2.5">
       <Checkbox
         className="relative z-10 self-start"
         aria-label={`Select ${name}`}
         checked={selected}
         onChange={onSelect}
       />
-      <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[2fr_3fr_11rem] md:items-center">
+      <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[2fr_3fr_13rem] md:items-center">
         <div className="min-w-0">
           <Link
             to={`/candidates/${candidate.id}`}
-            className="text-lg font-semibold wrap-anywhere after:absolute after:inset-0"
+            className="font-semibold wrap-anywhere after:absolute after:inset-0"
           >
             {name}
           </Link>

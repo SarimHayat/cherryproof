@@ -15,7 +15,7 @@ interface AnswerViewProps {
 export function AnswerView({ answer, busy, onChoose }: AnswerViewProps) {
   return (
     <div className="space-y-4">
-      <p className="text-lg wrap-anywhere">{answer.text}</p>
+      <p className="wrap-anywhere">{answer.text}</p>
       {answer.choices.length > 0 && (
         <ul className="flex flex-wrap gap-3">
           {answer.choices.map((choice, index) => (
@@ -98,7 +98,7 @@ function RecordView({ record }: { record: AnswerRecord }) {
               <span
                 className={`flex gap-2 wrap-anywhere ${fact.found === false ? "text-muted" : ""}`}
               >
-                {fact.found && <Check aria-hidden className="text-candidate mt-1 size-4 shrink-0" />}
+                {fact.found && <Check aria-hidden className="text-found mt-1 size-4 shrink-0" />}
                 {fact.found === false && <Minus aria-hidden className="mt-1 size-4 shrink-0" />}
                 <span className="min-w-0">
                   {fact.text}
@@ -106,7 +106,7 @@ function RecordView({ record }: { record: AnswerRecord }) {
                 </span>
               </span>
               {fact.quote && (
-                <blockquote className="border-candidate/60 text-muted mt-1.5 border-l-2 pl-3 text-sm whitespace-pre-line wrap-anywhere">
+                <blockquote className="text-muted mt-1 pl-6 text-sm whitespace-pre-line wrap-anywhere">
                   {fact.quote}
                 </blockquote>
               )}

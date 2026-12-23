@@ -40,7 +40,7 @@ export function BarRows({ title, points, full }: BarRowsProps) {
         dataKey="value"
         barSize={10}
         radius={[0, 4, 4, 0]}
-        fill="var(--color-chart)"
+        fill="var(--color-action)"
         background={full ? { fill: "var(--color-raised)", radius: 4 } : undefined}
         isAnimationActive={false}
         onClick={({ payload }) => {

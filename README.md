@@ -4,7 +4,7 @@
 
 An explainable recruitment intelligence platform. Symbolon turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job, and why.
 
-![A candidate's score for a job, with the resume lines behind it](docs/images/score.png)
+![Candidates ranked for a job, with the chosen person's resume lines and the buttons Shortlist, Maybe and No](docs/images/ranking.png)
 
 *All people and companies in the pictures are invented.*
 
@@ -21,14 +21,15 @@ Symbolon keeps the recruiter in charge. Every score is split into parts, and eve
 - **Reads resumes:** PDF, Word and scanned files become contact details, jobs, education and skills. The source line and a confidence level are kept, and everything can be corrected.
 - **Reads job descriptions:** required and preferred skills, experience and education. Lines about personal characteristics are left out.
 - **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
+- **Shortlist:** sort people into Shortlist, Maybe or No for each job. Only you decide, and a decision never changes a score.
 - **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
 - **Analytics:** skills, experience, applications and scores, counted from your own data.
 - **Assistant:** answers questions such as "Who knows Python and SQL?" from your records, with links. No language model writes the answers.
 - **Privacy:** everything runs on your own computer or server. Each recruiter sees only their own data, and can delete all of it.
 
-| Ranking | Analytics |
+| One score in full | Analytics |
 |---|---|
-| ![Candidates ranked for a job](docs/images/ranking.png) | ![Charts about candidates and jobs](docs/images/analytics.png) |
+| ![A candidate's score for a job, with the resume lines behind it](docs/images/score.png) | ![Charts about candidates and jobs](docs/images/analytics.png) |
 
 ![The assistant answering a question with links and resume lines](docs/images/assistant.png)
 
@@ -200,6 +201,7 @@ All addresses start with `/api/v1`. Everything except `/health` and signing in n
 | `/candidates` | Search, correct and delete candidates, and see their scores |
 | `/jobs` | Add, change and delete jobs, and read their requirements |
 | `/jobs/{id}/matches` | Score and rank candidates |
+| `/jobs/{id}/decisions/{candidate_id}` | Put a candidate on Shortlist, Maybe or No, or take it back |
 | `/jobs/{id}/comparison` | Compare two to four candidates |
 | `/jobs/{id}/applicants` | Record who applied |
 | `/matches/{id}` | One score with all its evidence |

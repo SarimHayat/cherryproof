@@ -15,7 +15,7 @@ export function JobsPage() {
     <>
       <title>Jobs | Symbolon</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Jobs</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Jobs</h1>
         <ButtonLink to="/jobs/new">Add a job</ButtonLink>
       </div>
       {jobs.isPending && <Loading what="jobs" />}
@@ -27,7 +27,7 @@ export function JobsPage() {
       )}
       {jobs.data && jobs.data.total > 0 && (
         <>
-          <ul className="border-line divide-line divide-y rounded-2xl border">
+          <ul className="border-line divide-line divide-y border-y">
             {jobs.data.items.map((job) => (
               <JobRow key={job.id} job={job} />
             ))}
@@ -42,10 +42,10 @@ export function JobsPage() {
 function JobRow({ job }: { job: JobSummary }) {
   const more = job.required_skills.length - SHOWN_SKILLS;
   return (
-    <li className="hover:bg-panel relative grid gap-x-6 gap-y-2 p-4 md:grid-cols-[2fr_3fr_6rem] md:items-center">
+    <li className="hover:bg-panel relative grid gap-x-6 gap-y-1 px-2 py-3 md:grid-cols-[2fr_3fr_6rem] md:items-center">
       <Link
         to={`/jobs/${job.id}`}
-        className="min-w-0 text-lg font-semibold wrap-anywhere after:absolute after:inset-0"
+        className="min-w-0 font-semibold wrap-anywhere after:absolute after:inset-0"
       >
         {job.title}
       </Link>

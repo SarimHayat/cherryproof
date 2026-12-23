@@ -39,21 +39,19 @@ function JobView({ job }: { job: Job }) {
     <>
       <title>{`${job.title} | Symbolon`}</title>
       {saved && (
-        <p role="status" className="text-job font-medium">
+        <p role="status" className="text-found font-medium">
           Changes saved
         </p>
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{job.title}</h1>
-          <p className="mt-1">
+          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{job.title}</h1>
+          <p className="mt-1.5 flex flex-wrap items-center gap-3">
             <StatusLabel status={job.status} />
-          </p>
-          <p className="mt-1">
             {job.applicants === 0 ? (
               <span className="text-muted">No applicants yet</span>
             ) : (
-              <Link to={`/candidates?job=${job.id}`} className="text-candidate underline">
+              <Link to={`/candidates?job=${job.id}`} className="text-action underline">
                 {job.applicants} {job.applicants === 1 ? "applicant" : "applicants"}
               </Link>
             )}
@@ -82,7 +80,7 @@ function JobView({ job }: { job: Job }) {
       )}
       {job.requirements_outdated && <Outdated id={job.id} />}
       {job.left_out.length > 0 && (
-        <div className="border-warning/50 rounded-lg border p-3">
+        <div className="border-warning/40 bg-warning/5 rounded-lg border p-3">
           <p className="text-warning">
             Left out, because Symbolon does not use personal characteristics such as age, gender
             or nationality:
@@ -99,7 +97,7 @@ function JobView({ job }: { job: Job }) {
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[5fr_4fr]">
         <div className="min-w-0 space-y-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-2xl font-semibold">What this job asks for</h2>
+            <h2 className="text-lg font-semibold">What this job asks for</h2>
             <ButtonLink to="requirements" variant="outline">
               Edit requirements
             </ButtonLink>
@@ -148,7 +146,7 @@ function Group({ title, items, showImportance = false }: GroupProps) {
             {showImportance && item.importance === "preferred" && (
               <p className="text-muted text-sm">Preferred</p>
             )}
-            <EvidenceNote evidence={item} value={item.text} side="job" />
+            <EvidenceNote evidence={item} value={item.text} />
           </li>
         ))}
       </ul>
@@ -160,7 +158,7 @@ function Outdated({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const analyze = useAnalyzeJob(id);
   return (
-    <div className="border-warning/50 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-3">
+    <div className="border-warning/40 bg-warning/5 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-3">
       <p className="text-warning">
         The description has changed since these requirements were read from it.
       </p>

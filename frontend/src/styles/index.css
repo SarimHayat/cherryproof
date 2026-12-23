@@ -1,44 +1,60 @@
 @import "tailwindcss";
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/geist";
 
 /*
-  Design tokens. The two accents carry meaning across the whole app:
-    job (electric blue)  = what a job asks for, and the main action on a page
-    candidate (violet)   = what a candidate's resume shows
+  Design tokens. Two colours carry meaning across the whole app:
+    action (blue)  = something to press, and how far a bar is filled
+    found (green)  = the resume shows it, or something went well
 */
 @theme {
-  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
 
-  --color-canvas: #0a1230;
-  --color-panel: #101b42;
-  --color-raised: #182654;
-  --color-line: #2b3a70;
-  --color-control: #6577b5;
-  --color-ink: #e9edfb;
-  --color-muted: #a7b3d6;
+  --color-canvas: #ffffff;
+  --color-panel: #f6f7f9;
+  --color-raised: #eceef2;
+  --color-line: #e4e6ea;
+  --color-control: #8a909c;
+  --color-ink: #17191e;
+  --color-muted: #5d626d;
 
-  --color-job: #5b9dff;
-  --color-action: #2a62ee;
-  --color-action-hover: #3f74f5;
-  --color-candidate: #ab8dff;
-  /* Slightly darker for large filled shapes, so charts do not glare. */
-  --color-chart: #9b7bf7;
-  --color-danger: #ff9a9a;
-  --color-warning: #f5c26b;
+  --color-action: #1f55e6;
+  --color-action-hover: #1846c4;
+  --color-chosen: #edf2fe;
+  --color-found: #14703f;
+  --color-danger: #b3261e;
+  --color-warning: #8a5300;
+}
+
+/* Comfortable for a mouse, and larger where people use their fingers. */
+@utility tap {
+  min-height: 2.25rem;
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
 }
 
 @layer base {
   body {
-    @apply bg-canvas text-ink font-sans antialiased;
+    @apply bg-canvas text-ink font-sans text-base antialiased;
   }
   :focus-visible {
-    @apply outline-job outline-2 outline-offset-2;
+    @apply outline-action outline-2 outline-offset-2;
   }
   button:not(:disabled) {
     cursor: pointer;
   }
+  /* Phones zoom in on a field when its letters are smaller than this. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
   input[type="checkbox"] {
-    @apply border-control bg-canvas checked:border-action checked:bg-action size-5 shrink-0 cursor-pointer appearance-none rounded-md border bg-center;
+    @apply border-control bg-canvas checked:border-action checked:bg-action size-4.5 shrink-0 cursor-pointer appearance-none rounded-sm border bg-center;
   }
   input[type="checkbox"]:checked {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 10.5 3.5 3.5L15 7'/%3E%3C/svg%3E");
@@ -48,23 +64,5 @@
     input[type="checkbox"] {
       appearance: auto;
     }
-  }
-}
-
-/* Draws the link between a requirement and its evidence, once, when the page opens. */
-@keyframes draw-link {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-.link-path {
-  animation: draw-link 700ms cubic-bezier(0.65, 0, 0.35, 1) 250ms backwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .link-path {
-    animation: none;
   }
 }

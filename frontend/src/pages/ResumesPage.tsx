@@ -30,7 +30,7 @@ export function ResumesPage() {
   return (
     <>
       <title>Upload resumes | Symbolon</title>
-      <h1 className="text-3xl font-semibold tracking-tight">Upload resumes</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Upload resumes</h1>
       <DropZone busy={upload.isPending} onFiles={send} />
       {tooMany && <Alert>Choose at most {MAX_FILES} files at a time.</Alert>}
       {!tooMany && upload.isError && <Alert>{upload.error.message}</Alert>}
@@ -63,10 +63,10 @@ function ResumeTable() {
   }
   return (
     <section aria-labelledby="uploads">
-      <h2 id="uploads" className="text-xl font-semibold">
+      <h2 id="uploads" className="text-lg font-semibold">
         Your uploads
       </h2>
-      <ul className="border-line divide-line mt-3 divide-y rounded-2xl border">
+      <ul className="border-line divide-line mt-3 divide-y border-y">
         {items.map((resume) => (
           <ResumeRow key={resume.id} resume={resume} />
         ))}
@@ -86,7 +86,7 @@ function ResumeRow({ resume }: { resume: Resume }) {
   const [confirming, setConfirming] = useState(false);
   const failed = resume.status === "failed" || resume.status === "needs_ocr";
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2 py-3">
       <Status resume={resume} />
       <div className="min-w-0 flex-1 basis-56">
         <p className="font-medium wrap-anywhere">{resume.original_filename}</p>
@@ -98,7 +98,7 @@ function ResumeRow({ resume }: { resume: Resume }) {
       {resume.candidate_id && (
         <Link
           to={`/candidates/${resume.candidate_id}`}
-          className="text-candidate inline-flex min-h-11 items-center font-semibold underline"
+          className="text-action inline-flex tap items-center font-semibold underline"
         >
           Open profile
         </Link>
@@ -140,10 +140,10 @@ function ResumeRow({ resume }: { resume: Resume }) {
 
 function Status({ resume }: { resume: Resume }) {
   if (isWaiting(resume)) {
-    return <LoaderCircle aria-hidden className="text-job size-5 motion-safe:animate-spin" />;
+    return <LoaderCircle aria-hidden className="text-action size-5 motion-safe:animate-spin" />;
   }
   if (resume.status === "processed") {
-    return <CircleCheck aria-hidden className="text-candidate size-5" />;
+    return <CircleCheck aria-hidden className="text-found size-5" />;
   }
   return <CircleAlert aria-hidden className="text-danger size-5" />;
 }

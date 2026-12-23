@@ -35,7 +35,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
             onChange={(event) => setText(event.target.value)}
           />
         </div>
-        <Button type="submit">Search</Button>
+        <Button type="submit" variant="outline">Search</Button>
       </form>
       <div className="grid gap-4 sm:grid-cols-3">
         <SelectField
@@ -82,7 +82,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
               <button
                 type="button"
                 aria-label={`Remove ${skill}`}
-                className="border-candidate/60 hover:bg-raised inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 wrap-anywhere"
+                className="border-control/60 hover:bg-panel tap inline-flex items-center gap-2 rounded-lg border px-3 wrap-anywhere"
                 onClick={() =>
                   onChange({ ...filters, skills: filters.skills.filter((name) => name !== skill) })
                 }

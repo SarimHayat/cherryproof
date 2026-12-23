@@ -20,6 +20,7 @@ import {
   percent,
   REASONS,
 } from "@/features/matching/format";
+import { DecisionButtons } from "@/features/matching/Decision";
 import { Meter } from "@/features/matching/Meter";
 
 export function MatchPage() {
@@ -31,7 +32,7 @@ export function MatchPage() {
       return (
         <div className="space-y-4">
           <title>Match not found | Symbolon</title>
-          <h1 className="text-3xl font-semibold tracking-tight">Match not found</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Match not found</h1>
           <p className="text-muted">The job or the candidate may have been deleted.</p>
           <ButtonLink to="/jobs" variant="outline">
             See all jobs
@@ -51,7 +52,7 @@ function MatchView({ match }: { match: MatchDetail }) {
       <title>{`${name} for ${match.job_title} | Symbolon`}</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
           <p className="text-muted mt-1 wrap-anywhere">Compared with {match.job_title}</p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -64,17 +65,23 @@ function MatchView({ match }: { match: MatchDetail }) {
         </div>
       </div>
       {!match.is_newest && (
-        <p className="border-warning/50 text-warning rounded-lg border p-3">
+        <p className="border-warning/40 bg-warning/5 text-warning rounded-lg border p-3">
           This is an earlier score, from {formatDay(match.created_at)}. The newest one is on the
           candidate&apos;s profile.
         </p>
       )}
       {match.is_newest && match.is_outdated && (
-        <p className="border-warning/50 text-warning rounded-lg border p-3">
+        <p className="border-warning/40 bg-warning/5 text-warning rounded-lg border p-3">
           Something has changed since this score was calculated. Update the scores on the matches
           page.
         </p>
       )}
+      <DecisionButtons
+        jobId={match.job_id}
+        candidateId={match.candidate_id}
+        name={name}
+        decision={match.decision}
+      />
       <Total match={match} />
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
         <Skills match={match} />
@@ -88,10 +95,10 @@ function MatchView({ match }: { match: MatchDetail }) {
 
 function Total({ match }: { match: MatchDetail }) {
   return (
-    <section className="border-line bg-panel grid gap-x-12 gap-y-8 rounded-2xl border p-6 lg:grid-cols-[14rem_1fr]">
+    <section className="border-line grid gap-x-12 gap-y-8 rounded-lg border p-6 lg:grid-cols-[14rem_1fr]">
       <div>
         <h2 className="font-medium">Relevance to this job</h2>
-        <p className="my-2 text-5xl font-semibold tracking-tight">{percent(match.score)}</p>
+        <p className="my-2 text-4xl font-semibold tracking-tight">{percent(match.score)}</p>
         <Meter share={match.score} />
         <p className="mt-4 font-medium">{CONFIDENCE[match.confidence]}</p>
         <ul className="text-muted mt-1 space-y-1 text-sm">
@@ -168,7 +175,7 @@ function Part({ match, name, empty, children }: PartProps) {
 
 function Quote({ children }: { children: ReactNode }) {
   return (
-    <blockquote className="border-candidate/60 text-muted mt-1.5 border-l-2 pl-3 text-sm wrap-anywhere">
+    <blockquote className="text-muted mt-1 text-sm wrap-anywhere">
       {children}
     </blockquote>
   );
@@ -201,7 +208,7 @@ function Skills({ match }: { match: MatchDetail }) {
                   <li key={index}>
                     <div className="flex flex-wrap justify-between gap-x-4">
                       <span className="font-medium wrap-anywhere">{check.requirement}</span>
-                      <span className={check.found ? "text-candidate" : "text-muted"}>
+                      <span className={check.found ? "text-found" : "text-muted"}>
                         {!check.found && "Not found in the resume"}
                         {check.found && (check.found === check.requirement ? "Found" : `Found ${check.found}`)}
                       </span>
@@ -260,7 +267,7 @@ function Experience({ match }: { match: MatchDetail }) {
                     <span className="font-medium wrap-anywhere">
                       {[role.title, role.company].filter(Boolean).join(", ")}
                     </span>
-                    <span className={role.counts ? "text-candidate" : "text-muted"}>
+                    <span className={role.counts ? "text-found" : "text-muted"}>
                       {role.months ? formatMonths(role.months) : "No usable dates"}
                     </span>
                   </div>
