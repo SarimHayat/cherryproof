@@ -9,6 +9,7 @@ MESSAGES = {
     "empty_file": "This file is empty.",
     "too_large": "This file is too large.",
     "unsupported_format": "This is not a PDF or Word (.docx) file.",
+    "storage_full": "Your account has no room left. Delete resumes you no longer need.",
     "duplicate": "You have already uploaded this file.",
     "corrupted": "This file is damaged and could not be opened.",
     "password_protected": "This file has a password. Remove the password and upload it again.",

@@ -8,19 +8,26 @@ from talentmatch_nlp.extraction.records import Confidence, Education
 
 _OF = (
     r"(?: of (?:Science|Arts|Engineering|Technology|Business Administration|Laws?|Education"
-    r"|Commerce|Nursing|Medicine|Philosophy|Fine Arts|Computer Applications))"
+    r"|Commerce|Nursing|Medicine|Philosophy|Fine Arts|Computer Applications|Accountancy|Accounting"
+    r"|Economics|Finance|Management|Communications?|Journalism|Social Work|Social Sciences?"
+    r"|Applied Science|Health Science|Information Technology|Architecture|Design|Music|Pharmacy"
+    r"|Public Health|Public Administration|Theology))"
 )
 # Abbreviations must be capitalised and must not be a US state, as in "Boston, MA".
 DEGREE = re.compile(
     rf"(?i:\bDoctor(?:ate)?{_OF}?|\bMaster(?:['’]?s)?(?: Degree)?{_OF}?"
     rf"|\bBachelor(?:['’]?s)?(?: Degree)?{_OF}?|\bAssociate(?:['’]?s)?(?: Degree|{_OF})"
+    r"|\bHigher National (?:Diploma|Certificate)|\bLevel \d (?:Diploma|Certificate)"
+    r"|\bFoundation Degree"
     r"|\bHigh School Diploma|\bPostgraduate Diploma|\bDiploma)(?![a-z])"
-    r"|(?<!, )\b(?:Ph\.?\s?D|MBA|M\.?B\.?A|MPhil|M\.?\s?Eng|B\.?\s?Eng|M\.?\s?Tech|B\.?\s?Tech"
+    r"|(?<!, )\b(?:Ph\.?\s?D|B\.\s?B\.\s?A|MBA|M\.?B\.?A|MPhil"
+    r"|M\.?\s?Eng|B\.?\s?Eng|M\.?\s?Tech|B\.?\s?Tech"
     r"|M\.?\s?Sc|B\.?\s?Sc|B\.?\s?Com|M\.?\s?Com|LL\.?[BM]|M\.?S|B\.?S|M\.?A|B\.?A|BBA|BCA|MCA"
     r"|GED)\b\.?(?: \(?Hons\.?\)?)?"
 )
 _INSTITUTION = re.compile(
-    r"(?i)\b(?:university|universit\w+|universidad|college|institute|school|academy|polytechnic)\b"
+    r"(?i)\b(?:university|universit\w+|universidad|college|institute?|instituto"
+    r"|istituto|school|academy|polytechnic|polit[eé]cnic\w|hochschule|[eé]cole)\b"
 )
 _DEPARTMENT = re.compile(r"(?i)^(?:school|college|faculty|department) of\b")
 _FIELD = re.compile(r"^\W*(?:in|of)?\s*(?P<field>[^\W\d_][^\n,|(;\t\d]*)")
@@ -82,7 +89,9 @@ def _institution(lines: list[str]) -> str | None:
                     ):
                         return f"{piece}, {following}"
                     return piece
-                return re.split(r"(?i)\b(?:from|at)\b", piece)[-1].strip(" -–—") or None
+                # "High School Diploma" alone does not name a school.
+                rest = DEGREE.sub("", re.split(r"(?i)\b(?:from|at)\b", piece)[-1])
+                return rest.strip(" -–—") if _INSTITUTION.search(rest) else None
     return None
 
 

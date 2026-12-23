@@ -119,6 +119,17 @@ export const login = (data: LoginRequest) => send<Session>("POST", "/auth/login"
 export const register = (data: RegisterRequest) =>
   send<Session>("POST", "/auth/register", data).then(keep);
 
+export const rename = (fullName: string) =>
+  request<User>("PATCH", "/auth/me", { full_name: fullName });
+
+export const changePassword = (data: components["schemas"]["PasswordChange"]) =>
+  request<void>("POST", "/auth/password", data);
+
+export async function deleteAccount(password: string) {
+  await request<void>("POST", "/auth/delete-account", { password });
+  accessToken = null;
+}
+
 export async function logout() {
   await send<void>("POST", "/auth/logout");
   accessToken = null;

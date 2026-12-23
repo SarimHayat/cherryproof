@@ -125,7 +125,8 @@ def test_importance(line, expected):
 @pytest.mark.parametrize(
     "heading",
     ["Nice to have", "Preferred Qualifications:", "Bonus points", "Good to haves", "Desirable",
-     "**Nice-to-have**", "Preferred skills & experience", "Bonus points if you have"],
+     "**Nice-to-have**", "Preferred skills & experience", "Bonus points if you have",
+     "It would help if you know", "Helps if you have used"],
 )  # fmt: skip
 def test_preferred_headings(heading):
     text = f"Requirements\n- Python\n\n{heading}\n- Docker\n- Must have Git"
@@ -138,7 +139,7 @@ def test_preferred_headings(heading):
      "Minimum Qualifications", "What we're looking for", "Key skills", "About you",
      "Required Skills and Qualifications", "REQUIREMENTS:", "Technical requirements",
      "Essential criteria", "**You might be a fit if you**", "## Requirements", "You have",
-     "What you bring"],
+     "What you bring", "You bring", "Your profile", "Essential", "What we expect from you"],
 )  # fmt: skip
 def test_required_headings(heading):
     assert skills(f"Nurse\n\n{heading}\n- Python") == {"Python": "required"}

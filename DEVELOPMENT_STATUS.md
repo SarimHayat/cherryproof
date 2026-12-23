@@ -11,9 +11,9 @@ Last updated: 2026-12-23
 | 5. Matching engine | Built; CI passed on 2026-12-23 |
 | 6. Candidate management | Built; CI passed on 2026-12-23 |
 | 7. Dashboard and analytics | Built; CI passed on 2026-12-23 |
-| 8. AI assistant | Built; not yet run in CI |
-| 9. Evaluation and security review | Next |
-| 10. Docker, deployment and documentation | Not started |
+| 8. AI assistant | Built; CI passed on 2026-12-23 |
+| 9. Evaluation and security review | Built, except the ranking results: they wait for 200 labels by hand |
+| 10. Docker, deployment and documentation | Next |
 
 ## Completed in Phase 1
 
@@ -104,22 +104,31 @@ Last updated: 2026-12-23
 - 758 automated tests in the project: 266 backend, 102 frontend and 390 NLP.
 - Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the assistant page.
 
+## Completed in Phase 9
+
+- A benchmark of 20 invented resumes and 10 invented jobs with an answer key. The documents, the key and the measuring rules were committed before the software was run on them.
+- Document reading was measured. On the first run it read 100% of the words, 79% of job titles, 58% of employers and 76% of resume skills correctly, and 3 of 10 jobs had their required skills marked as preferred. After the rules were improved, the same documents give 100%, 100% and 95%. The second set of numbers is too optimistic for new documents. See the [report](evaluation/report.md).
+- Ranking measures (Precision@K, Recall@K, MRR, NDCG@K) with 95% intervals, a comparison of five strategies with a random order, and charts. They were tested on cases calculated by hand, and with 749 random labellings to check that no strategy gains from the method.
+- A page for labelling the 200 pairs, without names, contact details or scores. Every answer is saved at once.
+- A [security review](docs/security.md) with six problems fixed.
+- A settings page: change your name or password, and delete the account with all its data.
+- 833 automated tests in the project: 277 backend, 105 frontend and 451 NLP.
+- Checked in a real browser on desktop and phone sizes. Lighthouse accessibility score: 100 on the settings page.
+
 ## Outstanding
 
-- CI has not run on Phase 8 yet.
-- The benchmark needs about 200 resume-job pairs labelled by the project owner before Phase 9, without looking at any scores.
+- **The project owner needs to label the 200 pairs** (`uv run python evaluation/label.py`), without looking at any scores. Until then the ranking results are missing.
 - Docker cannot be tested on the development machine. It will be built and tested in CI in Phase 10.
-
-- There is no password reset, email verification or change-password screen. Reset and verification need an email service.
+- There is no password reset or email verification. Both need an email service.
 
 ## Known limitations
 
 - Failed sign-in counts are kept in memory: they reset when the API restarts and are not shared between several API processes.
-- Registration reveals whether an email already has an account, and is not rate limited. Fixing the first needs email verification.
+- Registration reveals whether an email already has an account. It is limited to 20 attempts per hour from one address. Fixing it completely needs email verification.
 - Behind a proxy (Phase 10), the API must be told to trust it, or all visitors will share one address for sign-in limits.
 
 - The database does not check that a job and candidate in one match belong to the same recruiter. The matching service only ever loads the recruiter's own, and tests cover this.
-- **Matching accuracy has not been measured.** The sample resumes and jobs rank as expected, but they were written for this project. Phase 9 compares the methods on hand-labelled pairs.
+- **Matching accuracy has not been measured.** The sample resumes and jobs rank as expected, but they were written for this project. The comparison on hand-labelled pairs is ready and waits for the labels.
 - The default weights, the 75/25 split between required and preferred skills, and the similarity limits for relevant experience are starting points without scientific support.
 - Similarity between job titles is imperfect. "Data Analyst" is close to "Data Scientist", but "BI Developer" is not recognised as related. The reason for each decision is shown so the recruiter can disagree.
 - Unrelated texts still get a similarity of about 10 to 30%, so an unrelated resume scores around 10% and not zero.
@@ -135,15 +144,15 @@ Last updated: 2026-12-23
 - "5 years of Python" counts all work experience, not only the years with Python. The assistant says so.
 - Lists for choosing a job show the newest 100 jobs.
 - Word files are previewed as text only.
-- **Extraction accuracy has not been measured.** The sample resumes and the rules have the same author, so good results on the samples say little about real resumes. Measuring it is part of Phase 9.
-- The same is true of job descriptions: the rules were tested on postings written for this project, so their accuracy on real ones is unknown. The recruiter's review is a necessary step, not a formality.
+- **Reading accuracy on real documents is unknown.** The benchmark documents are invented and have the same author as the rules. Even so, the first run misread 42% of employers. The recruiter's review is a necessary step, not a formality.
 - Job descriptions are English only and must be pasted as text. Files cannot be uploaded.
 - Descriptions written as paragraphs without headings give less certain results than ones with a requirements section.
 - The rules for personal characteristics cannot catch every wording, so the recruiter should still read the requirements.
 - Editing the wording of a responsibility removes the quoted sentence it came from.
 - Only skills in the built-in dictionary (`nlp/talentmatch_nlp/data/skills.json`) are found automatically. Others can be added by hand.
 - "R", "C" and "Go" are only recognised inside a skills list, because they are also ordinary letters and words.
-- Dates such as "Summer 2023" are not recognised.
+- With dates such as "Summer 2023" only the year is used, so the length of that job stays unknown.
+- Resumes read before Phase 9 keep the details found then. To use the improved rules, delete the candidate and upload the resume again.
 - OCR is English only, and can misread letters. In the sample scan it reads `daniel.osei` as `daniel.ocsei`, so contact details from scans are always marked "Check this".
 - Word files that contain only pictures are not read with OCR.
 - A "Check this" mark stays until the value is changed. There is no way to confirm that a value is already right.

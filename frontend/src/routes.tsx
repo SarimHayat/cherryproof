@@ -22,6 +22,7 @@ import { RegisterPage } from "@/pages/RegisterPage";
 import { ResumePage } from "@/pages/ResumePage";
 import { ResumesPage } from "@/pages/ResumesPage";
 import { ScoringPage } from "@/pages/ScoringPage";
+import { SettingsPage } from "@/pages/SettingsPage";
 
 export const routes: RouteObject[] = [
   {
@@ -46,6 +47,7 @@ export const routes: RouteObject[] = [
               { path: "/jobs/:id/requirements", element: <EditRequirementsPage /> },
               { path: "/jobs/:id/matches", element: <MatchesPage /> },
               { path: "/matches/:id", element: <MatchPage /> },
+              { path: "/settings", element: <SettingsPage /> },
               { path: "/settings/scoring", element: <ScoringPage /> },
               {
                 path: "/analytics",

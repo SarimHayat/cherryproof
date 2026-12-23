@@ -7,12 +7,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from talentmatch_nlp.extraction import DateRange, ResumeProfile
 from talentmatch_nlp.parsing import DocumentError, ParsedDocument, detect_kind
 
+from app.core.config import get_settings
 from app.models import (
     Candidate,
     CandidateSkill,
@@ -76,6 +77,10 @@ def receive(db: Session, owner_id: uuid.UUID, upload: Upload, max_bytes: int) ->
     same_file = select(Resume.id).where(Resume.owner_id == owner_id, Resume.sha256 == digest)
     if existing := db.scalar(same_file):
         raise UploadError("duplicate", existing)
+    used = select(func.coalesce(func.sum(Resume.size_bytes), 0)).where(Resume.owner_id == owner_id)
+    room = get_settings().max_storage_mb_per_account * 1024 * 1024 - (db.scalar(used) or 0)
+    if len(upload.data) > room:
+        raise UploadError("storage_full")
     key = storage.save(upload.data)
     resume = Resume(
         owner_id=owner_id,

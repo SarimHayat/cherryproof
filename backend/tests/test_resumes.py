@@ -44,6 +44,18 @@ def test_one_bad_file_does_not_stop_the_others(client, ana):
     ]
 
 
+def test_one_account_cannot_fill_the_disk(client, ana, monkeypatch, storage_dir):
+    monkeypatch.setattr(get_settings(), "max_storage_mb_per_account", 1)
+    big = samples.analyst_pdf() + b"\0" * 700_000
+    [first] = upload(client, ana, ("a.pdf", big))
+    [second] = upload(client, ana, ("b.pdf", big + b"\0"))
+    assert first["problem"] is None
+    assert second["problem"]["code"] == "storage_full"
+    assert len([path for path in storage_dir.rglob("*") if path.is_file()]) == 1
+    [other] = upload(client, sign_in(client, "ben@example.com"), ("a.pdf", big))
+    assert other["problem"] is None
+
+
 def test_same_file_again_points_to_the_first_one(client, ana):
     data = samples.analyst_pdf()
     first, second = upload(client, ana, ("a.pdf", data), ("renamed.pdf", data))

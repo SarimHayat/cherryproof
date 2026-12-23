@@ -47,6 +47,9 @@ def names(line: str, in_skill_list: bool = False) -> set[str]:
         ("2019-2021", (2019, 1), (2021, 1), "year"),
         ("2019 - current", (2019, 1), None, "year"),
         ("Since May 2022", (2022, 5), None, "month"),
+        ("May 2022 to date", (2022, 5), None, "month"),
+        ("Summer 2024", (2024, 1), (2024, 1), "year"),
+        ("Fall 2019 - Spring 2021", (2019, 1), (2021, 1), "year"),
     ],
 )
 def test_date_ranges(text, start, end, precision):
@@ -103,6 +106,9 @@ def test_overlapping_jobs_are_counted_once():
         "Data Analyst\tJan 2020 - Present\nContoso\tAustin, TX\n• Did things",
         "Jan 2020 - Present\nContoso\nData Analyst\nDid things for people.",
         "Contoso, Remote\nData Analyst\tJan 2020 - Present\n• Did things",
+        "Data Analyst\nContoso, Lyon\nJan 2020 - Present\n• Did things",
+        "Data Analyst\nContoso (garden furniture)\nJan 2020 - Present\n• Did things",
+        "Jan 2020 - Present: Data Analyst at Contoso\nDid things for people.",
     ],
 )
 def test_common_job_layouts(section):
@@ -122,6 +128,28 @@ Junior Developer\tJan 2018 - Dec 2019
         ("Junior Developer", "Fabrikam, Inc."),
     ]
     assert [job.description for job in found] == ["• Built reports", "• Fixed bugs"]
+
+
+@pytest.mark.parametrize(
+    ("header", "company"),
+    [
+        ("Staff Nurse, Children's Ward\nLakeside Hospital, Bath", "Lakeside Hospital"),
+        ("Staff Nurse, Lakeside Hospital\nBath", "Lakeside Hospital"),
+        ("Data Analyst, Grupo Azul S.A.", "Grupo Azul S.A."),
+        ("Data Analyst\nHart, Stone & Lee", "Hart, Stone & Lee"),
+        ("Data Analyst\nHart, Inc.", "Hart, Inc."),
+    ],
+)
+def test_the_employer_is_not_the_ward_or_the_city(header, company):
+    [job] = extract_profile(f"A B\nExperience\n{header}\nJan 2020 - Present\n• Did things").jobs
+    assert job.company == company
+
+
+@pytest.mark.parametrize("heading", ["Work", "Career", "Positions held"])
+def test_other_headings_for_work(heading):
+    text = f"A B\n{heading}\n\nWarehouse Worker, Contoso, May 2019 to date"
+    [job] = extract_profile(text).jobs
+    assert (job.title, job.company, job.dates.is_current) == ("Warehouse Worker", "Contoso", True)
 
 
 def test_dates_inside_a_bullet_do_not_create_a_job():
@@ -160,6 +188,16 @@ def test_job_without_dates_is_not_invented():
         ("BSc Maths, York University (Expected May 2027)", "BSc", "Maths", "York University"),
         ("Bachelor's degree, Oslo University", "Bachelor's degree", None, "Oslo University"),
         ("MBA\nLondon Business School\nGPA 3.9", "MBA", None, "London Business School"),
+        ("B.B.A. in Marketing, Ohio College", "B.B.A.", "Marketing", "Ohio College"),
+        (
+            "Bachelor of Economics, Oslo University",
+            "Bachelor of Economics",
+            None,
+            "Oslo University",
+        ),
+        ("Politecnico di Torino\nMSc in Physics", "MSc", "Physics", "Politecnico di Torino"),
+        ("Level 2 Certificate in Plumbing", "Level 2 Certificate", "Plumbing", None),
+        ("High school diploma, 2015", "High school diploma", None, None),
     ],
 )
 def test_education_layouts(section, degree, field, institution):
@@ -242,6 +280,13 @@ def test_skills_of_referees_are_ignored():
 )
 def test_names(name):
     assert extract_profile(f"{name}\nana@example.com").full_name.value == name
+
+
+@pytest.mark.parametrize("form", ["Dr.", "Prof. Dr.", "Mrs", "Mr."])
+def test_forms_of_address_are_left_out(form):
+    """They are not part of the name, and most of them reveal gender or marital status."""
+    found = extract_profile(f"{form} Ana Silva\nana@example.com").full_name
+    assert found.value == "Ana Silva"
 
 
 @pytest.mark.parametrize(

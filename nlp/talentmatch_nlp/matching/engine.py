@@ -22,7 +22,7 @@ from talentmatch_nlp.matching.texts import job_chunks, resume_chunks
 from talentmatch_nlp.matching.tfidf import TfidfDetail, compare_words
 
 # Raise the number whenever a change can alter scores, so older results are known to be out of date.
-ENGINE_VERSION = f"1/{MODEL_NAME.rsplit('/', 1)[-1]}@{MODEL_REVISION[:7]}"
+ENGINE_VERSION = f"2/{MODEL_NAME.rsplit('/', 1)[-1]}@{MODEL_REVISION[:7]}"
 
 ComponentName = Literal["skills", "semantic", "experience", "tfidf"]
 Confidence = Literal["high", "medium", "low"]

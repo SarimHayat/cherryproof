@@ -22,11 +22,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const end = useCallback(() => {
-    // Remove cached data, so the next person on this computer cannot see it.
-    queryClient.clear();
-    setState({ status: "signed-out" });
-  }, [queryClient]);
+  const end = useCallback(
+    (notice?: string) => {
+      // Remove cached data, so the next person on this computer cannot see it.
+      queryClient.clear();
+      setState({ status: "signed-out", notice });
+    },
+    [queryClient],
+  );
 
   useEffect(() => {
     api.setSessionEndHandler(end);
@@ -47,6 +50,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         await api.logout();
         end();
+      },
+      rename: async (fullName) => {
+        const user = await api.rename(fullName);
+        setState({ status: "signed-in", user });
+        return user.full_name;
+      },
+      deleteAccount: async (password) => {
+        await api.deleteAccount(password);
+        end("Your account and all its data are deleted.");
       },
       retry: () => {
         setState({ status: "loading" });

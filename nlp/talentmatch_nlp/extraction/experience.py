@@ -12,7 +12,15 @@ from talentmatch_nlp.extraction.lines import (
 )
 from talentmatch_nlp.extraction.records import Confidence, Job
 
-_COMPANY_SUFFIX = re.compile(r"(?i)\b(?:inc|ltd|llc|plc|corp|gmbh|co)\.?$")
+_COMPANY_SUFFIX = re.compile(
+    r"(?i)\b(?:inc|ltd|llc|llp|plc|corp|gmbh|co|pty|pte|s\.a|s\.l|s\.r\.l|b\.v|n\.v|a\.g)\.?$"
+)
+_ORGANISATION = re.compile(
+    r"(?i)\b(?:hospital|clinic|infirmary|(?:nursing|care) home|university|college|school|council"
+    r"|bank|company|group|agency|department|ministry|institute|foundation)\b"
+)
+_ONE_CITY = re.compile(r"[^\W\d_][^\W\d_'’-]*(?: [^\W\d_][^\W\d_'’-]*)?")
+_ASIDE = re.compile(r"\s*\([^()]*\)?$")
 
 
 def find_jobs(lines: list[str]) -> list[Job]:
@@ -110,11 +118,29 @@ def _title_and_company(parts: list[str]) -> tuple[str | None, str | None, bool]:
     return None, parts[0] if parts else None, False
 
 
+def _employer(header: list[str], title: str | None, company: str | None) -> str | None:
+    """The employer's name without the city or a description behind it."""
+    if company and not _ORGANISATION.search(company):
+        # "Staff Nurse, Surgical Ward" above "Riverside Hospital": the ward is not the employer.
+        others = [line for line in header if title is None or title not in line]
+        named = (part for part in _header_parts(others) if _ORGANISATION.search(part))
+        company = next(named, company)
+    if not company:
+        return None
+    company = _ASIDE.sub("", company) or company
+    name, comma, place = company.rpartition(", ")
+    is_city = _ONE_CITY.fullmatch(place) and place[0].isupper()
+    if comma and is_city and not _COMPANY_SUFFIX.search(place) and not _ORGANISATION.search(place):
+        return name
+    return company
+
+
 def _job(header: list[str], body: list[str]) -> Job:
     text = "\n".join(header)
     match = RANGE.search(text)
     dates = parse_range(match) if match else None
     title, company, recognised = _title_and_company(_header_parts(header))
+    company = _employer(header, title, company)
     confidence: Confidence = "low"
     if recognised and dates:
         confidence = "high" if company and dates.precision == "month" else "medium"

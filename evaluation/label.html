@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label resumes for jobs</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: dark;
+    --canvas: #0a1230; --panel: #101b42; --line: #2b3a70; --control: #6577b5;
+    --ink: #e9edfb; --muted: #a7b3d6; --job: #5b9dff; --candidate: #ab8dff; --action: #2a62ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100dvh; display: flex; flex-direction: column;
+    background: var(--canvas); color: var(--ink);
+    font: 16px/1.55 system-ui, "Segoe UI", sans-serif;
+  }
+  header, footer { padding: 12px 24px; }
+  header { display: flex; align-items: center; gap: 20px; }
+  h1 { font-size: 16px; font-weight: 600; margin: 0; }
+  progress { flex: 1; height: 6px; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: var(--line); }
+  progress::-webkit-progress-bar { background: var(--line); }
+  progress::-webkit-progress-value { background: var(--job); }
+  progress::-moz-progress-bar { background: var(--job); }
+  #count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  #pair { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 24px; }
+  section { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  section h2 { font-size: 14px; font-weight: 600; margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+  #job-side h2 { color: var(--job); }
+  #resume-side h2 { color: var(--candidate); }
+  .text { overflow: auto; padding: 16px 20px; white-space: pre-wrap; margin: 0; flex: 1; font: inherit; }
+  footer { display: grid; gap: 10px; }
+  #question { margin: 0; }
+  #choices { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 10px; }
+  button {
+    font: inherit; text-align: left; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--control); border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--job); }
+  button[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, .text:focus-visible { outline: 3px solid var(--job); outline-offset: 2px; }
+  button strong { display: block; }
+  button span { color: var(--muted); font-size: 14px; }
+  button[aria-pressed="true"] span { color: #fff; }
+  #message { margin: 0; min-height: 1.5em; color: #f5c26b; }
+  #done h2 { font-size: 20px; margin: 0; }
+  #done { max-width: 60ch; margin: auto; padding: 24px; }
+  code { background: var(--panel); padding: 2px 6px; border-radius: 5px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) {
+    body { height: auto; }
+    header, footer { padding: 12px 16px; }
+    header { flex-wrap: wrap; }
+    #pair { grid-template-columns: 1fr; padding: 0 16px; }
+    #choices { grid-template-columns: 1fr 1fr; }
+    #back { grid-column: 1 / -1; }
+    footer { position: sticky; bottom: 0; background: var(--canvas); }
+    button span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Label resumes for jobs</h1>
+  <progress id="bar" aria-label="Pairs labelled"></progress>
+  <span id="count"></span>
+</header>
+<main id="pair">
+  <section id="job-side" aria-labelledby="job-title"><h2 id="job-title">The job</h2><pre class="text" id="job" tabindex="0"></pre></section>
+  <section id="resume-side" aria-labelledby="resume-title"><h2 id="resume-title">The resume</h2><pre class="text" id="resume" tabindex="0"></pre></section>
+</main>
+<footer id="answers">
+  <p id="question">How well does this resume fit the job? Decide from the text alone. Press 0, 1, 2 or 3, or the left arrow to go back.</p>
+  <div id="choices">
+    <button id="back">Back</button>
+    <button data-label="0"><strong>0 Not suitable</strong><span>Does something else</span></button>
+    <button data-label="1"><strong>1 Weak</strong><span>Some related skills, key requirements missing</span></button>
+    <button data-label="2"><strong>2 Good</strong><span>Meets most requirements, worth an interview</span></button>
+    <button data-label="3"><strong>3 Strong</strong><span>Meets nearly all requirements</span></button>
+  </div>
+  <p id="message" role="status"></p>
+</footer>
+<main id="done" hidden>
+  <h2>All pairs are labelled</h2>
+  <p>Your answers are in <code>evaluation/labels.csv</code>. You can close this page and stop the program in the terminal.</p>
+  <p>To see the results, run <code>uv run --group evaluation python evaluation/run.py</code> and open <code>evaluation/report.md</code>.</p>
+  <button id="review">Go back to the last pair</button>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+  const { order, labels, jobs, resumes } = JSON.parse(document.getElementById("data").textContent);
+  const show = (id) => document.getElementById(id);
+  const choices = [...document.querySelectorAll("[data-label]")];
+  const next = () => labels.indexOf(null);
+  let position = next() < 0 ? order.length : next();
+  let saving = false;
+
+  function draw() {
+    const finished = position >= order.length;
+    for (const id of ["pair", "answers"]) show(id).hidden = finished;
+    show("done").hidden = !finished;
+    const labelled = labels.filter((label) => label !== null).length;
+    show("bar").max = order.length;
+    show("bar").value = labelled;
+    show("count").textContent = `${labelled} of ${order.length} labelled`;
+    if (finished) return;
+    const [round, job, resume] = order[position];
+    const jobPane = show("job");
+    if (jobPane.dataset.number !== job) {
+      jobPane.dataset.number = job;
+      jobPane.textContent = jobs[job];
+      jobPane.scrollTop = 0;
+    }
+    show("resume").textContent = resumes[resume];
+    show("resume").scrollTop = 0;
+    show("back").disabled = position === 0;
+    show("message").textContent = round === 2
+      ? "This pair is shown again to see how consistent the labels are. Judge it as if it were new."
+      : "";
+    for (const button of choices) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.label) === labels[position]));
+    }
+  }
+
+  async function answer(label) {
+    if (saving || position >= order.length) return;
+    saving = true;
+    try {
+      const reply = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ position, label }),
+      });
+      if (!reply.ok) throw new Error();
+      labels[position] = label;
+      position += 1;
+      if (position >= order.length && next() >= 0) position = next();
+      draw();
+    } catch {
+      show("message").textContent = "This answer was not saved. Check that the program is still running in the terminal, then try again.";
+    } finally {
+      saving = false;
+    }
+  }
+
+  function back() {
+    if (position > 0) { position -= 1; draw(); }
+  }
+
+  for (const button of choices) button.addEventListener("click", () => answer(Number(button.dataset.label)));
+  show("back").addEventListener("click", back);
+  show("review").addEventListener("click", back);
+  document.addEventListener("keydown", (event) => {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (/^[0-3]$/.test(event.key)) answer(Number(event.key));
+    if (event.key === "ArrowLeft") back();
+  });
+  draw();
+</script>
+</body>
+</html>

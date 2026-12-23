@@ -14,15 +14,16 @@ _MONTH = (
     r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
 )
 _YEAR = r"(?:19[5-9]\d|20\d\d)"
+_SEASON = r"(?:spring|summer|autumn|fall|winter)"
 _POINT = (
-    rf"(?:{_MONTH},?\s*(?:{_YEAR}|['’]\d\d)|(?:0?[1-9]|1[0-2])\s?[/.]\s?{_YEAR}"
+    rf"(?:{_SEASON}\s+{_YEAR}|{_MONTH},?\s*(?:{_YEAR}|['’]\d\d)|(?:0?[1-9]|1[0-2])\s?[/.]\s?{_YEAR}"
     rf"|{_YEAR}[-/.](?:0[1-9]|1[0-2])(?!\d)|{_YEAR})"
 )
-_NOW = r"(?:present|current(?:ly)?|now|ongoing|today|to date)"
+_NOW = r"(?:present|current(?:ly)?|now|ongoing|today|(?:to )?date)"
 _DASH = r"\s*(?:-|–|—|\bto\b|\buntil\b|\bthrough\b)\s*"
 RANGE = re.compile(
     rf"(?<![\w/])(?:(?P<start>{_POINT}|{_MONTH}){_DASH}(?P<end>{_POINT}|{_NOW})"
-    rf"|since\s+(?P<since>{_POINT}))(?![\w/])",
+    rf"|since\s+(?P<since>{_POINT})|(?P<season>{_SEASON}\s+{_YEAR}))(?![\w/])",
     re.IGNORECASE,
 )
 SINGLE = re.compile(rf"(?<![\w/]){_POINT}(?![\w/])", re.IGNORECASE)
@@ -40,6 +41,8 @@ class DateRange:
 
 def parse_point(text: str) -> tuple[date, Precision]:
     text = text.lower().strip()
+    if re.match(_SEASON, text):  # the months are not known
+        return date(int(text[-4:]), 1, 1), "year"
     if match := re.match(r"[a-z]+", text):
         month = _NAMES.index(match[0][:3]) + 1
         digits = re.findall(r"\d+", text)[0]
@@ -58,6 +61,9 @@ def parse_range(match: re.Match[str]) -> DateRange | None:
     if since := match["since"]:
         start, precision = parse_point(since)
         return DateRange(start, None, True, precision)
+    if season := match["season"]:  # "Summer 2024" is a whole job, such as an internship
+        start, precision = parse_point(season)
+        return DateRange(start, start, False, precision)
     is_current = re.fullmatch(_NOW, match["end"], re.IGNORECASE) is not None
     end, end_precision = (None, "month") if is_current else parse_point(match["end"])
     start_text = match["start"]

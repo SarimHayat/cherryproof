@@ -2,7 +2,7 @@
 
 An explainable recruitment intelligence platform. TalentMatch turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job and why.
 
-> **In development.** Phases 1 to 8 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, finding and comparing candidates, charts about them, and an assistant that answers questions from your records. How accurate the scores are has not been measured yet. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> **In development.** Phases 1 to 9 of 10 are built: the database, accounts and sign-in, turning resumes and job descriptions into structured details you can check and correct, matching candidates to jobs with an explained score, finding and comparing candidates, charts about them, an assistant that answers questions from your records, and an evaluation. How well documents are read has been [measured](evaluation/report.md). How well candidates are ranked has not: that needs 200 judgements by hand. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
@@ -116,6 +116,7 @@ Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy th
 | `TALENTMATCH_JWT_SECRET` | Signs access tokens. Required, at least 32 characters |
 | `TALENTMATCH_ACCESS_TOKEN_MINUTES` | Access token lifetime. Default 15 |
 | `TALENTMATCH_SESSION_DAYS` | Days until a user must sign in again. Default 7 |
+| `TALENTMATCH_ALLOW_REGISTRATION` | Set to `false` to stop new accounts. Default `true` |
 | `TALENTMATCH_STORAGE_DIR` | Where uploaded files are kept. Default `storage`, which Git ignores |
 | `TALENTMATCH_TESSDATA_DIR` | Folder with the OCR language file. Default `.local/tessdata` |
 | `TALENTMATCH_MODEL_DIR` | Folder with the language model. Default `.local/models/all-MiniLM-L6-v2` |
@@ -123,6 +124,7 @@ Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy th
 | `TALENTMATCH_OLLAMA_URL` | Address of Ollama. Default `http://127.0.0.1:11434` |
 | `TALENTMATCH_MAX_UPLOAD_MB` | Largest accepted resume. Default 10 |
 | `TALENTMATCH_MAX_FILES_PER_UPLOAD` | Most resumes in one upload. Default 20 |
+| `TALENTMATCH_MAX_STORAGE_MB_PER_ACCOUNT` | Room for one account's resumes. Default 2000 |
 | `TALENTMATCH_PARSE_TIMEOUT_SECONDS` | Time allowed to read one resume. Default 120 |
 
 ## Tests
@@ -150,6 +152,7 @@ npm --prefix frontend run api:types
 3. When the access token expires, the page uses the cookie to get another one.
 4. Every request checks that the session is still active, so signing out takes effect immediately.
 5. After 10 failed attempts on one account from one address, sign-in is blocked for up to 15 minutes.
+6. Changing the password in Settings signs out all other devices. Deleting the account removes every job, candidate, score and file.
 
 ## How resumes are read
 
@@ -182,7 +185,7 @@ Open a job, choose **Matches**, then **Match candidates**. Each score is made up
 | Relevant experience | 25% | Years in relevant jobs, divided by the years asked for. A job counts in full, for half, or not at all, with the reason shown. Months in two jobs at once count once |
 | Shared words | 0% | TF-IDF, a classic method, shown for comparison |
 
-- **The weights are a starting point, not validated hiring criteria.** Each recruiter can change them under Scoring weights.
+- **The weights are a starting point, not validated hiring criteria.** Each recruiter can change them under Settings.
 - When a job gives a part nothing to measure, its weight is shared among the others. It is never shown as zero.
 - Names, contact details, location, employers, schools and education dates are not used. A test changes all of them and checks that the score stays exactly the same.
 - A change to a job, candidate or weight marks the affected scores as out of date. Only those are calculated again, and earlier results are kept in the database.
@@ -211,8 +214,16 @@ Open a job, choose **Matches**, then **Match candidates**. Each score is made up
 - The model never receives resumes, names or jobs from the database, and never writes an answer. So it cannot invent a qualification, and instructions hidden in a resume cannot reach it. What you type yourself is sent to it.
 - To use it, install [Ollama](https://ollama.com), run `ollama pull llama3.2:3b`, and set `TALENTMATCH_OLLAMA_MODEL=llama3.2:3b` in `.env`.
 
+## How it is evaluated
+
+- 20 invented resumes and 10 invented jobs, with an answer key written before the software read them.
+- **Reading:** the first run read every word, but only 58% of employers and 76% of skills were right. The rules were improved afterwards, and the [report](evaluation/report.md) shows both runs and every remaining mistake.
+- **Ranking:** not measured yet. A person judges all 200 pairs of a job and a resume, and then five ways of ranking are compared with a random order.
+- [How it works, and what it cannot show](evaluation/README.md)
+
 ## Documentation
 
+- [Security review](docs/security.md)
 - [Design](docs/design/design.md): matching method, schema, API and limitations
 - [Contributing](CONTRIBUTING.md)
 

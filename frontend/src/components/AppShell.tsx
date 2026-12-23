@@ -6,7 +6,7 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
-  SlidersHorizontal,
+  Settings,
   Users,
   X,
 } from "lucide-react";
@@ -25,7 +25,7 @@ const pages = [
   { to: "/resumes", label: "Resumes", icon: FileUp },
   { to: "/analytics", label: "Analytics", icon: ChartColumn },
   { to: "/assistant", label: "Assistant", icon: MessageSquareText },
-  { to: "/settings/scoring", label: "Scoring weights", icon: SlidersHorizontal },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function AppShell() {

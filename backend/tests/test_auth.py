@@ -6,8 +6,12 @@ import pytest
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
 from app.core.security import create_access_token, hash_token
-from app.models import AuditLog, RefreshToken, User
+from app.models import AuditLog, RefreshToken, Skill, User
+from app.models.base import Base
 from sqlalchemy import func, select
+from talentmatch_nlp import samples
+
+from .helpers import add_candidate, open_job, run, sign_in, upload
 
 EMAIL, PASSWORD = "ana@example.com", "correct horse battery"
 COOKIE = "talentmatch_session"
@@ -249,3 +253,117 @@ def test_account_events_are_audited(client, db):
         "user.logged_out",
         "user.logged_in",
     }
+
+
+# Abuse
+
+
+def test_new_accounts_from_one_address_are_limited(client):
+    for number in range(20):
+        register(client, email=f"user{number % 2}@example.com")  # failed attempts count too
+    blocked = register(client, email="one-more@example.com")
+    assert blocked.status_code == 429
+    assert int(blocked.headers["Retry-After"]) > 0
+    assert login(client, email="user0@example.com").status_code == 200
+
+
+def test_registration_can_be_closed(client, monkeypatch):
+    register(client)
+    monkeypatch.setattr(get_settings(), "allow_registration", False)
+    refused = register(client, email="ben@example.com")
+    assert (refused.status_code, refused.json()["detail"]) == (
+        403,
+        "New accounts are not accepted here.",
+    )
+    assert login(client).status_code == 200
+
+
+# Account settings
+
+
+def post(client, headers, path, **body):
+    return client.post(f"/api/v1/auth/{path}", headers=headers, json=body)
+
+
+def test_changing_the_name(client, ana):
+    url = "/api/v1/auth/me"
+    assert (
+        client.patch(url, headers=ana, json={"full_name": " Ana Reis "}).json()["full_name"]
+        == "Ana Reis"
+    )
+    assert client.get(url, headers=ana).json()["full_name"] == "Ana Reis"
+    assert client.patch(url, headers=ana, json={"full_name": " "}).status_code == 422
+    assert client.patch(url, json={"full_name": "Eve"}).status_code == 401
+
+
+def test_changing_the_password_ends_other_sessions(client, ana):
+    client.cookies.clear()
+    other = {"Authorization": f"Bearer {login(client).json()['access_token']}"}
+    ben = sign_in(client, "ben@example.com")
+    new = "a much better password"
+    changed = post(client, ana, "password", current_password=PASSWORD, new_password=new)
+    assert changed.status_code == 204
+    assert client.get("/api/v1/auth/me", headers=ana).status_code == 200
+    assert client.get("/api/v1/auth/me", headers=other).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=ben).status_code == 200
+    assert login(client).status_code == 401
+    assert login(client, password=new).status_code == 200
+
+
+def test_the_current_password_is_needed_for_serious_changes(client, ana):
+    new = {"new_password": "a much better password"}
+    assert post(client, ana, "password", current_password="wrong", **new).status_code == 403
+    assert post(client, ana, "delete-account", password="wrong").status_code == 403
+    assert post(client, {}, "delete-account", password=PASSWORD).status_code == 401
+    short = post(client, ana, "password", current_password=PASSWORD, new_password="short")
+    assert short.status_code == 422
+    assert login(client).status_code == 200
+
+
+def test_guessing_the_current_password_is_slowed_down(client, ana):
+    for _ in range(10):
+        assert post(client, ana, "delete-account", password="wrong").status_code == 403
+    assert post(client, ana, "delete-account", password=PASSWORD).status_code == 429
+    assert login(client).status_code == 200
+
+
+def test_deleting_an_account_removes_everything_it_owns(client, db, ana, model, storage_dir):
+    def rows():
+        shared = {"skills", "skill_aliases", "audit_logs"}
+        return {
+            table.name: count
+            for table in Base.metadata.sorted_tables
+            if table.name not in shared
+            and (count := db.scalar(select(func.count()).select_from(table)))
+        }
+
+    def files():
+        return [path for path in storage_dir.rglob("*") if path.is_file()]
+
+    ben = sign_in(client, "ben@example.com")
+    add_candidate(client, db, ben, samples.nurse_docx(), "cv.docx")
+    before, kept = rows(), files()
+
+    person = add_candidate(client, db, ana, samples.analyst_pdf())
+    upload(client, ana, ("scan.pdf", samples.scanned_pdf()))
+    job = open_job(client, ana)
+    url = f"/api/v1/jobs/{job['id']}/applicants"
+    client.post(url, headers=ana, json={"candidate_ids": [person["id"]]})
+    weights = {"skills": 100, "semantic": 0, "experience": 0, "tfidf": 0}
+    client.put("/api/v1/settings/scoring", headers=ana, json=weights)
+    run(client, ana, job)
+    owned = {"jobs", "embeddings", "match_results", "scoring_settings", "applications"}
+    assert owned <= rows().keys()
+    assert len(files()) == 3
+
+    assert post(client, ana, "delete-account", password=PASSWORD).status_code == 204
+    db.expire_all()
+    assert rows() == before | {"users": 1, "refresh_tokens": 1}  # only what belongs to Ben
+    assert files() == kept
+    assert client.get("/api/v1/auth/me", headers=ana).status_code == 401
+    assert login(client).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=ben).status_code == 200
+    # What happened stays on record, without saying who it was.
+    log = db.scalars(select(AuditLog).where(AuditLog.action == "user.deleted")).one()
+    assert log.user_id is None
+    assert db.scalar(select(func.count()).select_from(Skill)) > 0

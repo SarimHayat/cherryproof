@@ -1,8 +1,9 @@
 """Accounts and sessions. Knows nothing about HTTP."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -14,8 +15,8 @@ from app.core.security import (
     new_session_token,
     verify_password,
 )
-from app.models import RefreshToken, User
-from app.services import audit
+from app.models import RefreshToken, Resume, User
+from app.services import audit, storage
 
 
 class EmailTakenError(Exception):
@@ -88,3 +89,35 @@ def close_session(db: Session, token: str) -> None:
         session.revoked_at = datetime.now(UTC)
         audit.record(db, user.id, "user.logged_out", user.id)
         db.commit()
+
+
+def rename(db: Session, user: User, full_name: str) -> None:
+    user.full_name = full_name
+    audit.record(db, user.id, "user.renamed", user.id)
+    db.commit()
+
+
+def change_password(db: Session, user: User, password: str, session_id: uuid.UUID) -> None:
+    """Also ends every other session, in case someone else knew the old password."""
+    user.password_hash = hash_password(password)
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user.id, RefreshToken.id != session_id, *_active())
+        .values(revoked_at=datetime.now(UTC))
+    )
+    audit.record(db, user.id, "user.password_changed", user.id)
+    db.commit()
+
+
+def delete_account(db: Session, user: User) -> None:
+    """Remove the account with all its jobs, candidates, scores and files. There is no way back."""
+    user_id = user.id
+    # Uploads that arrive at this moment wait here and then fail, so no file is left behind.
+    db.execute(select(User.id).where(User.id == user_id).with_for_update())
+    keys = db.scalars(select(Resume.storage_key).where(Resume.owner_id == user_id)).all()
+    audit.record(db, user_id, "user.deleted", user_id)
+    db.flush()
+    db.execute(delete(User).where(User.id == user_id))  # the database removes everything it owns
+    db.commit()
+    for key in keys:
+        storage.delete(key)

@@ -53,9 +53,10 @@ class JobProfile:
 _HEADINGS = (
     ("preferred", r"(?:preferred|desired|desirable|additional|bonus|optional)(?: \w+){0,3}"
                   r"|(?:nice|good) to haves?|nice-to-haves?|bonus(?: points)?(?: if you(?: have)?)?"
+                  r"|(?:it |it would |what )?(?:helps?|would help)(?: if you(?: \w+){0,2})?|(?:big )?pluses"
                   r"|(?:it's |it is )?(?:a )?plus(?:es)?(?: if you have)?|extra credit"),
     ("responsibilities", r"(?:(?:key|main|core|primary|your|job|role|the) )*"
-                         r"(?:responsibilities|duties|accountabilities)(?: and duties)?"
+                         r"(?:responsibilities|duties|accountabilities|tasks)(?: and duties)?"
                          r"|(?:the )?roles? and responsibilities|duties and responsibilities"
                          r"|what (?:you'll|you will|you'll be|you will be) (?:do|doing|work(?:ing)? on)"
                          r"|what you do|your (?:role|impact|mission)|(?:about )?the (?:role|job|position)"
@@ -68,7 +69,8 @@ _HEADINGS = (
                  r"|education|knowledge)"
                  r"(?:(?: and |, )(?:requirements?|qualifications?|skills?|competencies|experience"
                  r"|abilities|knowledge|education))*(?: required| needed)?"
-                 r"|must[ -]haves?|(?:what |who )?(?:we're|we are) looking for|who you are|about you"
+                 r"|must[ -]haves?|essentials?|your (?:profile|background|strengths)|you(?:'ll| will)? bring"
+                 r"|(?:what )?we (?:expect|ask for|need)(?: from you)?|(?:what |who )?(?:we're|we are) looking for|who you are|about you"
                  r"|what (?:you'll|you will|you) (?:need|bring|have)(?: to (?:succeed|have))?"
                  r"|you(?: should)? have|what we(?: expect| need|'re looking for)|(?:the )?ideal candidate"
                  r"|you(?:'ll| will| might| may| could| would)? (?:might |may )?be a (?:good |great |strong )?fit(?: if)?(?: you)?"

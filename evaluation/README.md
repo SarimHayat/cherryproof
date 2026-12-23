@@ -2,7 +2,16 @@
 
 This folder holds a small benchmark, the rules for measuring with it, and the results.
 
-The documents, the answer key and the rules on this page were written and committed **before** the software was run on them. The Git history shows this. Results are in [report.md](report.md) once they exist.
+The documents, the answer key and the rules on this page were written and committed **before** the software was run on them. The Git history shows this. Results are in [report.md](report.md).
+
+## Run it yourself
+
+```
+uv run python evaluation/label.py                       # judge the pairs, saved after every answer
+uv run --group evaluation python evaluation/run.py      # measure, and write the report and charts
+```
+
+`first_run.json` keeps the results of the very first run. The report compares later runs with it, because the rules were improved after their first mistakes on these documents were known.
 
 ## The benchmark
 
@@ -42,6 +51,12 @@ Every person and company is invented. Resumes are turned into real files before 
 - The weights are not tuned on this benchmark. With 10 jobs that would mostly fit chance.
 
 After the 200 pairs, 20 of them are shown again. This measures how consistent the labels are (agreement, and weighted kappa).
+
+## Added after the rules were fixed
+
+- The report also compares the combined score with each other strategy job by job (the difference in NDCG@5, with an interval). This was added before any pair was labelled.
+- The intervals were checked with 749 random labellings. No strategy gained an advantage from the method, but with 10 jobs 11% of the 95% intervals missed the true value, where 5% would be expected. They are somewhat too narrow.
+- After the first run, the rules for reading documents were improved: more headings, "to date" and seasons in dates, company endings such as S.A., cities and descriptions behind an employer, more degrees, British spellings, and about 80 more skills. The answer key was not changed.
 
 ## Limits that are known in advance
 

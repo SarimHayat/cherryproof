@@ -113,7 +113,9 @@ def _ranking(ranking: dict | None, done: int, wanted: int) -> list[str]:
         ),
         "### Is the combined score better?",
         "The difference in NDCG@5, job by job. When the interval includes 0, this benchmark cannot"
-        " tell the two apart.",
+        " tell the two apart. With only 10 jobs the intervals are too narrow: in a check with 749"
+        " random labellings, 11% of them missed the true value instead of 5%. Read a small"
+        " difference as a hint.",
         table(
             ["Combined score compared with", "Difference", "Conclusion"],
             [

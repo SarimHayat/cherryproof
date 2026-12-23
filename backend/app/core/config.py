@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(min_length=32)
     access_token_minutes: int = Field(default=15, ge=1, le=60)
     session_days: int = Field(default=7, ge=1, le=90)
+    # Set to false once everyone who needs an account has one.
+    allow_registration: bool = True
     # Uploaded resumes. Never put this inside a folder that a web server publishes.
     storage_dir: Path = REPO_ROOT / "storage"
     # Tesseract language data. Without it, scanned resumes are flagged instead of read.
@@ -35,6 +37,8 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
     max_upload_mb: int = Field(default=10, ge=1, le=50)
     max_files_per_upload: int = Field(default=20, ge=1, le=100)
+    # Keeps one account from filling the disk.
+    max_storage_mb_per_account: int = Field(default=2000, ge=1)
     parse_timeout_seconds: int = Field(default=120, ge=5, le=600)
 
 

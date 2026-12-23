@@ -21,7 +21,8 @@
     {"name": "Spring Boot", "aliases": ["Spring Framework"]},
     {"name": ".NET", "aliases": ["ASP.NET", "dotnet", ".NET Core"]}, "Laravel",
     {"name": "Ruby on Rails", "aliases": ["Rails"]}, {"name": "Tailwind CSS", "aliases": ["TailwindCSS"]},
-    "Bootstrap", "jQuery", {"name": "Flutter", "exact": true}, "GraphQL",
+    "Bootstrap", "jQuery", {"name": "Redux", "exact": true}, {"name": "Hibernate", "exact": true},
+    "gRPC", {"name": "Webpack"}, {"name": "Symfony"}, {"name": "Android Development"}, {"name": "iOS Development"}, {"name": "Flutter", "exact": true}, "GraphQL",
     {"name": "REST APIs", "aliases": ["REST API", "RESTful API", "RESTful APIs"]}
   ],
   "data and machine learning": [
@@ -33,14 +34,18 @@
     {"name": "Statistics", "aliases": ["Statistical analysis", "Statistical modeling", "Statistical modelling"]},
     {"name": "A/B Testing", "aliases": ["AB testing", "Split testing"]},
     "Data Analysis", {"name": "Data Visualization", "aliases": ["Data visualisation"]},
-    "Data Modeling", "Data Warehousing", "Data Cleaning", {"name": "ETL", "aliases": ["ELT"]},
+    {"name": "Data Modeling", "aliases": ["Data modelling"]}, "Data Warehousing", "Data Cleaning", {"name": "ETL", "aliases": ["ELT"]},
     {"name": "Time Series Analysis", "aliases": ["Time series forecasting"]},
     {"name": "Apache Spark", "aliases": ["PySpark", "Spark"], "exact": true},
     {"name": "Hadoop", "aliases": ["Apache Hadoop"]}, {"name": "Apache Kafka", "aliases": ["Kafka"]},
     {"name": "Apache Airflow", "aliases": ["Airflow"]}, {"name": "dbt", "exact": true},
     {"name": "Power BI", "aliases": ["PowerBI"]}, {"name": "Tableau"}, {"name": "Looker"},
     {"name": "Microsoft Excel", "aliases": ["Excel", "MS Excel", "Advanced Excel"], "exact": true},
-    {"name": "Google Analytics", "aliases": ["GA4"]}, {"name": "SPSS"}, {"name": "Jupyter"}
+    {"name": "Google Analytics", "aliases": ["GA4"]}, {"name": "SPSS"}, {"name": "Jupyter"},
+    {"name": "Business Intelligence"}, {"name": "DAX", "exact": true}, "Power Query",
+    {"name": "Qlik", "aliases": ["QlikView", "Qlik Sense"]}, "SSIS", "SSRS", "MLflow",
+    {"name": "MLOps"}, "OpenCV", {"name": "Hugging Face"}, "LangChain", "Data Engineering",
+    "Data Science", {"name": "Data Governance"}, {"name": "Google Sheets"}, {"name": "Stata", "exact": true}
   ],
   "database": [
     {"name": "PostgreSQL", "aliases": ["Postgres"]}, "MySQL", "SQLite", "MongoDB", "Redis",
@@ -56,11 +61,22 @@
     "Docker", {"name": "Kubernetes", "aliases": ["K8s"]}, "Terraform", {"name": "Ansible"},
     "Jenkins", "GitHub Actions", "GitLab CI",
     {"name": "CI/CD", "aliases": ["Continuous integration", "Continuous delivery", "Continuous deployment"]},
-    "Git", "GitHub", "GitLab", "Linux", {"name": "Nginx"}, "Microservices", "DevOps"
+    "Git", "GitHub", "GitLab", "Linux", {"name": "Nginx"}, "Microservices", "DevOps",
+    {"name": "Helm", "exact": true}, {"name": "Prometheus", "exact": true}, "Grafana", "Datadog",
+    {"name": "Splunk"}, "CircleCI", {"name": "Pulumi"}, "RabbitMQ", "Windows Server", "Active Directory",
+    {"name": "Computer Networking", "aliases": ["Network administration"]}, "VMware",
+    {"name": "Cybersecurity", "aliases": ["Cyber security", "Information security"]}
   ],
   "testing and tools": [
     {"name": "Unit Testing", "aliases": ["Unit tests"]}, "Test Automation", "Selenium", "Cypress",
-    "Pytest", "JUnit", "Jest", "Jira", "Confluence", "Figma",
+    "Pytest", "JUnit", "Jest", "Mockito", "Playwright", "Postman", {"name": "Maven", "exact": true},
+    {"name": "Gradle", "exact": true}, "Jira", "Confluence", "Trello", {"name": "Miro", "exact": true},
+    {"name": "Notion", "exact": true}, "Figma",
+    {"name": "Adobe Illustrator"}, {"name": "InDesign", "aliases": ["Adobe InDesign"]},
+    {"name": "Microsoft PowerPoint", "aliases": ["PowerPoint", "MS PowerPoint"]},
+    {"name": "Microsoft Project", "aliases": ["MS Project"]}, "Primavera P6", "SolidWorks", "Revit",
+    "WordPress", "Shopify", "Mailchimp", {"name": "Xero", "exact": true}, "LaTeX",
+    {"name": "Bloomberg Terminal"},
     {"name": "Adobe Photoshop", "aliases": ["Photoshop"]}, {"name": "AutoCAD"}, "Salesforce",
     {"name": "SAP", "exact": true}, "HubSpot", "QuickBooks"
   ],
@@ -71,16 +87,23 @@
     {"name": "Leadership", "aliases": ["Team leadership"]}, {"name": "Teamwork", "aliases": ["Team work"]},
     {"name": "Problem Solving"}, "Critical Thinking", "Time Management", "Negotiation",
     {"name": "Public Speaking", "aliases": ["Presentation skills"]}, "Mentoring", "Budgeting",
-    "Forecasting", "Risk Management", "Change Management", "Business Analysis",
+    "Forecasting", "Risk Management", {"name": "PRINCE2"}, {"name": "Lean Six Sigma", "aliases": ["Six Sigma"]},
+    {"name": "Contract Negotiation"}, {"name": "Product Roadmaps", "aliases": ["Roadmapping", "Product roadmap"]}, "Change Management", "Business Analysis",
     "Requirements Gathering", "Customer Service", {"name": "Account Management"},
     "Technical Writing", {"name": "UX Design", "aliases": ["User experience design", "UX"]},
-    {"name": "UI Design", "aliases": ["User interface design"]}, "User Research"
+    {"name": "UI Design", "aliases": ["User interface design"]}, "User Research",
+    {"name": "Accessibility", "aliases": ["Web accessibility", "WCAG"]}, "Prototyping", "Wireframing"
   ],
   "business and healthcare": [
-    "Recruitment", "Financial Analysis", "Financial Modeling", "Accounting", "Bookkeeping", "Auditing",
+    "Recruitment", "Financial Analysis", {"name": "Financial Modeling", "aliases": ["Financial modelling"]}, "Variance Analysis",
+    {"name": "IFRS"}, {"name": "GAAP", "aliases": ["US GAAP"]}, "Payroll", "Tax Preparation", "Accounting", "Bookkeeping", "Auditing",
     {"name": "SEO", "aliases": ["Search engine optimization", "Search engine optimisation"]},
-    "Digital Marketing", "Content Marketing", "Social Media Marketing", "Market Research",
-    "Supply Chain Management", "Procurement", "Quality Assurance", "Patient Care", "Triage",
+    "Digital Marketing", "Content Marketing", "Social Media Marketing", "Email Marketing", "Copywriting",
+    {"name": "Google Ads", "aliases": ["Google AdWords"]}, {"name": "Meta Ads", "aliases": ["Facebook Ads"]},
+    {"name": "Customer Relationship Management", "aliases": ["CRM"]}, "Market Research",
+    "Supply Chain Management", "Procurement", "Quality Assurance", "Patient Care", "Triage", "Wound Care", "Infection Control", "Phlebotomy", "Medication Administration",
+    {"name": "IV Therapy", "aliases": ["Intravenous therapy"]}, "Care Planning", {"name": "Manual Handling"},
+    {"name": "Basic Life Support", "aliases": ["BLS"]}, {"name": "First Aid"}, "Safeguarding",
     {"name": "Electronic Health Records", "aliases": ["EHR", "EMR"]}
   ]
 }

@@ -19,15 +19,31 @@ def _clean_email(value: object) -> object:
 Email = Annotated[EmailStr, BeforeValidator(_clean_email)]
 
 
+# Length matters more than forced symbols. The maximum stops oversized hashing work.
+NewPassword = Annotated[str, Field(min_length=12, max_length=128)]
+
+
 class RegisterRequest(BaseModel):
     email: Email
-    # Length matters more than forced symbols. The maximum stops oversized hashing work.
-    password: str = Field(min_length=12, max_length=128)
+    password: NewPassword
     full_name: line(200)
 
 
 class LoginRequest(BaseModel):
     email: Email
+    password: str = Field(min_length=1, max_length=128)
+
+
+class ProfileUpdate(BaseModel):
+    full_name: line(200)
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: NewPassword
+
+
+class AccountDeletion(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 

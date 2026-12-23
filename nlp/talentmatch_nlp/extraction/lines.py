@@ -15,7 +15,10 @@ TITLE_WORD = re.compile(
     r"|owner|recruiter|editor|writer|journalist|translator|strategist|planner|buyer|driver"
     r"|chef|barista|waiter|waitress|receptionist|secretary|attorney|lawyer|solicitor|paralegal"
     r"|advisor|adviser|agent|operator|mechanic|electrician|plumber|tester|fellow|partner"
-    r"|instructor|trainer|librarian|volunteer|carer|caregiver|freelancer)s?\b",
+    r"|instructor|trainer|librarian|volunteer|carer|caregiver|freelancer|worker|midwife|paramedic"
+    r"|dentist|cleaner|welder|inspector|surveyor|investigator|statistician|economist|chemist"
+    r"|biologist|physicist|psychologist|counsell?or|broker|photographer|illustrator|animator"
+    r"|copywriter|marketer)s?\b",
     re.IGNORECASE,
 )
 _PLACE_WORD = r"[^\W\d_][\w.'’-]*"

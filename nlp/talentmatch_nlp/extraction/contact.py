@@ -11,6 +11,7 @@ from talentmatch_nlp.extraction.skills import find_skills
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 PHONE = re.compile(r"(?<![\w/@.])\+?\(?\d[\d\s().-]{7,18}\d(?![\w@])")
 _LABEL = re.compile(r"(?i)^(?:full name|name|address|location|city)\s*:\s*")
+_FORM_OF_ADDRESS = re.compile(r"(?i)^(?:(?:dr|prof(?:essor)?|mrs?|ms|miss|mx)\b\.?\s*)+")
 _NOT_A_NAME = re.compile(
     r"(?i)\b(?:resume|résumé|curriculum|vitae|cv|street|road|avenue|address|phone|email|page"
     r"|confidential|university|college|school|portfolio|linkedin|github)\b"
@@ -38,6 +39,7 @@ def _name(lines: list[str]) -> Found | None:
     for line in lines[:8]:
         labelled = re.match(r"(?i)^(?:full )?name\s*:", line)
         for part in split_parts(_LABEL.sub("", line))[:1]:
+            part = _FORM_OF_ADDRESS.sub("", part)
             if labelled or _is_name(part):
                 return Found(part[:200], _evidence(line), "medium")
     return None

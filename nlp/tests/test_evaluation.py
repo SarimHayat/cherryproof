@@ -1,5 +1,9 @@
+import importlib.util
+import json
 from datetime import date
+from http.client import HTTPConnection
 from pathlib import Path
+from threading import Thread
 
 import pytest
 from talentmatch_nlp.evaluation import metrics
@@ -236,3 +240,64 @@ def test_rankings_are_judged_per_job():
     labels = {("01", "a"): 3, ("01", "b"): 0, ("02", "a"): 0, ("02", "b"): 2}
     scores = {"skills": dict(zip(labels, (0.9, 0.1, 0.9, 0.1), strict=True))}
     assert judge_rankings(scores, labels)["skills"]["MRR"] == [1, 0.5]
+
+
+# The page for labelling
+
+
+@pytest.fixture
+def labelling(tmp_path):
+    spec = importlib.util.spec_from_file_location("label", FOLDER / "label.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    server = module.Labelling(0, tmp_path / "labels.csv")
+    Thread(target=server.serve_forever, daemon=True).start()
+    yield server
+    server.shutdown()
+    server.server_close()
+
+
+def ask(server, method, body=None, **headers):
+    connection = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+    connection.request(method, "/", body, headers)
+    reply = connection.getresponse()
+    return reply.status, reply.read().decode()
+
+
+def test_the_page_shows_no_names_contact_details_or_scores(labelling):
+    status, page = ask(labelling, "GET")
+    assert status == 200
+    data = json.loads(page.split('type="application/json">')[1].split("</script>")[0])
+    assert set(data) == {"order", "labels", "jobs", "resumes"}
+    assert len(data["order"]) == 220
+    for number, person in labelling.benchmark.key["resumes"].items():
+        text = data["resumes"][number]
+        assert len(text) > 200
+        assert person["name"] not in text
+        assert "@" not in text
+
+
+def test_an_answer_is_saved_at_once(labelling):
+    kind = {"Content-Type": "application/json"}
+    assert ask(labelling, "POST", '{"position": 0, "label": 3}', **kind)[0] == 204
+    assert ask(labelling, "POST", '{"position": 0, "label": 2}', **kind)[0] == 204
+    assert read_labels(labelling.file) == {labelling.order[0]: 2}
+
+
+@pytest.mark.parametrize(
+    "body",
+    ["", "[]", "null", '{"position": 0}', '{"position": 220, "label": 1}',
+     '{"position": -1, "label": 1}', '{"position": 0, "label": 4}',
+     '{"position": 0, "label": true}'],
+)  # fmt: skip
+def test_wrong_answers_are_refused(labelling, body):
+    status, _ = ask(labelling, "POST", body, **{"Content-Type": "application/json"})
+    assert status == 400
+    assert not labelling.file.exists()
+
+
+def test_other_websites_cannot_use_the_page(labelling):
+    answer = '{"position": 0, "label": 3}'
+    assert ask(labelling, "GET", Host="evil.example")[0] == 403
+    assert ask(labelling, "POST", answer, **{"Content-Type": "text/plain"})[0] == 403
+    assert not labelling.file.exists()

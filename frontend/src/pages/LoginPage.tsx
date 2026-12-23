@@ -8,7 +8,7 @@ import { TextField } from "@/components/TextField";
 import { useSession } from "@/features/auth/session";
 
 export function LoginPage() {
-  const { signIn } = useSession();
+  const { state, signIn } = useSession();
   const location = useLocation();
   const [failure, setFailure] = useState<string>();
   const { register, handleSubmit, setError, formState } = useForm<LoginRequest>();
@@ -31,6 +31,11 @@ export function LoginPage() {
     <>
       <title>Sign in | TalentMatch</title>
       <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
+      {state.status === "signed-out" && state.notice && (
+        <p role="status" className="text-job mt-4 font-medium">
+          {state.notice}
+        </p>
+      )}
       <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         {failure && <Alert>{failure}</Alert>}
         <TextField

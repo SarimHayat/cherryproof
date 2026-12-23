@@ -111,11 +111,11 @@ def test_any_alternative_is_enough_and_other_spellings_match():
 
 
 def test_skill_outside_the_dictionary_is_searched_for_in_the_resume():
-    asked = job(needs("Wound care"), needs("Phlebotomy"))
-    text = "Ward work\n- Daily wound-care rounds\nPhlebotomyst"
+    asked = job(needs("Hair braiding"), needs("Beekeeping"))
+    text = "Salon work\n- Daily hair-braiding lessons\nBeekeepings"
     _, detail = compare_skills(asked, ResumeProfile(), text)
     assert [(check.found, check.evidence) for check in detail.checks] == [
-        ("Wound care", "- Daily wound-care rounds"),
+        ("Hair braiding", "- Daily hair-braiding lessons"),
         (None, None),
     ]
 

@@ -22,6 +22,7 @@ from app.api import (
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
+from app.core.response_headers import ResponseHeadersMiddleware
 from app.services.question_model import QuestionModel
 from app.worker.reader import HelperProcess, draw_page
 from app.worker.runner import ResumeWorker
@@ -74,8 +75,12 @@ def create_app() -> FastAPI:
         description="Scores describe relevance to a job description. "
         "They are not hiring recommendations.",
         lifespan=lifespan,
+        # The interactive pages load scripts from another website. On a public address those
+        # would run beside a signed-in user.
+        **({"docs_url": None, "redoc_url": None} if settings.environment == "production" else {}),
     )
     app.state.login_failures = RateLimiter(auth.FAILURE_WINDOW_SECONDS)
+    app.state.registrations = RateLimiter(auth.REGISTRATION_WINDOW_SECONDS)
     app.state.worker = ResumeWorker()
     app.state.page_drawer = HelperProcess(draw_page, DRAW_TIMEOUT_SECONDS)
     app.state.language_model = SentenceModel(settings.model_dir)
@@ -83,6 +88,7 @@ def create_app() -> FastAPI:
         QuestionModel(settings.ollama_url, settings.ollama_model) if settings.ollama_model else None
     )
     app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_REQUEST_BYTES)
+    app.add_middleware(ResponseHeadersMiddleware)
     app.add_exception_handler(RequestValidationError, validation_error)
     app.include_router(health.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
