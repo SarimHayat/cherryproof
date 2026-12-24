@@ -88,7 +88,7 @@ def _with_tags(job: Job, piece: Piece, spans: list[Span]) -> Job:
             best[field] = max(choices, key=lambda span: (_inside(piece, span), span.certainty))
     if not best:
         return job
-    found = {field: value(piece.text, span)[:255] for field, span in best.items()}
+    found = {field: value(piece.text, span)[:255] or None for field, span in best.items()}
     # The evidence has to show what was marked, also when that is just outside the header.
     start = min(piece.start, *(span.start for span in best.values()))
     end = max(piece.end, *(span.end for span in best.values()))

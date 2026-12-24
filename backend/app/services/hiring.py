@@ -32,7 +32,7 @@ class NotShortlistedError(Exception):
     """Only people on the shortlist have a stage and notes that can change."""
 
 
-def _shortlist(job: Job) -> Select:
+def shortlisted(job: Job) -> Select:
     """Everyone on the shortlist, with their stage and newest score if they have one."""
     same = (HiringProgress.job_id == job.id, HiringProgress.candidate_id == Candidate.id)
     scored = (MatchResult.job_id == job.id, MatchResult.candidate_id == Candidate.id)
@@ -84,12 +84,12 @@ def board(db: Session, job: Job) -> list[HiringPerson]:
         .order_by(HiringEntry.candidate_id, HiringEntry.created_at.desc())
     )
     notes = {entry.candidate_id: entry for entry in db.scalars(newest_notes)}
-    rows = db.execute(_shortlist(job)).all()
+    rows = db.execute(shortlisted(job)).all()
     return sorted((_person(row, notes.get(row[0].id)) for row in rows), key=_order)
 
 
 def detail(db: Session, job: Job, candidate_id: uuid.UUID) -> HiringDetail | None:
-    row = db.execute(_shortlist(job).where(Candidate.id == candidate_id)).one_or_none()
+    row = db.execute(shortlisted(job).where(Candidate.id == candidate_id)).one_or_none()
     if row is None:
         return None
     candidate, shortlisted_at, *_ = row

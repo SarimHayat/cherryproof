@@ -135,8 +135,8 @@ def _tagged_entries(text: str, spans: list[Span]) -> list[Education]:
         around = text[starts[position] : end].strip()
         entries.append(
             Education(
-                institution=value(text, school)[:255] if school else None,
-                degree=value(text, degree) if degree else None,
+                institution=(value(text, school)[:255] or None) if school else None,
+                degree=(value(text, degree) or None) if degree else None,
                 field_of_study=_field(text[degree.end : end]) if degree else None,
                 dates=_dates(around),
                 evidence=around.replace("\t", "  ")[:500],

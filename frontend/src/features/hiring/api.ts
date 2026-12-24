@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "@/api/client";
+import { download } from "@/api/download";
 import type { components } from "@/api/schema";
 
 type Board = components["schemas"]["HiringBoard"];
@@ -8,6 +9,7 @@ export type HiringPerson = components["schemas"]["HiringPerson"];
 export type HiringDetail = components["schemas"]["HiringDetail"];
 export type HiringEntry = components["schemas"]["HiringEntryResponse"];
 export type Stage = components["schemas"]["HiringStage"];
+export type FileKind = components["schemas"]["FileKind"];
 
 // Under "matches", because a new decision or score changes the board as well.
 const all = (jobId: string) => ["matches", "hiring", jobId];
@@ -76,5 +78,27 @@ export function useDeleteNote(jobId: string, candidateId: string) {
     mutationFn: (noteId: string) =>
       request<void>("DELETE", `${path(jobId, candidateId)}/notes/${noteId}`),
     onSettled: () => queryClient.invalidateQueries({ queryKey: all(jobId) }),
+  });
+}
+
+export interface ShareChoice {
+  kind: FileKind;
+  contact: boolean;
+  notes: boolean;
+}
+
+/** Saves the shortlist as a file. Interview times are written the way this device shows them. */
+export function useShareShortlist(job: { id: string; title: string }) {
+  return useMutation({
+    mutationFn: ({ kind, contact, notes }: ShareChoice) => {
+      const wanted = new URLSearchParams({
+        kind,
+        contact: String(contact),
+        notes: String(notes),
+        time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      const ending = kind === "pdf" ? "pdf" : "xlsx";
+      return download(`${path(job.id)}/file?${wanted}`, `Shortlist for ${job.title}.${ending}`);
+    },
   });
 }

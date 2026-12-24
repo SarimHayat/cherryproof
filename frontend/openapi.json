@@ -2703,6 +2703,141 @@
         }
       }
     },
+    "/api/v1/jobs/{job_id}/hiring/file": {
+      "get": {
+        "tags": [
+          "hiring"
+        ],
+        "summary": "Download Shortlist",
+        "description": "The shortlist as a file for the hiring manager. People who were not selected are left out.",
+        "operationId": "download_shortlist_api_v1_jobs__job_id__hiring_file_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FileKind"
+            }
+          },
+          {
+            "name": "time_zone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "For interview times, such as \"Asia/Karachi\"",
+              "default": "UTC",
+              "title": "Time Zone"
+            },
+            "description": "For interview times, such as \"Asia/Karachi\""
+          },
+          {
+            "name": "contact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "With email addresses and phone numbers",
+              "default": false,
+              "title": "Contact"
+            },
+            "description": "With email addresses and phone numbers"
+          },
+          {
+            "name": "notes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "With everything written about them",
+              "default": false,
+              "title": "Notes"
+            },
+            "description": "With everything written about them"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.cherryproof.shortlist": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/jobs/{job_id}/hiring/{candidate_id}": {
       "get": {
         "tags": [
@@ -4568,6 +4703,14 @@
           "text"
         ],
         "title": "Fact"
+      },
+      "FileKind": {
+        "type": "string",
+        "enum": [
+          "pdf",
+          "excel"
+        ],
+        "title": "FileKind"
       },
       "HTTPValidationError": {
         "properties": {

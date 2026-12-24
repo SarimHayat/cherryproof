@@ -43,3 +43,4 @@ select = ["E", "F", "I", "UP", "B", "S", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["backend/tests", "nlp/tests"]
 addopts = "--import-mode=importlib"
+markers = ["real_helper: makes the PDF in a second process, like the real app"]

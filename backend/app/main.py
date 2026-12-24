@@ -25,6 +25,7 @@ from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter
 from app.core.response_headers import ResponseHeadersMiddleware
 from app.services.question_model import QuestionModel
+from app.services.shortlist_pdf import write_pdf
 from app.worker.reader import HelperProcess, draw_page
 from app.worker.runner import ResumeWorker
 
@@ -33,6 +34,7 @@ logger = logging.getLogger(__name__)
 # Room for a full batch: 20 files of 10 MB, plus the form around them.
 MAX_REQUEST_BYTES = 210 * 1024 * 1024
 DRAW_TIMEOUT_SECONDS = 20
+PDF_TIMEOUT_SECONDS = 60
 
 
 def _warm_up(model: SentenceModel) -> None:
@@ -51,11 +53,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if settings.environment == "test":
         yield  # tests process resumes themselves, one step at a time
         app.state.page_drawer.close()
+        app.state.pdf_writer.close()
         return
     app.state.worker.start()
     Thread(target=_warm_up, args=[app.state.language_model], daemon=True).start()
     yield
     app.state.page_drawer.close()
+    app.state.pdf_writer.close()
     app.state.worker.stop()
     if app.state.question_model:
         app.state.question_model.close()
@@ -84,6 +88,7 @@ def create_app() -> FastAPI:
     app.state.registrations = RateLimiter(auth.REGISTRATION_WINDOW_SECONDS)
     app.state.worker = ResumeWorker()
     app.state.page_drawer = HelperProcess(draw_page, DRAW_TIMEOUT_SECONDS)
+    app.state.pdf_writer = HelperProcess(write_pdf, PDF_TIMEOUT_SECONDS)
     app.state.language_model = SentenceModel(settings.model_dir)
     app.state.question_model = (
         QuestionModel(settings.ollama_url, settings.ollama_model) if settings.ollama_model else None

@@ -111,4 +111,5 @@ def to_spans(
 
 
 def value(text: str, span: Span) -> str:
-    return " ".join(text[span.start : span.end].split())
+    """The marked words on one line, without the comma or dash that separated them from the rest."""
+    return " ".join(text[span.start : span.end].split()).strip(" ,;:|•·-–—")

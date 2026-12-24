@@ -49,6 +49,15 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 - Stages and notes belong to one job. If you take someone off the shortlist, they leave the board, and their stage and notes are kept for when they return. Deleting the candidate or the job deletes them.
 - Only you move people. Stages and notes never change a score.
 
+## Sharing a shortlist
+
+- On the hiring board, **Share shortlist** makes a file for the hiring manager. A PDF is easy to read and print. An Excel file can be sorted and has an empty column for comments.
+- Each person has their name, current job, stage, interview time, fit, and the required skills that are and are not in their resume. The best fit comes first.
+- "Not in the resume" does not mean that someone lacks a skill. They may not have written it down.
+- Email addresses, phone numbers and your notes are left out unless you tick them, every time you make a file. People you did not select are never in it.
+- Interview times are in the time zone of your device.
+- Cherryproof only makes the file. You decide who gets it, and changes on the board do not reach a file that was already made.
+
 ## Comparing candidates
 
 - Tick two to four candidates, choose **Compare**, and pick a job. Each row is one thing the job asks for, with the resume line that shows it.

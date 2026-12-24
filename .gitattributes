@@ -3,3 +3,4 @@
 *.bat text eol=crlf
 *.pdf binary
 *.docx binary
+*.ttf binary

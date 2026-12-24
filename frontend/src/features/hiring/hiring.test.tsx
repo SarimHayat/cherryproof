@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failure, fakeApi, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
 import type { HiringDetail, HiringEntry, HiringPerson } from "./api";
@@ -323,5 +323,97 @@ describe("one person on the board", () => {
     });
     open("/jobs/j1/hiring?person=c1");
     expect(await (await panel()).findByRole("alert")).toHaveTextContent("not on the shortlist");
+  });
+});
+
+describe("sharing the shortlist", () => {
+  let saved: { name: string; size: number }[] = [];
+  beforeEach(() => {
+    saved = [];
+    let size = 0;
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static override createObjectURL(file: Blob) {
+          size = file.size;
+          return "blob:file";
+        }
+        static override revokeObjectURL() {}
+      },
+    );
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push({ name: this.download, size });
+    });
+  });
+  const file = { "GET /jobs/j1/hiring/file": () => new Response("file") };
+  const asked = (calls: ReturnType<typeof server>) =>
+    calls
+      .filter((call) => call.endpoint.endsWith("/file"))
+      .map((call) => Object.fromEntries(new URLSearchParams(call.query)));
+  const share = async (user: ReturnType<typeof open>["user"]) => {
+    await user.click(await screen.findByRole("button", { name: "Share shortlist" }));
+    return within(screen.getByRole("dialog", { name: "Share shortlist" }));
+  };
+
+  it("makes a PDF without private details unless they are ticked", async () => {
+    const calls = server([priya, omar], file);
+    const { user } = open("/jobs/j1/hiring");
+    const dialog = await share(user);
+    expect(dialog.getByText(/about these 2 people/)).not.toHaveTextContent("left out");
+    expect(dialog.getByRole("radio", { name: /^PDF/ })).toBeChecked();
+    for (const box of dialog.getAllByRole("checkbox")) expect(box).not.toBeChecked();
+    await user.click(dialog.getByRole("button", { name: "Download PDF" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(saved).toEqual([{ name: "Shortlist for Data Analyst.pdf", size: 4 }]);
+    const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(asked(calls)).toEqual([{ kind: "pdf", contact: "false", notes: "false", time_zone }]);
+  });
+
+  it("makes an Excel file with what was ticked", async () => {
+    const calls = server([priya, omar], file);
+    const { user } = open("/jobs/j1/hiring");
+    const dialog = await share(user);
+    await user.click(dialog.getByRole("radio", { name: /^Excel/ }));
+    await user.click(dialog.getByRole("checkbox", { name: /Email addresses/ }));
+    await user.click(dialog.getByRole("checkbox", { name: "Your notes" }));
+    await user.click(dialog.getByRole("button", { name: "Download Excel" }));
+    await waitFor(() => expect(saved[0]?.name).toBe("Shortlist for Data Analyst.xlsx"));
+    expect(asked(calls)[0]).toMatchObject({ kind: "excel", contact: "true", notes: "true" });
+  });
+
+  it("counts only the people who go in the file", async () => {
+    server([priya, { ...omar, stage: "not_selected" }], file);
+    const { user } = open("/jobs/j1/hiring");
+    const dialog = await share(user);
+    expect(dialog.getByText(/about this person/)).toHaveTextContent(
+      "People you did not select are left out.",
+    );
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(saved).toEqual([]);
+  });
+
+  it("is not offered when nobody would be in the file", async () => {
+    server([{ ...priya, stage: "not_selected" }], file);
+    open("/jobs/j1/hiring");
+    expect(await screen.findByText("Not selected (1)")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Share shortlist" })).not.toBeInTheDocument();
+  });
+
+  it("stays open and says why when the file was not made", async () => {
+    let answer = () => failure(503, "Making this file took too long. Try again.");
+    server([priya], { "GET /jobs/j1/hiring/file": () => answer() });
+    const { user } = open("/jobs/j1/hiring");
+    const dialog = await share(user);
+    await user.click(dialog.getByRole("button", { name: "Download PDF" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("took too long");
+    answer = () => new Response("");
+    await user.click(dialog.getByRole("button", { name: "Download PDF" }));
+    await waitFor(() =>
+      expect(dialog.getByRole("alert")).toHaveTextContent("A download manager on this computer"),
+    );
+    expect(saved).toEqual([]);
   });
 });

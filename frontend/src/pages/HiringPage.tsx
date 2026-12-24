@@ -1,12 +1,14 @@
 import { type DragEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Alert } from "@/components/Alert";
+import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { SidePanel } from "@/components/SidePanel";
 import { type HiringPerson, type Stage, useBoard, useChangeProgress } from "@/features/hiring/api";
 import { PersonCard } from "@/features/hiring/PersonCard";
 import { PersonPanel } from "@/features/hiring/PersonPanel";
+import { ShareDialog } from "@/features/hiring/ShareDialog";
 import { COLUMNS, STAGES } from "@/features/hiring/stages";
 import type { Job } from "@/features/jobs/api";
 import { JobLoader } from "@/features/jobs/JobLoader";
@@ -25,6 +27,7 @@ function Hiring({ job }: { job: Job }) {
   const change = useChangeProgress(job.id);
   // Notes that were started and not saved, by candidate.
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [sharing, setSharing] = useState(false);
   const chosen = address.get("person");
   const out = address.get("list") === "out";
 
@@ -51,14 +54,27 @@ function Hiring({ job }: { job: Job }) {
           </h1>
           <JobViews jobId={job.id} />
         </div>
-        {(left.length > 0 || out) && (
-          <ButtonLink
-            to={{ search: changed("list", out ? "" : "out").toString() }}
-            variant="outline"
-          >
-            {out ? "Back to the board" : `Not selected (${left.length})`}
-          </ButtonLink>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {(left.length > 0 || out) && (
+            <ButtonLink
+              to={{ search: changed("list", out ? "" : "out").toString() }}
+              variant="outline"
+            >
+              {out ? "Back to the board" : `Not selected (${left.length})`}
+            </ButtonLink>
+          )}
+          {people.length > left.length && !out && (
+            <Button onClick={() => setSharing(true)}>Share shortlist</Button>
+          )}
+          {sharing && (
+            <ShareDialog
+              job={job}
+              count={people.length - left.length}
+              leavesOut={left.length > 0}
+              onClose={() => setSharing(false)}
+            />
+          )}
+        </div>
       </div>
       {change.isError && <Alert>{change.error.message}</Alert>}
       {board.isPending && <Loading what="the board" rows={5} />}

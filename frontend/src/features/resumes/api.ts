@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request, requestFile } from "@/api/client";
+import { download } from "@/api/download";
 import type { components } from "@/api/schema";
 
 export type Resume = components["schemas"]["ResumeResponse"];
@@ -64,18 +65,5 @@ export function useDeleteResume() {
   });
 }
 
-export async function downloadResume(resume: Resume) {
-  const file = await requestFile(`/resumes/${resume.id}/file`);
-  // Empty resumes are never stored. Download managers such as IDM take over the request
-  // and hand the page an empty answer, which would otherwise be saved as a broken file.
-  if (file.size === 0) {
-    throw new Error("A download manager on this computer took over this download. Look for the file there.");
-  }
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = resume.original_filename;
-  link.click();
-  // Give the browser time to start the download before the address stops working.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
+export const downloadResume = (resume: Resume) =>
+  download(`/resumes/${resume.id}/file`, resume.original_filename);

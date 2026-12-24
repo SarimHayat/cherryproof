@@ -27,6 +27,7 @@ Cherryproof keeps the recruiter in charge. Every score is split into parts, and 
 - **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
 - **Shortlist:** sort people into Shortlist, Maybe or No for each job. Previous and Next take you from person to person, and the Jobs page shows how far each review is. Only you decide, and a decision never changes a score.
 - **Hiring board:** everyone on a shortlist moves from Contacted to Interview, Offer and Hired. Drag a card or press a button, set the interview date, and keep notes. People who have waited more than five days stand out.
+- **Share a shortlist:** one button makes a PDF to read or an Excel file to sort and comment on, for a hiring manager who does not use Cherryproof. Contact details and notes stay out unless you tick them.
 - **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
 - **Analytics:** skills, experience, applications and scores, counted from your own data.
 - **Assistant:** answers questions such as "Who knows Python and SQL?" from your records, with links. No language model writes the answers.
@@ -77,7 +78,7 @@ The engine knows nothing about the web app, so the app and the evaluation run ex
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, Recharts |
 | Backend | Python 3.13, FastAPI, SQLAlchemy, Alembic, PostgreSQL 18 |
-| Documents | PyMuPDF with Tesseract OCR, python-docx |
+| Documents | PyMuPDF with Tesseract OCR, python-docx, XlsxWriter |
 | Reading | Own rules, and a small language model trained for this project (PyTorch, Transformers) |
 | Matching | Sentence Transformers (all-MiniLM-L6-v2), scikit-learn, own rules |
 | Quality | pytest, Vitest, Ruff, ESLint, GitHub Actions |
@@ -218,6 +219,7 @@ All addresses start with `/api/v1`. Everything except `/health` and signing in n
 | `/jobs/{id}/decisions/{candidate_id}` | Put a candidate on Shortlist, Maybe or No, or take it back |
 | `/jobs/{id}/hiring` | Everyone on the shortlist, and the stage they are at |
 | `/jobs/{id}/hiring/{candidate_id}` | One person's contact details, stage, interview date and notes |
+| `/jobs/{id}/hiring/file` | The shortlist as a PDF or Excel file, with or without contact details and notes |
 | `/jobs/{id}/comparison` | Compare two to four candidates |
 | `/jobs/{id}/applicants` | Record who applied |
 | `/matches/{id}` | One score with all its evidence |
@@ -350,5 +352,7 @@ npm --prefix frontend run api:types
 ## License
 
 Copyright © 2026 Sarim Hayat. [AGPL-3.0](LICENSE), chosen because the PDF library PyMuPDF uses the same license.
+
+The PDF files use the font Plus Jakarta Sans (SIL Open Font License 1.1). See its [license](backend/app/assets/fonts/OFL.txt).
 
 The TF-IDF word list is based on the O*NET 31.1 Database (CC BY 4.0). See the [attribution](nlp/cherryproof_nlp/data/README.md).

@@ -108,6 +108,20 @@ def test_value_joins_a_detail_that_continues_on_the_next_line():
     assert value("Head of\nSales", Span(0, 13, "title")) == "Head of Sales"
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Marketing Analyst,", "Marketing Analyst"),
+        ("– Marketing Analyst |", "Marketing Analyst"),
+        ("Acme Tools Inc.", "Acme Tools Inc."),
+        ("Nurse (Night Shift)", "Nurse (Night Shift)"),
+        (",", ""),
+    ],
+)
+def test_value_leaves_out_what_separates_a_detail_from_the_next(text, expected):
+    assert value(text, Span(0, len(text), "title")) == expected
+
+
 def test_find_ignores_case_and_marks_but_not_parts_of_words():
     assert find("PMP, B.A. and MBA", "ba") == [(5, 8)]
     assert find("Manager, Managers", "manager") == [(0, 7)]
