@@ -213,10 +213,8 @@ describe("one person on the board", () => {
     const { user, router } = open("/jobs/j1/hiring");
     await user.click(await screen.findByRole("link", { name: "Priya Nair" }));
     const person = await panel();
-    expect(await person.findByRole("link", { name: "Email" })).toHaveAttribute(
-      "href",
-      "mailto:priya@example.com",
-    );
+    expect(await person.findByRole("button", { name: "Message" })).toBeVisible();
+    expect(person.getByText("priya@example.com, +1 (202) 555-0142")).toBeVisible();
     expect(person.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+12025550142");
     expect(person.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resumes/r1");
     expect(person.getByRole("link", { name: "77% fit" })).toHaveAttribute("href", "/matches/m1");
@@ -226,17 +224,12 @@ describe("one person on the board", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it("does not let a resume add its own commands to the email link", async () => {
-    const email = "a@example.com?bcc=all@example.com&body=hi";
-    const odd = { ...priya, ...contact, email, phone: null, entries: [] };
+  it("says what is missing from the contact details", async () => {
+    const odd = { ...priya, ...contact, phone: null, entries: [] };
     server([priya], { "GET /jobs/j1/hiring/c1": () => Response.json(odd) });
     open("/jobs/j1/hiring?person=c1");
-    const link = await (await panel()).findByRole("link", { name: "Email" });
-    expect(link).toHaveAttribute(
-      "href",
-      "mailto:a@example.com%3Fbcc%3Dall%40example.com%26body%3Dhi",
-    );
-    expect(screen.getByText("No phone number was found.")).toBeVisible();
+    expect(await screen.findByText("No phone number was found.")).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Call" })).not.toBeInTheDocument();
   });
 
   it("goes to the next stage, off the board and back to where they were", async () => {

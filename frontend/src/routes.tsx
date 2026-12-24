@@ -18,6 +18,7 @@ import { JobsPage } from "@/pages/JobsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MatchesPage } from "@/pages/MatchesPage";
 import { MatchPage } from "@/pages/MatchPage";
+import { MessagesPage } from "@/pages/MessagesPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { ResumePage } from "@/pages/ResumePage";
@@ -51,6 +52,7 @@ export const routes: RouteObject[] = [
               { path: "/matches/:id", element: <MatchPage /> },
               { path: "/settings", element: <SettingsPage /> },
               { path: "/settings/scoring", element: <ScoringPage /> },
+              { path: "/settings/messages", element: <MessagesPage /> },
               {
                 path: "/analytics",
                 // The chart library is large, so it is only loaded when someone opens this page.

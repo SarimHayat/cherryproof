@@ -672,6 +672,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Messages
+         * @description The texts for messages to candidates, as this recruiter wants them.
+         */
+        get: operations["get_messages_api_v1_settings_messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/messages/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Message
+         * @description Change the text for one kind of message. Nothing is sent to anyone.
+         */
+        put: operations["change_message_api_v1_settings_messages__kind__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics": {
         parameters: {
             query?: never;
@@ -1658,6 +1698,41 @@ export interface components {
              * @description Number of different required skills
              */
             requirements: number;
+        };
+        /**
+         * MessageKind
+         * @description What a recruiter writes to a candidate about, in the order it usually happens.
+         * @enum {string}
+         */
+        MessageKind: "first_contact" | "interview" | "interview_no_date" | "offer" | "rejection";
+        /** MessageList */
+        MessageList: {
+            /**
+             * Messages
+             * @description One of every kind, always in this order
+             */
+            messages: components["schemas"]["MessageResponse"][];
+        };
+        /** MessageResponse */
+        MessageResponse: {
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            kind: components["schemas"]["MessageKind"];
+            /** @description The wording that Cherryproof comes with */
+            original: components["schemas"]["MessageWording"];
+        };
+        /**
+         * MessageWording
+         * @description The page puts the details of a candidate in place of these words:
+         *     [Name], [Job], [Interview time] and [My name].
+         */
+        MessageWording: {
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
         };
         /** NoteAdd */
         NoteAdd: {
@@ -4306,6 +4381,79 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_messages_api_v1_settings_messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_message_api_v1_settings_messages__kind__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["MessageKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageWording"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -3187,6 +3187,110 @@
         }
       }
     },
+    "/api/v1/settings/messages": {
+      "get": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Get Messages",
+        "description": "The texts for messages to candidates, as this recruiter wants them.",
+        "operationId": "get_messages_api_v1_settings_messages_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/settings/messages/{kind}": {
+      "put": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Change Message",
+        "description": "Change the text for one kind of message. Nothing is sent to anyone.",
+        "operationId": "change_message_api_v1_settings_messages__kind__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MessageKind"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageWording"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analytics": {
       "get": {
         "tags": [
@@ -5739,6 +5843,89 @@
         ],
         "title": "MatchingOverview",
         "description": "Based on the newest score of each candidate for each job."
+      },
+      "MessageKind": {
+        "type": "string",
+        "enum": [
+          "first_contact",
+          "interview",
+          "interview_no_date",
+          "offer",
+          "rejection"
+        ],
+        "title": "MessageKind",
+        "description": "What a recruiter writes to a candidate about, in the order it usually happens."
+      },
+      "MessageList": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResponse"
+            },
+            "type": "array",
+            "title": "Messages",
+            "description": "One of every kind, always in this order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "MessageList"
+      },
+      "MessageResponse": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MessageKind"
+          },
+          "original": {
+            "$ref": "#/components/schemas/MessageWording",
+            "description": "The wording that Cherryproof comes with"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "body",
+          "kind",
+          "original"
+        ],
+        "title": "MessageResponse"
+      },
+      "MessageWording": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "body"
+        ],
+        "title": "MessageWording",
+        "description": "The page puts the details of a candidate in place of these words:\n[Name], [Job], [Interview time] and [My name]."
       },
       "NoteAdd": {
         "properties": {

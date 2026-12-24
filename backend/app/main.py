@@ -18,6 +18,7 @@ from app.api import (
     hiring,
     jobs,
     matching,
+    messages,
     resumes,
 )
 from app.core.body_limit import BodyLimitMiddleware
@@ -104,6 +105,7 @@ def create_app() -> FastAPI:
     app.include_router(matching.router, prefix="/api/v1")
     app.include_router(applications.router, prefix="/api/v1")
     app.include_router(hiring.router, prefix="/api/v1")
+    app.include_router(messages.router, prefix="/api/v1")
     app.include_router(analytics.router, prefix="/api/v1")
     app.include_router(assistant.router, prefix="/api/v1")
     return app

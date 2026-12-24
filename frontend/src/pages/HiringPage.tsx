@@ -109,7 +109,7 @@ function Hiring({ job }: { job: Job }) {
         >
           <PersonPanel
             key={chosen}
-            jobId={job.id}
+            job={job}
             candidateId={chosen}
             draft={drafts[chosen] ?? ""}
             onDraft={(text) => setDrafts((all) => ({ ...all, [chosen]: text }))}

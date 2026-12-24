@@ -79,6 +79,7 @@ React SPA --REST/JSON--> FastAPI routes --> services --> PostgreSQL
 | match_results | job, candidate, final score, weights, engine version, confidence and reasons, current flag, stale flag |
 | match_components | match, component, score (null if not applicable), weight, explanation |
 | scoring_settings | user, four weights that add up to 100 |
+| message_texts | user, kind of message, subject, text. Only the ones a recruiter changed |
 | audit_logs | user, action, entity, time; never resume content |
 
 Every table has a UUID primary key and timestamps. Foreign keys are indexed. A resume hash is unique per owner. Deleting a candidate removes dependent rows in the database, including cached embeddings; the service layer removes files.

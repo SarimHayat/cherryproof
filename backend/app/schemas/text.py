@@ -1,6 +1,11 @@
+import unicodedata
 from typing import Annotated
 
 from pydantic import AfterValidator, StringConstraints
+
+# Control characters, and halves of characters that the database cannot store. Other invisible
+# characters are part of normal text: hard spaces, joined emoji, and Persian or Arabic letters.
+_UNUSABLE = {"Cc", "Cs"}
 
 
 def _single_line(value: str) -> str:
@@ -10,7 +15,7 @@ def _single_line(value: str) -> str:
 
 
 def _multi_line(value: str) -> str:
-    if not all(character.isprintable() or character in "\n\t" for character in value):
+    if any(unicodedata.category(c) in _UNUSABLE and c not in "\n\t" for c in value):
         raise ValueError("must not contain control characters")
     return value
 

@@ -31,6 +31,14 @@ export function SettingsPage() {
               Change scoring weights
             </ButtonLink>
           </Section>
+          <Section card title="Messages">
+            <p className="text-muted mb-4">
+              The texts that are ready when you write to a candidate, such as an invitation.
+            </p>
+            <ButtonLink to="/settings/messages" variant="outline">
+              Change your messages
+            </ButtonLink>
+          </Section>
         </div>
         <div className="space-y-4">
           <Section card title="Password">

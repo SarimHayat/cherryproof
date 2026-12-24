@@ -21,6 +21,7 @@ from app.models.match import (
     MatchResult,
     ScoringSettings,
 )
+from app.models.message import MessageKind, MessageText
 from app.models.skill import Skill, SkillAlias
 from app.models.user import AuditLog, RefreshToken, User
 
@@ -46,6 +47,8 @@ __all__ = [
     "JobStatus",
     "MatchComponent",
     "MatchResult",
+    "MessageKind",
+    "MessageText",
     "RefreshToken",
     "RequirementKind",
     "Resume",

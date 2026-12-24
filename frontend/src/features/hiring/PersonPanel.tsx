@@ -1,4 +1,4 @@
-import { CalendarDays, FileText, Mail, Phone } from "lucide-react";
+import { CalendarDays, FileText, MessageCircle, Phone } from "lucide-react";
 import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
@@ -7,7 +7,9 @@ import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { formatDay } from "@/features/candidates/format";
+import type { Job } from "@/features/jobs/api";
 import { nameOf, percent } from "@/features/matching/format";
+import { MessageDialog } from "@/features/messages/MessageDialog";
 import {
   type HiringDetail,
   type HiringEntry,
@@ -20,7 +22,7 @@ import {
 import { COLUMNS, fieldValue, longMoment, stageBefore, STAGES } from "./stages";
 
 interface PersonPanelProps {
-  jobId: string;
+  job: Job;
   candidateId: string;
   /** A note that was started but not saved. The page keeps it when this panel closes. */
   draft: string;
@@ -28,8 +30,8 @@ interface PersonPanelProps {
 }
 
 /** One person on the board: how to reach them, where they are, and everything written down. */
-export function PersonPanel({ jobId, candidateId, draft, onDraft }: PersonPanelProps) {
-  const person = useHiringPerson(jobId, candidateId);
+export function PersonPanel({ job, candidateId, draft, onDraft }: PersonPanelProps) {
+  const person = useHiringPerson(job.id, candidateId);
   if (person.isPending) return <Loading what="this person" />;
   if (person.isError) {
     return (
@@ -42,9 +44,9 @@ export function PersonPanel({ jobId, candidateId, draft, onDraft }: PersonPanelP
   return (
     <div className="space-y-5">
       <Header person={data} />
-      <Contact person={data} />
-      <Progress jobId={jobId} person={data} />
-      <Notes jobId={jobId} person={data} draft={draft} onDraft={onDraft} />
+      <Contact job={job} person={data} />
+      <Progress jobId={job.id} person={data} />
+      <Notes jobId={job.id} person={data} draft={draft} onDraft={onDraft} />
     </div>
   );
 }
@@ -78,22 +80,18 @@ function Header({ person }: { person: HiringDetail }) {
 const CONTACT =
   "tap border-control/45 hover:border-action hover:text-action inline-flex grow basis-24 items-center justify-center gap-2 rounded-xl border px-3 font-semibold transition-colors";
 
-function Contact({ person }: { person: HiringDetail }) {
+function Contact({ job, person }: { job: Job; person: HiringDetail }) {
+  const [writing, setWriting] = useState(false);
   const { email, phone, resume_id: resume } = person;
   const missing = [!email && "email address", !phone && "phone number"].filter(Boolean);
   return (
     <div>
       <div className="flex flex-wrap gap-2.5">
-        {email && (
-          <a
-            href={`mailto:${encodeURIComponent(email).replace("%40", "@")}`}
-            title={email}
-            className={CONTACT}
-          >
-            <Mail aria-hidden className="size-4.5" />
-            Email
-          </a>
-        )}
+        <button type="button" onClick={() => setWriting(true)} className={CONTACT}>
+          <MessageCircle aria-hidden className="size-4.5" />
+          Message
+        </button>
+        {writing && <MessageDialog job={job} person={person} onClose={() => setWriting(false)} />}
         {phone && (
           <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} title={phone} className={CONTACT}>
             <Phone aria-hidden className="size-4.5" />

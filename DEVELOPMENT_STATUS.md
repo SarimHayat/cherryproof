@@ -149,7 +149,9 @@ Last updated: 2026-12-24
 - A hiring board for each job (migration 0006): everyone on the shortlist in five stages, with notes, an interview date, contact details and a history of every move. Cards can be dragged, and everything also works with buttons and the keyboard. Used in a browser with invented people: a card dragged with the mouse, a person opened, noted and closed with the keyboard. Looked at from 390 to 1440 pixels wide, in light and dark. Lighthouse gave the board 100 for accessibility.
 - A Share shortlist button on the hiring board: a PDF or an Excel file for the hiring manager, with each person's stage, interview time, fit, and required skills found and not found. Contact details and notes are left out unless they are ticked. The PDF is made in a helper process with a time limit. Text from resumes is always written as plain text, never as a formula, a link or markup.
 - Job titles, employers and schools no longer keep the comma or dash that separated them from the next word in the resume.
-- 1,150 automated tests in the project: 338 backend, 148 frontend and 664 NLP.
+- Ready-made messages on the hiring board (migration 0007): a first contact, interview invitation, offer or rejection with the details filled in. It opens in the recruiter's own email or WhatsApp, or is copied, and the app itself never sends anything. Afterwards it asks whether the message was sent, writes a note and can move the person on. Each recruiter can change the texts in Settings. Clicked through in a browser with invented people, and looked at from 320 to 1440 pixels wide, in light and dark. The links were checked by their content; no real email or WhatsApp message was opened.
+- Notes, job descriptions and messages accept text pasted from websites and documents with hard spaces, joined emoji, and Persian or Arabic letters. These were refused before.
+- 1,196 automated tests in the project: 350 backend, 182 frontend and 664 NLP.
 
 ## Outstanding
 

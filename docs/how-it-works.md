@@ -43,11 +43,22 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 
 - Next to a job's title, switch from **Ranking** to **Hiring**. Everyone on the shortlist is there, in the column of their stage: Shortlisted, Contacted, Interview, Offer or Hired.
 - Drag a card to another column, or open a person and press **Move to**. On a phone or a small screen, one column shows at a time, and you move people with the buttons.
-- Opening a person shows their email address, phone number, resume, interview date, your notes and every move so far. **Email** and **Call** open your own programs. Cherryproof sends nothing.
+- Opening a person shows their email address, phone number, resume, interview date, your notes and every move so far. **Message** has a text ready (see below) and **Call** opens your own phone program.
 - A card says "Waiting" when nothing was noted or moved for more than five days. An interview that is over is marked too, so that you decide what comes next.
 - **Not selected** takes someone off the board. Nothing is deleted, and they can be put back where they were.
 - Stages and notes belong to one job. If you take someone off the shortlist, they leave the board, and their stage and notes are kept for when they return. Deleting the candidate or the job deletes them.
 - Only you move people. Stages and notes never change a score.
+
+## Writing to someone
+
+- Open a person on the hiring board and press **Message**. There is a text for a first contact, an interview, an offer and a rejection. The one that fits their stage is chosen, and you can pick another.
+- Their name, the job, the interview time and your name are filled in. Without an interview date, or when it has passed, the invitation asks which days are possible. Whatever Cherryproof cannot fill in stays between brackets, with a warning.
+- **Open in email** and **WhatsApp** open your own programs with the text in them. **Copy** is for any other way. Cherryproof never sends anything: you read it once more and press send.
+- WhatsApp needs a phone number with its country code, such as +92. Cherryproof does not guess the country. You can correct the number in the candidate's details.
+- A very long text does not fit in a link to an email program. It is then copied, so that you can paste it.
+- Afterwards Cherryproof asks whether you sent it, because it cannot see that. A yes writes a note on the board, and moves the person to the next stage if you want.
+- Under **Settings**, **Change your messages** changes each text for good. The original can always be put back.
+- With WhatsApp, the phone number and the text go to WhatsApp as soon as you press its button. Nothing goes there before that.
 
 ## Sharing a shortlist
 

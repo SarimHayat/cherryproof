@@ -27,6 +27,7 @@ Cherryproof keeps the recruiter in charge. Every score is split into parts, and 
 - **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
 - **Shortlist:** sort people into Shortlist, Maybe or No for each job. Previous and Next take you from person to person, and the Jobs page shows how far each review is. Only you decide, and a decision never changes a score.
 - **Hiring board:** everyone on a shortlist moves from Contacted to Interview, Offer and Hired. Drag a card or press a button, set the interview date, and keep notes. People who have waited more than five days stand out.
+- **Ready-made messages:** a first contact, interview invitation, offer or rejection with the name, job and interview time filled in. It opens in your own email or WhatsApp, and you press send. Each text can be changed in Settings.
 - **Share a shortlist:** one button makes a PDF to read or an Excel file to sort and comment on, for a hiring manager who does not use Cherryproof. Contact details and notes stay out unless you tick them.
 - **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
 - **Analytics:** skills, experience, applications and scores, counted from your own data.
@@ -224,6 +225,7 @@ All addresses start with `/api/v1`. Everything except `/health` and signing in n
 | `/jobs/{id}/applicants` | Record who applied |
 | `/matches/{id}` | One score with all its evidence |
 | `/settings/scoring` | The weights |
+| `/settings/messages` | The texts for messages to candidates |
 | `/analytics` | Numbers for the charts |
 | `/assistant/query` | Ask the assistant |
 
