@@ -16,7 +16,7 @@ export function PieceField({ label, hint, error, type, ...input }: PieceFieldPro
     <div>
       <div className="pieces-row">
         <div className="piece piece-name">
-          <label htmlFor={id} className="font-semibold sm:text-xl">
+          <label htmlFor={id} className="font-semibold">
             {label}
           </label>
         </div>
@@ -30,7 +30,7 @@ export function PieceField({ label, hint, error, type, ...input }: PieceFieldPro
                 placeholder=" "
                 aria-invalid={error ? true : undefined}
                 aria-describedby={note ? `${id}-note` : undefined}
-                className="text-base sm:text-xl"
+                className="text-base"
                 {...input}
               />
               {secret && (
@@ -38,7 +38,7 @@ export function PieceField({ label, hint, error, type, ...input }: PieceFieldPro
                   type="button"
                   aria-label={shown ? "Hide password" : "Show password"}
                   onClick={() => setShown(!shown)}
-                  className="text-action px-4 font-semibold -outline-offset-4! sm:px-6"
+                  className="text-action px-4 font-semibold -outline-offset-4!"
                 >
                   {shown ? "Hide" : "Show"}
                 </button>
@@ -50,7 +50,7 @@ export function PieceField({ label, hint, error, type, ...input }: PieceFieldPro
       {note && (
         <p
           id={`${id}-note`}
-          className={`mt-2 pl-(--name) sm:pl-[calc(var(--name)+1.5rem)] ${error ? "text-danger font-medium" : "text-muted"}`}
+          className={`mt-2 ${error ? "text-danger font-medium" : "text-muted"}`}
         >
           {note}
         </p>

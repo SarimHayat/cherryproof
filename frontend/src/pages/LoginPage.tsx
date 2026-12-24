@@ -30,20 +30,14 @@ export function LoginPage() {
   return (
     <>
       <title>Sign in | Cherryproof</title>
-      <div className="gap-x-6 sm:flex">
-        <h1 className="w-(--name) shrink-0 text-5xl font-bold tracking-tight whitespace-nowrap sm:text-6xl">
-          Sign in
-        </h1>
-        <p className="mt-3 text-lg font-semibold text-balance sm:mt-0 sm:max-w-80 sm:text-2xl">
-          See why a candidate fits, not just a score
-        </p>
-      </div>
+      <h1 className="text-4xl font-bold tracking-tight">Sign in</h1>
+      <p className="text-muted mt-2 text-lg">See why a candidate fits, not just a score</p>
       {state.status === "signed-out" && state.notice && (
         <p role="status" className="mt-6 font-medium">
           {state.notice}
         </p>
       )}
-      <form onSubmit={submit} noValidate className="mt-8 space-y-4 sm:mt-10">
+      <form onSubmit={submit} noValidate className="mt-8 space-y-3">
         {failure && <Alert>{failure}</Alert>}
         <PieceField
           label="Email"
@@ -63,7 +57,7 @@ export function LoginPage() {
           Sign in
         </PieceButton>
       </form>
-      <p className="text-muted mt-7 sm:pl-[calc(var(--name)+1.5rem)]">
+      <p className="text-muted mt-6">
         New to Cherryproof?{" "}
         <Link to="/register" state={location.state} className="text-action font-semibold underline">
           Create an account

@@ -8,7 +8,7 @@ export function PieceButton({ busy, children }: { busy: boolean; children: React
       type="submit"
       disabled={busy}
       aria-busy={busy || undefined}
-      className="piece-button text-lg font-bold sm:text-xl"
+      className="piece-button text-base font-bold"
     >
       {busy && <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />}
       {children}

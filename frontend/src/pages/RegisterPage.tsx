@@ -35,11 +35,9 @@ export function RegisterPage() {
   return (
     <>
       <title>Create an account | Cherryproof</title>
-      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Create an account</h1>
-      <p className="mt-3 text-lg font-semibold text-balance sm:text-xl">
-        See why a candidate fits, not just a score
-      </p>
-      <form onSubmit={submit} noValidate className="mt-8 space-y-4 sm:mt-10">
+      <h1 className="text-4xl font-bold tracking-tight">Create an account</h1>
+      <p className="text-muted mt-2 text-lg">See why a candidate fits, not just a score</p>
+      <form onSubmit={submit} noValidate className="mt-8 space-y-3">
         {failure && <Alert>{failure}</Alert>}
         <PieceField
           label="Full name"
@@ -76,7 +74,7 @@ export function RegisterPage() {
           Create account
         </PieceButton>
       </form>
-      <p className="text-muted mt-7 sm:pl-[calc(var(--name)+1.5rem)]">
+      <p className="text-muted mt-6">
         Already have an account?{" "}
         <Link to="/login" state={location.state} className="text-action font-semibold underline">
           Sign in
