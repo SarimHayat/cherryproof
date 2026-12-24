@@ -1,0 +1,197 @@
+/*
+  The sign-in form. Like the logo, every field is a token broken in two: its name is on one half
+  and what you type is on the other. The halves are apart until the field is filled in.
+  The break has the same proportions as the one in the logo, whatever the height of the field.
+*/
+.pieces {
+  --height: 4rem;
+  --name: 7.25rem;
+  --apart: 10px;
+  --joined: 4px;
+  --edge: 4px;
+  --round: 0.75rem;
+}
+@media (width >= 40rem) {
+  .pieces {
+    --height: 4.5rem;
+    --name: 14.5rem;
+    --edge: 6px;
+    --round: 1rem;
+  }
+}
+@media (width >= 64rem) {
+  .pieces {
+    --apart: 32px;
+  }
+}
+@media (width >= 40rem) and (height >= 50rem) {
+  .pieces-roomy {
+    --height: 5.75rem;
+  }
+}
+
+/* The page is broken along the same line as the fields. */
+.pieces-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ground-deep);
+  --seam: calc(max(0px, 50% - 25.625rem) + 1.25rem + var(--name));
+  clip-path: polygon(
+    0 0,
+    calc(var(--seam) + 6.75rem) 0,
+    calc(var(--seam) - 1.4rem) 28%,
+    calc(var(--seam) + 0.2rem) 52%,
+    calc(var(--seam) - 1.4rem) 76%,
+    calc(var(--seam) - 5.75rem) 100%,
+    0 100%
+  );
+}
+
+.pieces-row {
+  display: flex;
+  height: var(--height);
+  margin-bottom: var(--edge);
+}
+
+/* A visible edge under each half, like a tile. Three short steps keep the slanted sides smooth. */
+.piece {
+  --side: var(--color-piece-edge);
+  --step: calc(var(--edge) / 3);
+  filter: drop-shadow(0 var(--step) 0 var(--side)) drop-shadow(0 var(--step) 0 var(--side))
+    drop-shadow(0 var(--step) 0 var(--side));
+}
+.piece-name {
+  width: calc(var(--name) + var(--height) * 0.033);
+  flex: none;
+}
+.piece-name > * {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: clamp(0.875rem, 2.5vw, 2rem);
+  border-radius: var(--round) 0 0 var(--round);
+  background: var(--color-piece);
+  color: var(--color-on-deep);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--height) * 0.033) 0,
+    calc(100% - var(--height) * 0.217) 35%,
+    100% 63%,
+    calc(100% - var(--height) * 0.185) 100%,
+    0 100%
+  );
+}
+.piece-value {
+  --side: var(--color-field-edge);
+  flex: 1;
+  min-width: 0;
+  margin-left: calc(var(--height) * -0.217);
+  margin-right: var(--joined);
+  transform: translateX(var(--apart));
+}
+/* The outer shape is the outline and the inner one the paper, so an outline can follow the break. */
+.piece-value > *,
+.piece-value > * > * {
+  height: 100%;
+  border-radius: 0 var(--round) var(--round) 0;
+  background: var(--color-field);
+  clip-path: polygon(
+    calc(var(--height) * 0.185) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--height) * 0.033) 100%,
+    calc(var(--height) * 0.217) 63%,
+    0 35%
+  );
+}
+.piece-value > * {
+  padding: 3px;
+}
+.piece-value > * > * {
+  display: flex;
+  border-radius: 0 calc(var(--round) - 3px) calc(var(--round) - 3px) 0;
+}
+.piece-value input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: calc(var(--height) * 0.217 + clamp(0.75rem, 2vw, 1.5rem));
+  padding-right: 0.5rem;
+  /* Hidden in favour of the outline below, but drawn by the system in high-contrast mode. */
+  outline-color: transparent;
+}
+.piece-value input:autofill {
+  box-shadow: inset 0 0 0 10rem var(--color-field);
+  -webkit-text-fill-color: var(--color-ink);
+}
+
+.piece-value:has(input:focus) {
+  --side: var(--color-action);
+}
+.piece-value:has(input[aria-invalid="true"]) {
+  --side: var(--color-danger);
+}
+.piece-value:has(input[aria-invalid="true"]) > * {
+  background: var(--color-danger);
+}
+/* After the red one: a wrong field keeps its red edge, and still shows that it is the one in use. */
+.piece-value:has(input:focus) > * {
+  background: var(--color-spark);
+}
+/* Filled in, and nothing wrong with it that we know of: the halves fit. */
+.piece-value:has(input:not(:placeholder-shown, :focus, [aria-invalid="true"])) {
+  transform: translateX(var(--joined));
+}
+
+.piece-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  height: var(--height);
+  margin-bottom: var(--edge);
+  border-radius: var(--round);
+  background: var(--color-spark);
+  color: var(--color-on-spark);
+  box-shadow: 0 var(--edge) 0 var(--color-spark-edge);
+}
+.piece-button:hover:enabled {
+  background: var(--color-spark-hover);
+}
+.piece-button:active:enabled {
+  transform: translateY(calc(var(--edge) - 1px));
+  box-shadow: 0 1px 0 var(--color-spark-edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .piece-value {
+    transition: transform 280ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .piece-button {
+    transition:
+      transform 80ms,
+      box-shadow 80ms,
+      background-color 150ms;
+  }
+}
+
+/* High-contrast mode takes the colours away, so plain boxes are clearer than shapes. */
+@media (forced-colors: active) {
+  .pieces-ground {
+    display: none;
+  }
+  .piece-name > *,
+  .piece-value > *,
+  .piece-value > * > * {
+    clip-path: none;
+  }
+  .piece-value {
+    margin-left: 0;
+    border: 1px solid;
+  }
+  .piece-button {
+    border: 1px solid;
+  }
+}

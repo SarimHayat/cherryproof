@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./pieces.css";
 @import "@fontsource-variable/public-sans";
 
 /*
@@ -42,6 +43,15 @@
   --color-caution: light-dark(#fdecc4, #453411);
   --color-caution-ink: light-dark(#6b4700, #fbdb92);
   --color-danger-soft: light-dark(#fdeceb, #3f1f1c);
+  /* The sign-in form, see pieces.css. An edge is the side of a piece, seen from the front. */
+  --color-ground-deep: light-dark(#cbdfd3, #14211b);
+  --color-piece: light-dark(#0c5a40, #1d6a4f);
+  --color-piece-edge: light-dark(#063626, #0d3b2b);
+  --color-field: light-dark(#ffffff, #24332c);
+  --color-field-edge: light-dark(#7f9f8e, #4d665a);
+  --color-spark-hover: #f8c25c;
+  --color-spark-edge: #b87d10;
+
   --color-backdrop: light-dark(rgb(16 56 44 / 0.5), rgb(0 0 0 / 0.65));
   --color-danger: light-dark(#b3261e, #ff9d93);
   --color-warning: light-dark(#8a5300, #ecb95f);

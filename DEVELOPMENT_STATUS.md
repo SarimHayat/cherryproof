@@ -140,7 +140,8 @@ Last updated: 2026-12-24
 - Shortlist, Maybe and No for each candidate of a job, with tabs and search on the Matches page (migration 0005). Decisions never change a score.
 - Faster reviewing: Previous and Next beside the chosen person, also after a decision took them off the list. The Jobs page shows how many people of each job wait for a decision, with a button that starts there.
 - Calmer pages: a resume line that proves several details is shown once in a profile, lists keep their shape while they load, and large screens are used up to 1792 pixels of content.
-- 923 automated tests in the project: 287 backend, 122 frontend and 514 NLP.
+- New sign-in and create-account pages on one screen: every field is a token broken in two, and its halves slide together once it is filled in. The password can be shown while typing. Looked at in a browser from 320 to 1920 pixels wide, in light, dark and high contrast, with empty, filled, refused and incomplete forms. The logo no longer has a flat left edge.
+- 924 automated tests in the project: 287 backend, 123 frontend and 514 NLP.
 
 ## Outstanding
 

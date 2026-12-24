@@ -2,7 +2,7 @@
 export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
     <span className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
-      <svg aria-hidden viewBox="0 0 32 32" className="size-7">
+      <svg aria-hidden viewBox="-3.2 -.2 35.6 32.6" className="size-7">
         <path
           d="M17 .03A16 16 0 1 0 12 31.5L18 20l-7-9Z"
           className={onDark ? "fill-on-deep" : "fill-action"}

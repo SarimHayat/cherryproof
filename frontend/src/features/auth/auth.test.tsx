@@ -45,6 +45,20 @@ describe("signing in", () => {
   });
 });
 
+it("shows the password on request, without sending the form", async () => {
+  const calls = fakeApi(signedOut);
+  const { user } = open("/login");
+  const password = await screen.findByLabelText("Password");
+  await user.type(password, "correct horse battery");
+  expect(password).toHaveAttribute("type", "password");
+  await user.click(screen.getByRole("button", { name: "Show password" }));
+  expect(password).toHaveAttribute("type", "text");
+  expect(password).toHaveValue("correct horse battery");
+  await user.click(screen.getByRole("button", { name: "Hide password" }));
+  expect(password).toHaveAttribute("type", "password");
+  expect(calls.map((c) => c.endpoint)).toEqual(["POST /auth/refresh"]);
+});
+
 describe("registering", () => {
   async function fill(user: ReturnType<typeof userEvent.setup>, password: string) {
     await user.type(await screen.findByLabelText("Full name"), ana.full_name);

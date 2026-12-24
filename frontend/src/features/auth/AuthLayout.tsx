@@ -1,22 +1,20 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { Logo } from "@/components/Logo";
-import { EvidenceExample } from "./EvidenceExample";
 
 export function AuthLayout() {
+  // Two fields leave room for larger pieces than three do.
+  const roomy = useLocation().pathname === "/login";
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(26rem,5fr)_7fr]">
-      <main className="bg-canvas flex flex-col px-6 py-8 sm:px-12">
+    <div
+      className={`pieces ${roomy ? "pieces-roomy" : ""} relative isolate flex min-h-dvh flex-col overflow-x-clip`}
+    >
+      <div aria-hidden className="pieces-ground" />
+      <header className="px-5 pt-7 sm:px-12 sm:pt-10">
         <Logo />
-        <div className="my-auto w-full max-w-sm py-10">
-          <Outlet />
-        </div>
+      </header>
+      <main className="m-auto w-full max-w-[51.25rem] px-5 pt-8 pb-14">
+        <Outlet />
       </main>
-      <aside className="bg-deep hidden flex-col justify-center gap-9 px-16 lg:flex">
-        <h2 className="text-on-deep max-w-lg text-4xl leading-tight font-bold tracking-tight text-balance">
-          See why a candidate fits, not just a score
-        </h2>
-        <EvidenceExample />
-      </aside>
     </div>
   );
 }
