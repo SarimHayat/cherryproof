@@ -95,11 +95,11 @@ function Matches({ job }: { job: Job }) {
   const { data } = matches;
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
   return (
-    <div className="lg:-my-6 lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:grid-cols-[minmax(0,1fr)_33rem]">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_31rem]">
       <title>{`Matches for ${job.title} | Cherryproof`}</title>
-      <div ref={list} className={`min-w-0 space-y-5 lg:py-6 ${chosen ? "max-lg:hidden" : ""}`}>
+      <div ref={list} className={`min-w-0 space-y-4 ${chosen ? "max-lg:hidden" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="min-w-0 text-3xl font-bold tracking-tight wrap-anywhere">
+          <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
             <span className="sr-only">Matches for</span> {job.title}
           </h1>
           <div className="flex flex-wrap gap-2">
@@ -127,7 +127,7 @@ function Matches({ job }: { job: Job }) {
               <div className="sheet overflow-hidden">
                 <nav
                   aria-label="Lists"
-                  className="border-line flex gap-3 overflow-x-auto border-b px-4 pt-1 max-sm:text-sm sm:px-5 [scrollbar-width:none] sm:gap-6"
+                  className="bg-panel m-3 flex gap-1 overflow-x-auto rounded-full p-1 max-sm:text-sm [scrollbar-width:none] sm:m-4"
                 >
                   {(Object.keys(TABS) as Tab[]).map((name) => (
                     <Link
@@ -135,9 +135,9 @@ function Matches({ job }: { job: Job }) {
                       to={{ search: changed({ list: name, page: "", person: "" }).toString() }}
                       preventScrollReset
                       aria-current={filters.decision === name}
-                      className="text-muted hover:text-ink aria-[current=true]:border-action aria-[current=true]:text-ink tap inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent aria-[current=true]:font-semibold focus-visible:-outline-offset-2"
+                      className="hover:bg-raised aria-[current=true]:bg-action aria-[current=true]:text-on-action tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 transition-colors aria-[current=true]:font-medium focus-visible:-outline-offset-2"
                     >
-                      {TABS[name]} <span>{name === "" ? everyone : data.decisions[name]}</span>
+                      {TABS[name]} <span className="opacity-80">{name === "" ? everyone : data.decisions[name]}</span>
                     </Link>
                   ))}
                 </nav>
@@ -189,7 +189,7 @@ function Matches({ job }: { job: Job }) {
           ref={panel}
           tabIndex={-1}
           aria-label="Chosen person"
-          className={`outline-none [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-control)_transparent] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:p-6 ${chosen ? "" : "max-lg:hidden"}`}
+          className={`outline-none [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-control)_transparent] lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto ${chosen ? "" : "max-lg:hidden"}`}
         >
           <Link
             to={{ search: changed({ person: "" }).toString() }}
@@ -257,7 +257,7 @@ function SearchBox({ text, onSearch }: { text: string; onSearch: (text: string) 
           // The cross in the field clears the search at once.
           if (event.target.value === "" && text) onSearch("");
         }}
-        className="border-control bg-canvas tap placeholder:text-muted w-full rounded-lg border pr-3 pl-9"
+        className="border-control bg-canvas tap placeholder:text-muted w-full rounded-xl border pr-3 pl-9"
       />
     </form>
   );
@@ -416,7 +416,7 @@ function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
       </td>
       <td className="px-2">
         <div className="flex items-center gap-2.5">
-          <span className="w-12 text-lg font-bold">{percent(match.score)}</span>
+          <span className="w-12 text-lg font-semibold">{percent(match.score)}</span>
           <div className="w-18 max-xl:hidden">
             <Meter share={match.score} />
           </div>

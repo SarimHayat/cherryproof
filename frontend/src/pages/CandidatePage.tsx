@@ -1,3 +1,4 @@
+import { BriefcaseBusiness, CalendarDays, GraduationCap, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@/api/client";
@@ -8,9 +9,10 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CheckLabel, EvidenceNote, Quote } from "@/components/EvidenceNote";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
+import { StatTile, StatTiles } from "@/components/StatTile";
 import { CandidateJobs } from "@/features/applications/CandidateJobs";
 import { type Candidate, useCandidate, useDeleteCandidate } from "@/features/candidates/api";
-import { formatExperience, formatMonths, formatPeriod } from "@/features/candidates/format";
+import { formatMonths, formatPeriod } from "@/features/candidates/format";
 import type { Resume } from "@/features/resumes/api";
 import { DownloadButton } from "@/features/resumes/DownloadButton";
 
@@ -37,7 +39,7 @@ export function CandidateMissing() {
   return (
     <div className="space-y-4">
       <title>Candidate not found | Cherryproof</title>
-      <h1 className="text-3xl font-bold tracking-tight">Candidate not found</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Candidate not found</h1>
       <p className="text-muted">This candidate may have been deleted.</p>
       <ButtonLink to="/candidates" variant="outline">
         See all candidates
@@ -51,6 +53,10 @@ function Profile({ candidate }: { candidate: Candidate }) {
   const name = candidate.full_name ?? "Name not found";
   const contactLine = sharedLine(candidate);
   const scanned = candidate.resumes.some((resume) => resume.used_ocr);
+  const worked =
+    candidate.total_months === 0
+      ? "Unknown"
+      : `${candidate.total_is_approximate ? "About " : ""}${formatMonths(candidate.total_months)}`;
   return (
     <>
       <title>{`${name} | Cherryproof`}</title>
@@ -63,12 +69,14 @@ function Profile({ candidate }: { candidate: Candidate }) {
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={candidate.full_name} size="large" />
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{name}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
             <EvidenceNote
               evidence={candidate.field_evidence.full_name}
               value={candidate.full_name}
             />
-            <p className="text-muted mt-1">{formatExperience(candidate)}</p>
+            <p className="text-muted mt-1 wrap-anywhere">
+              {candidate.work_experience[0]?.title ?? "No job title found"}
+            </p>
           </div>
         </div>
         <div className="flex gap-3">
@@ -98,13 +106,32 @@ function Profile({ candidate }: { candidate: Candidate }) {
           ))}
         </p>
       )}
-      <div className="grid items-start gap-6 lg:grid-cols-[5fr_3fr]">
-        <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
+      <StatTiles>
+        <StatTile icon={CalendarDays} value={worked} label="Experience in total" />
+        <StatTile
+          icon={BriefcaseBusiness}
+          value={candidate.work_experience.length}
+          label={candidate.work_experience.length === 1 ? "Job in the resume" : "Jobs in the resume"}
+        />
+        <StatTile
+          icon={GraduationCap}
+          value={candidate.education.length}
+          label={candidate.education.length === 1 ? "Education entry" : "Education entries"}
+        />
+        <StatTile
+          icon={Sparkles}
+          value={candidate.skills.length}
+          label={candidate.skills.length === 1 ? "Skill found" : "Skills found"}
+        />
+      </StatTiles>
+      <div className="grid items-start gap-4 lg:grid-cols-[5fr_3fr]">
+        <div className="min-w-0 space-y-4">
           <CandidateJobs id={candidate.id} />
-          <Section title="Summary" empty={!candidate.summary && "No summary found."}>
+          <Section card title="Summary" empty={!candidate.summary && "No summary found."}>
             <p className="max-w-prose whitespace-pre-line wrap-anywhere">{candidate.summary}</p>
           </Section>
           <Section
+            card
             title="Work experience"
             empty={candidate.work_experience.length === 0 && "No jobs with dates were found."}
           >
@@ -128,6 +155,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
             </ul>
           </Section>
           <Section
+            card
             title="Education"
             empty={candidate.education.length === 0 && "No education found."}
           >
@@ -147,8 +175,8 @@ function Profile({ candidate }: { candidate: Candidate }) {
             </ul>
           </Section>
         </div>
-        <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
-          <Section title="Contact">
+        <div className="min-w-0 space-y-4">
+          <Section card title="Contact">
             <dl className="space-y-3">
               {CONTACT.map(([field, label]) => (
                 <div key={field}>
@@ -166,7 +194,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
             </dl>
             {contactLine && <Quote>{contactLine}</Quote>}
           </Section>
-          <Section title="Skills" empty={candidate.skills.length === 0 && "No skills found."}>
+          <Section card title="Skills" empty={candidate.skills.length === 0 && "No skills found."}>
             <ul className="space-y-5">
               {byLine(candidate.skills).map(([line, skills]) => (
                 <li key={line}>
@@ -174,7 +202,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
                     {skills.map((skill) => (
                       <li
                         key={skill.id}
-                        className="bg-raised rounded-lg px-2.5 py-1 font-medium wrap-anywhere"
+                        className="bg-panel rounded-full px-3 py-1 wrap-anywhere"
                       >
                         {skill.name} <CheckLabel evidence={skill} />
                       </li>
@@ -185,7 +213,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
               ))}
             </ul>
           </Section>
-          <Section title="Resume">
+          <Section card title="Resume">
             <ul className="space-y-2">
               {candidate.resumes.map((resume) => (
                 <ResumeFile key={resume.id} resume={resume} />

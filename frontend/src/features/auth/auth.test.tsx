@@ -16,7 +16,7 @@ describe("signing in", () => {
     await user.type(await screen.findByLabelText("Email"), ana.email);
     await user.type(screen.getByLabelText("Password"), "correct horse battery");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("heading", { name: "Welcome, Ana Silva" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: /^Good (morning|afternoon|evening), Ana Silva$/ })).toBeVisible();
     expect(router.state.location.search).toBe("?tab=1");
     expect(calls.find((c) => c.endpoint === "POST /auth/login")?.body).toEqual({ email: ana.email, password: "correct horse battery" });
   });
@@ -71,7 +71,7 @@ describe("registering", () => {
     fakeApi({ ...signedOut, "POST /auth/register": () => session() });
     const { user } = open("/register");
     await fill(user, "correct horse battery");
-    expect(await screen.findByRole("heading", { name: "Welcome, Ana Silva" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: /^Good (morning|afternoon|evening), Ana Silva$/ })).toBeVisible();
   });
 
   it("explains a short password", async () => {
@@ -97,7 +97,7 @@ describe("an existing session", () => {
   it("survives a page reload and skips the sign-in page", async () => {
     fakeApi({ "POST /auth/refresh": () => session() });
     const { router } = open("/login");
-    expect(await screen.findByRole("heading", { name: "Welcome, Ana Silva" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: /^Good (morning|afternoon|evening), Ana Silva$/ })).toBeVisible();
     expect(router.state.location.pathname).toBe("/");
   });
 
@@ -107,7 +107,8 @@ describe("an existing session", () => {
       "POST /auth/logout": () => new Response(null, { status: 204 }),
     });
     const { user } = open("/");
-    await user.click(await screen.findByRole("button", { name: "Sign out" }));
+    await user.click(await screen.findByRole("button", { name: "Your account" }));
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeVisible();
   });
 
@@ -117,7 +118,8 @@ describe("an existing session", () => {
       "POST /auth/logout": () => Promise.reject(new TypeError("offline")),
     });
     const { user } = open("/");
-    await user.click(await screen.findByRole("button", { name: "Sign out" }));
+    await user.click(await screen.findByRole("button", { name: "Your account" }));
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("You are still signed in.");
   });
 });
@@ -131,7 +133,7 @@ it("offers a retry when the server is down, instead of a sign-in form that canno
   const retry = await screen.findByRole("button", { name: "Try again" });
   up = true;
   await user.click(retry);
-  expect(await screen.findByRole("heading", { name: "Welcome, Ana Silva" })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: /^Good (morning|afternoon|evening), Ana Silva$/ })).toBeVisible();
 });
 
 it("shows a not-found page for unknown addresses", async () => {

@@ -27,7 +27,7 @@ export function Dialog({ title, children, busy = false, onClose }: DialogProps) 
       }}
       className="settle bg-canvas text-ink shadow-lifted m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl p-6 backdrop:bg-backdrop"
     >
-      <h2 id={titleId} className="text-xl font-bold tracking-tight wrap-anywhere">
+      <h2 id={titleId} className="text-lg font-semibold tracking-tight wrap-anywhere">
         {title}
       </h2>
       {children}

@@ -98,6 +98,7 @@
 }
 .piece-value > * {
   padding: 2px;
+  background: var(--color-field-edge);
 }
 .piece-value > * > * {
   display: flex;

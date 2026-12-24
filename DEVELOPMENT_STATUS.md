@@ -144,7 +144,8 @@ Last updated: 2026-12-24
 - A new logo for the new name: one cherry whose stem and leaf are a check mark. Picked, and proven.
 - The sign-in form is smaller, its edges line up, and it was checked again from 320 to 1920 pixels wide.
 - A small language model, trained for this project on a laptop, marks job titles, employers, degrees and schools. In a fair test on 300 public resumes it was better than the rules: job titles 93% against 91%, employers 95% against 92%, degrees 87% against 78%, schools 93% against 82%. See [the method and its limits](evaluation/README.md#a-model-trained-for-this-project). Tried in the running app with an invented PDF, Word file and scan.
-- 1,071 automated tests in the project: 289 backend, 123 frontend and 659 NLP.
+- Another new design for every page, which replaces the side panel: one white window with a menu along its top, cards with thin lines, olive green, striped bars and a half-circle for a score. The font is Plus Jakarta Sans. The dashboard shows totals, how well everyone fits the job you pick, how far its review is, the highest score and who is next. All figures come from the database. All 18 pages were looked at in a browser at 390, 768, 1024, 1440 and 1920 pixels wide, and in dark at 390 and 1440: text contrast is at least 4.5 to 1 and nothing is wider than the screen. Lighthouse gave the dashboard 100 for accessibility.
+- 1,074 automated tests in the project: 289 backend, 126 frontend and 659 NLP.
 
 ## Outstanding
 

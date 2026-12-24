@@ -27,7 +27,7 @@ export function DropZone({ busy, onFiles }: DropZoneProps) {
       }}
       onDragLeave={() => setOver(false)}
       onDrop={drop}
-      className={`has-focus-visible:outline-action flex flex-col items-center gap-2 rounded-[0.875rem] border-2 border-dashed px-6 py-12 transition-colors text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${over ? "border-action bg-chosen" : "border-control/60 bg-canvas"} ${busy ? "opacity-60" : "hover:border-action cursor-pointer"}`}
+      className={`has-focus-visible:outline-action flex flex-col items-center gap-2 rounded-[1.25rem] border-2 border-dashed px-6 py-14 lg:min-h-80 lg:justify-center transition-colors text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${over ? "border-action bg-chosen" : "border-control/60 bg-canvas"} ${busy ? "opacity-60" : "hover:border-action cursor-pointer"}`}
     >
       <FileUp aria-hidden className="text-action bg-chosen mb-1 size-14 rounded-full p-3.5" />
       <span className="text-lg font-semibold">

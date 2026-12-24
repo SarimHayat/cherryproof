@@ -129,14 +129,30 @@ describe("the picture of where everyone stands", () => {
 
 describe("the dashboard", () => {
   const jobs = [
-    { id: "j1", title: "Data Analyst", status: "open", required_skills: [], created_at: "" },
-    { id: "j2", title: "Nurse", status: "draft", required_skills: [], created_at: "" },
+    {
+      id: "j1",
+      title: "Data Analyst",
+      status: "open",
+      required_skills: [],
+      decisions: { none: 1, shortlist: 2, maybe: 0, no: 1 },
+      created_at: "",
+    },
+    {
+      id: "j2",
+      title: "Nurse",
+      status: "draft",
+      required_skills: [],
+      decisions: nobody.decisions,
+      created_at: "",
+    },
   ];
   const home = {
     ...shown,
     "GET /jobs": () => Response.json({ items: jobs, total: 2 }),
     "GET /candidates": () => Response.json({ items: [], total: 1, unknown_experience: 0 }),
     "GET /analytics": () => Response.json({ applications: 0 }),
+    "GET /analytics/matching": () =>
+      Response.json({ scores: 0, outdated: 0, distribution: [], coverage: [], requirements: 0 }),
   };
 
   it("starts with the people who wait for a decision, for open jobs only", async () => {
@@ -150,6 +166,11 @@ describe("the dashboard", () => {
     expect(screen.getByText("2 on the shortlist, 0 maybe, 1 no")).toBeVisible();
     expect(screen.getByRole("link", { name: "Data Analyst" })).toBeVisible();
     expect(screen.queryByText("Nurse")).not.toBeInTheDocument();
+    expect(screen.getByText("3 of 4 reviewed")).toBeVisible();
+    const total = (label: string) => screen.getByText(label).closest("li")!;
+    expect(total("Waiting for your decision")).toHaveTextContent(/^1 /);
+    expect(total("On a shortlist")).toHaveTextContent(/^2 /);
+    expect(total("Open jobs")).toHaveTextContent(/^1 /);
   });
 
   it("says so when nobody was compared, or when the numbers cannot be loaded", async () => {

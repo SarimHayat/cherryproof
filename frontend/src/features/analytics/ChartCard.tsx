@@ -9,6 +9,8 @@ export interface Point {
   value: number;
   /** What the value means in words, for the tooltip and the table. */
   text: string;
+  /** Columns only: drawn in green. When no point says so, the highest one is green. */
+  bright?: boolean;
   /** Where to see the entries behind this number. */
   to?: string;
 }
@@ -34,10 +36,10 @@ export function ChartCard({ title, note, points, shape, full, headings, empty }:
   return (
     <section
       aria-labelledby={titleId}
-      className="sheet flex min-w-0 flex-col p-5 sm:p-6"
+      className="sheet flex h-full min-w-0 flex-col p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
-        <h3 id={titleId} className="pt-1.5 text-lg font-semibold">
+        <h3 id={titleId} className="pt-1.5 text-base font-semibold">
           {title}
         </h3>
         {hasData && (

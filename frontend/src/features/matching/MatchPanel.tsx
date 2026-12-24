@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
+import { Gauge } from "@/components/Gauge";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Ask } from "./Ask";
 import { COMPONENT_NAMES, COMPONENTS, type MatchDetail, useMatch } from "./api";
@@ -23,24 +24,24 @@ export function MatchPanel({ id, onDecided }: MatchPanelProps) {
 function Person({ match, onDecided }: { match: MatchDetail; onDecided: () => void }) {
   const name = nameOf(match);
   return (
-    <article className="settle space-y-7 rounded-2xl bg-canvas p-6 shadow-lifted max-sm:p-5">
+    <article className="settle sheet space-y-7 p-5 sm:p-6">
       <div>
-        <div className="mb-5 flex items-start gap-4">
+        <div className="mb-5 flex items-center gap-4">
           <Avatar name={match.candidate_name} size="large" tone={match.decision} />
           <div className="min-w-0 grow">
-            <h2 className="text-2xl leading-tight font-bold tracking-tight wrap-anywhere">
+            <h2 className="text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
               {name}
             </h2>
             <p className="text-muted mt-0.5 wrap-anywhere">
               {match.latest_title ?? "No job title found"}
             </p>
           </div>
-          <p className="text-right leading-none">
-            <span className="text-action block text-4xl font-bold tracking-tight">
-              {percent(match.score)}
-            </span>
-            <span className="text-muted text-sm">fit</span>
-          </p>
+        </div>
+        <div className="mb-6">
+          <Gauge share={match.score}>
+            <p className="text-3xl font-medium tracking-tight">{percent(match.score)}</p>
+            <p className="text-muted text-sm">fit</p>
+          </Gauge>
         </div>
         <DecisionButtons
           key={match.candidate_id}

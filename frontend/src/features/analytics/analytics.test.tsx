@@ -63,7 +63,17 @@ const noScores = {
   requirements: 0,
   distribution: matching.distribution.map((band) => ({ ...band, scores: 0 })),
 };
-const jobs = [{ id: "j1", title: "Data Analyst", status: "open", required_skills: [], created_at: "" }];
+const nobody = { none: 0, shortlist: 0, maybe: 0, no: 0 };
+const jobs = [
+  {
+    id: "j1",
+    title: "Data Analyst",
+    status: "open",
+    required_skills: [],
+    decisions: nobody,
+    created_at: "",
+  },
+];
 const shown = {
   "POST /auth/refresh": () => session(),
   "GET /jobs": () => Response.json({ items: jobs, total: 1 }),
@@ -166,6 +176,7 @@ describe("the dashboard", () => {
   const start = {
     ...shown,
     "GET /candidates": emptyList,
+    "GET /jobs/j1/matches": () => Response.json({ items: [], total: 0, decisions: nobody }),
   };
 
   it("shows applications once there are some", async () => {
@@ -182,6 +193,26 @@ describe("the dashboard", () => {
     expect(calls.some((call) => call.endpoint === "GET /analytics")).toBe(true);
     expect(screen.queryByRole("heading", { name: "Applications" })).not.toBeInTheDocument();
   });
+
+  it("shows the scores and the review of the job someone picks", async () => {
+    const nurse = { ...jobs[0], id: "j2", title: "Nurse", decisions: { ...nobody, none: 2 } };
+    const calls = fakeApi({
+      ...start,
+      "GET /jobs": () => Response.json({ items: [...jobs, nurse], total: 2 }),
+      "GET /jobs/j2/matches": () =>
+        Response.json({ items: [], total: 0, decisions: { ...nobody, none: 2, shortlist: 1 } }),
+    });
+    const { user } = open("/");
+    // It starts with the job where people still wait for a decision.
+    const picker = await screen.findByRole("combobox", { name: "Job to show" });
+    expect(picker).toHaveValue("j2");
+    expect(await screen.findByText("1 of 3 reviewed")).toBeVisible();
+
+    await user.selectOptions(picker, "Data Analyst");
+    expect(await screen.findByText("Nobody has been compared with this job yet.")).toBeVisible();
+    const asked = calls.filter((call) => call.endpoint === "GET /analytics/matching");
+    expect(asked.at(-1)?.query).toContain("j1");
+  });
 });
 
 it("opens and closes the menu on a phone", async () => {
@@ -193,6 +224,22 @@ it("opens and closes the menu on a phone", async () => {
   expect(menu).toHaveAttribute("aria-expanded", "true");
   await user.click(screen.getByRole("link", { name: "Jobs" }));
   expect(menu).toHaveAttribute("aria-expanded", "false");
+});
+
+it("closes the account menu with Escape or by leaving it, and keeps your place", async () => {
+  fakeApi({ ...shown, "GET /candidates": emptyList });
+  const { user } = open("/candidates");
+  const account = await screen.findByRole("button", { name: "Your account" });
+  await user.click(account);
+  expect(screen.getByText("ana@example.com")).toBeVisible();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByText("ana@example.com")).not.toBeInTheDocument();
+  expect(account).toHaveFocus();
+
+  await user.keyboard("{Enter}");
+  screen.getByRole("button", { name: "Sign out" }).focus();
+  await user.tab();
+  expect(screen.queryByText("ana@example.com")).not.toBeInTheDocument();
 });
 
 it("explains a page that breaks, instead of going blank", async () => {

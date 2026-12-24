@@ -22,7 +22,7 @@ export function NewJobPage() {
   return (
     <>
       <title>Add a job | Cherryproof</title>
-      <h1 className="text-3xl font-bold tracking-tight">Add a job</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Add a job</h1>
       <JobFields
         initial={{ title: "", description: "" }}
         titleHint="Leave empty to read it from the description"
@@ -45,7 +45,7 @@ function EditJob({ job }: { job: Job }) {
   return (
     <>
       <title>{`Edit ${job.title} | Cherryproof`}</title>
-      <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">Edit {job.title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">Edit {job.title}</h1>
       <JobFields
         initial={job}
         titleRequired

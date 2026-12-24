@@ -57,7 +57,7 @@ function Editor({ job }: { job: Job }) {
   return (
     <>
       <title>{`Requirements for ${job.title} | Cherryproof`}</title>
-      <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">
+      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
         Requirements for {job.title}
       </h1>
       <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-12 p-5 sm:p-7">

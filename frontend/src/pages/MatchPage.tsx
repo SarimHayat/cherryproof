@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { ApiError } from "@/api/client";
 import { Avatar } from "@/components/Avatar";
 import { ButtonLink } from "@/components/ButtonLink";
+import { Gauge } from "@/components/Gauge";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
 import { formatDay, formatMonths } from "@/features/candidates/format";
@@ -33,7 +34,7 @@ export function MatchPage() {
       return (
         <div className="space-y-4">
           <title>Match not found | Cherryproof</title>
-          <h1 className="text-3xl font-bold tracking-tight">Match not found</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Match not found</h1>
           <p className="text-muted">The job or the candidate may have been deleted.</p>
           <ButtonLink to="/jobs" variant="outline">
             See all jobs
@@ -55,7 +56,7 @@ function MatchView({ match }: { match: MatchDetail }) {
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={match.candidate_name} size="large" tone={match.decision} />
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{name}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{name}</h1>
             <p className="text-muted mt-1 wrap-anywhere">Compared with {match.job_title}</p>
           </div>
         </div>
@@ -80,18 +81,24 @@ function MatchView({ match }: { match: MatchDetail }) {
           page.
         </p>
       )}
-      <DecisionButtons
-        jobId={match.job_id}
-        candidateId={match.candidate_id}
-        name={name}
-        decision={match.decision}
-      />
+      <div className="max-w-sm">
+        <DecisionButtons
+          jobId={match.job_id}
+          candidateId={match.candidate_id}
+          name={name}
+          decision={match.decision}
+        />
+      </div>
       <Total match={match} />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Skills match={match} />
-        <Experience match={match} />
-        <Meaning match={match} />
-        <SharedWords match={match} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="min-w-0 space-y-4">
+          <Skills match={match} />
+          <Meaning match={match} />
+        </div>
+        <div className="min-w-0 space-y-4">
+          <Experience match={match} />
+          <SharedWords match={match} />
+        </div>
       </div>
     </>
   );
@@ -99,11 +106,14 @@ function MatchView({ match }: { match: MatchDetail }) {
 
 function Total({ match }: { match: MatchDetail }) {
   return (
-    <section className="sheet grid gap-x-12 gap-y-8 p-5 sm:p-7 lg:grid-cols-[14rem_1fr]">
+    <section className="sheet grid gap-x-12 gap-y-8 p-5 sm:p-7 lg:grid-cols-[17rem_1fr]">
       <div>
         <h2 className="font-medium">Relevance to this job</h2>
-        <p className="text-action my-2 text-6xl font-bold tracking-tight">{percent(match.score)}</p>
-        <Meter share={match.score} />
+        <div className="my-5">
+          <Gauge share={match.score}>
+            <p className="text-4xl font-medium tracking-tight">{percent(match.score)}</p>
+          </Gauge>
+        </div>
         <p className="mt-4 font-medium">{CONFIDENCE[match.confidence]}</p>
         <ul className="text-muted mt-1 space-y-1 text-sm">
           {match.confidence_reasons.map((reason) => (

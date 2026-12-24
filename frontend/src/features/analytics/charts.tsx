@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { formatDay } from "@/features/candidates/format";
 import { percent } from "@/features/matching/format";
-import type { MatchingOverview, Overview } from "./api";
+import { HALF, type MatchingOverview, type Overview } from "./api";
 import { ChartCard } from "./ChartCard";
 
 const count = (value: number, one: string, many = `${one}s`) =>
@@ -120,6 +120,14 @@ export function ExperienceSpread({ data }: { data: Overview }) {
   );
 }
 
+export const scorePoints = (data: MatchingOverview) =>
+  data.distribution.map((band) => ({
+    label: `${band.from_percent}–${band.to_percent}%`,
+    value: band.scores,
+    text: count(band.scores, "score"),
+    bright: band.from_percent >= HALF,
+  }));
+
 export function ScoreSpread({ data }: { data: MatchingOverview }) {
   return (
     <ChartCard
@@ -127,11 +135,7 @@ export function ScoreSpread({ data }: { data: MatchingOverview }) {
       note={`${count(data.scores, "score")}, the newest for each candidate and job. A low score means little overlap with the job, not a bad candidate.`}
       shape="columns"
       headings={["Score", "How many"]}
-      points={data.distribution.map((band) => ({
-        label: `${band.from_percent}–${band.to_percent}%`,
-        value: band.scores,
-        text: count(band.scores, "score"),
-      }))}
+      points={scorePoints(data)}
       empty="No scores yet. Open a job and match candidates."
     />
   );

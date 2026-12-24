@@ -32,7 +32,7 @@ export function ComparePage() {
     <>
       <title>Compare candidates | Cherryproof</title>
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Compare candidates</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Compare candidates</h1>
         <p className="text-muted mt-1 max-w-2xl">
           Everyone is measured on what one job asks for, in the same way. The scores are not hiring
           recommendations.
@@ -275,7 +275,7 @@ function rowsFor(people: Compared[]): { title: string; rows: Row[] }[] {
       values: matches.map((match) => percent(match.score)),
       cells: matches.map((match) => (
         <>
-          <p className="text-action mb-1.5 text-3xl font-bold tracking-tight">
+          <p className="text-action mb-1.5 text-2xl font-semibold tracking-tight">
             {percent(match.score)}
           </p>
           <Meter share={match.score} />

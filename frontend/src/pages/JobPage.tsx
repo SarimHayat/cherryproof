@@ -1,3 +1,4 @@
+import { CalendarDays, ListChecks, Star, Users } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Alert } from "@/components/Alert";
@@ -6,6 +7,7 @@ import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EvidenceNote } from "@/components/EvidenceNote";
 import { Section } from "@/components/Section";
+import { StatTile, StatTiles } from "@/components/StatTile";
 import {
   type Job,
   type JobStatus,
@@ -35,6 +37,7 @@ function JobView({ job }: { job: Job }) {
     job.requirements.filter(
       (item) => item.kind === kind && (!importance || item.importance === importance),
     );
+  const years = Math.max(0, ...of("experience").map((item) => item.minimum_years ?? 0));
   return (
     <>
       <title>{`${job.title} | Cherryproof`}</title>
@@ -45,7 +48,7 @@ function JobView({ job }: { job: Job }) {
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">{job.title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{job.title}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-3">
             <StatusLabel status={job.status} />
             {job.applicants === 0 ? (
@@ -94,10 +97,24 @@ function JobView({ job }: { job: Job }) {
           </ul>
         </div>
       )}
-      <div className="grid items-start gap-6 lg:grid-cols-[5fr_4fr]">
+      <StatTiles>
+        <StatTile
+          icon={ListChecks}
+          value={of("skill", "required").length}
+          label="Required skills"
+        />
+        <StatTile icon={Star} value={of("skill", "preferred").length} label="Preferred skills" />
+        <StatTile
+          icon={CalendarDays}
+          value={years > 0 ? `${years} ${years === 1 ? "year" : "years"}` : "None"}
+          label="Experience asked for"
+        />
+        <StatTile icon={Users} value={job.applicants} label="People who applied" />
+      </StatTiles>
+      <div className="grid items-start gap-4 lg:grid-cols-[5fr_4fr]">
         <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold tracking-tight">What this job asks for</h2>
+            <h2 className="text-lg font-semibold tracking-tight">What this job asks for</h2>
             <ButtonLink to="requirements" variant="outline">
               Edit requirements
             </ButtonLink>

@@ -1,7 +1,9 @@
+import { BriefcaseBusiness, Inbox, Sparkles, Users } from "lucide-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ButtonLink";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { SelectField } from "@/components/SelectField";
+import { StatTile, StatTiles } from "@/components/StatTile";
 import { type Overview, useMatchingOverview, useOverview } from "@/features/analytics/api";
 import {
   ApplicantsPerJob,
@@ -18,7 +20,7 @@ export function AnalyticsPage() {
   return (
     <>
       <title>Analytics | Cherryproof</title>
-      <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
       {overview.isPending && <Loading what="your numbers" />}
       {overview.isError && <LoadFailed error={overview.error} onRetry={overview.refetch} />}
       {overview.data && <Report data={overview.data} />}
@@ -31,7 +33,7 @@ function Report({ data }: { data: Overview }) {
   if (data.candidates + jobs === 0) {
     return (
       <section className="sheet max-w-xl p-6">
-        <h2 className="text-xl font-bold tracking-tight">Nothing to count yet</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Nothing to count yet</h2>
         <p className="text-muted mt-2 mb-6">
           Charts appear here once you have added a job or uploaded resumes.
         </p>
@@ -46,40 +48,43 @@ function Report({ data }: { data: Overview }) {
   }
   return (
     <>
-      <dl className="sheet grid gap-x-10 gap-y-5 p-5 sm:grid-cols-3 sm:p-7">
-        <Figure label="Candidates" value={data.candidates} />
-        <Figure
-          label="Jobs"
+      <StatTiles>
+        <StatTile icon={Users} value={data.candidates} label="Candidates" to="/candidates" />
+        <StatTile
+          icon={BriefcaseBusiness}
           value={jobs}
+          label="Jobs"
           note={`${data.jobs.open} open, ${data.jobs.draft} draft, ${data.jobs.closed} closed`}
+          to="/jobs"
         />
-        <Figure label="Applications" value={data.applications} />
-      </dl>
-      <section aria-labelledby="people" className="space-y-5 pt-4">
-        <h2 id="people" className="text-xl font-bold tracking-tight">
+        <StatTile icon={Inbox} value={data.applications} label="Applications" />
+        <StatTile
+          icon={Sparkles}
+          value={data.skills[0]?.name ?? "None yet"}
+          label="Most common skill"
+        />
+      </StatTiles>
+      <section aria-labelledby="people" className="space-y-4 pt-3">
+        <h2 id="people" className="text-lg font-semibold tracking-tight">
           Candidates and applications
         </h2>
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <ApplicationTrend data={data} />
-          <ExperienceSpread data={data} />
-          <CommonSkills data={data} />
-          <ApplicantsPerJob data={data} />
+        <div className="grid gap-4 lg:grid-cols-5 *:min-w-0">
+          <div className="lg:col-span-3">
+            <ApplicationTrend data={data} />
+          </div>
+          <div className="lg:col-span-2">
+            <ExperienceSpread data={data} />
+          </div>
+          <div className="lg:col-span-2">
+            <ApplicantsPerJob data={data} />
+          </div>
+          <div className="lg:col-span-3">
+            <CommonSkills data={data} />
+          </div>
         </div>
       </section>
       <Matching />
     </>
-  );
-}
-
-function Figure({ label, value, note }: { label: string; value: number; note?: string }) {
-  return (
-    <div>
-      <dt className="text-muted">{label}</dt>
-      <dd>
-        <p className="text-5xl font-bold tracking-tight">{value.toLocaleString("en")}</p>
-        {note && <p className="text-muted mt-1 text-sm">{note}</p>}
-      </dd>
-    </div>
   );
 }
 
@@ -88,9 +93,9 @@ function Matching() {
   const matching = useMatchingOverview(jobId);
   const { data } = matching;
   return (
-    <section aria-labelledby="matching" className="space-y-5 pt-4">
+    <section aria-labelledby="matching" className="space-y-4 pt-3">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="matching" className="text-xl font-bold tracking-tight">
+        <h2 id="matching" className="text-lg font-semibold tracking-tight">
           Matching
         </h2>
         <div className="w-full sm:w-72">
@@ -114,7 +119,7 @@ function Matching() {
       )}
       {data && (
         <div
-          className={`grid items-start gap-6 lg:grid-cols-2 ${matching.isPlaceholderData ? "opacity-60" : ""}`}
+          className={`grid gap-4 lg:grid-cols-2 ${matching.isPlaceholderData ? "opacity-60" : ""}`}
         >
           <SkillCoverage data={data} />
           <ScoreSpread data={data} />

@@ -15,13 +15,13 @@ const looks = {
       "bg-canvas hover:text-action has-checked:bg-action has-checked:text-on-action has-focus-visible:outline-action font-semibold shadow-xs",
   },
   compact: {
-    group: "bg-deep-raised/50 grid-cols-3",
+    group: "bg-panel grid-cols-3",
     choice:
-      "text-deep-text hover:text-on-deep has-checked:bg-deep-raised has-checked:text-on-deep has-focus-visible:outline-spark",
+      "text-muted hover:text-ink has-checked:bg-action has-checked:text-on-action has-focus-visible:outline-action",
   },
 };
 
-/** Light, dark or whatever the device uses. Compact shows only pictures, for the side panel. */
+/** Light, dark or whatever the device uses. Compact shows only pictures, for the account menu. */
 export function ThemeChoice({ compact = false }: { compact?: boolean }) {
   const chosen = useTheme();
   const name = useId();

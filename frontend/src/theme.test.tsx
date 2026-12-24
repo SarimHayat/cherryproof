@@ -21,6 +21,7 @@ async function openSettings() {
   const { user } = open("/settings");
   await screen.findByRole("heading", { name: "Appearance" });
   const inPage = within(screen.getByRole("main"));
+  await user.click(screen.getByRole("button", { name: "Your account" }));
   const inMenu = within(screen.getByRole("banner"));
   return { user, inPage, inMenu };
 }
@@ -33,6 +34,9 @@ it("follows the device until someone chooses, and can go back to that", async ()
   await user.click(inPage.getByRole("radio", { name: "Dark" }));
   expect(root).toHaveAttribute("data-theme", "dark");
   expect(localStorage.getItem("theme")).toBe("dark");
+  // The click on the page closed the account menu.
+  expect(inMenu.queryByRole("radio")).not.toBeInTheDocument();
+  await user.click(inMenu.getByRole("button", { name: "Your account" }));
   expect(inMenu.getByRole("radio", { name: "Dark" })).toBeChecked();
 
   await user.click(inMenu.getByRole("radio", { name: "Light" }));

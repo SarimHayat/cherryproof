@@ -35,11 +35,11 @@ export function AssistantPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <title>Assistant | Cherryproof</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 basis-80">
-          <h1 className="text-3xl font-bold tracking-tight">Assistant</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Assistant</h1>
           <p className="text-muted mt-1">
             Ask about your candidates and jobs. Every answer is looked up in your records and links
             to them.
@@ -80,7 +80,7 @@ export function AssistantPage() {
           ))}
         </ol>
       </div>
-      <div className="bg-ground sticky bottom-0 -mx-2 px-2 pb-4">
+      <div className="bg-canvas sticky bottom-0 -mx-2 px-2 pb-4">
         <form
           onSubmit={submit}
           className="bg-canvas shadow-lifted flex items-end gap-3 rounded-2xl p-4"

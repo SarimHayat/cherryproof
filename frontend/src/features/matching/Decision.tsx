@@ -33,7 +33,7 @@ export function DecisionButtons(props: DecisionButtonsProps) {
       <div
         role="group"
         aria-label={`Your decision about ${name}`}
-        className="bg-raised grid max-w-sm grid-cols-3 gap-1 rounded-xl p-1"
+        className="bg-panel grid grid-cols-3 gap-1 rounded-full p-1"
       >
         {(Object.keys(DECISIONS) as Decision[]).map((choice) => (
           <button

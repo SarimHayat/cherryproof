@@ -6,6 +6,8 @@ An explainable recruitment intelligence platform. Cherryproof turns resumes and 
 
 Made by [Sarim Hayat](https://github.com/SarimHayat).
 
+![The dashboard: totals, how well everyone fits one job, the review so far and who is next](docs/images/dashboard.png)
+
 ![Candidates ranked for a job, with the chosen person's resume lines and the buttons Shortlist, Maybe and No](docs/images/ranking.png)
 
 *All people and companies in the pictures are invented.*

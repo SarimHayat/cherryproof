@@ -14,28 +14,32 @@ export function SettingsPage() {
   return (
     <>
       <title>Settings | Cherryproof</title>
-      <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-      <div className="sheet max-w-2xl space-y-12 p-5 sm:p-7">
-        <Section title="Your name">
-          <NameForm />
-        </Section>
-        <Section title="Appearance">
-          <ThemeChoice />
-        </Section>
-        <Section title="Password">
-          <PasswordForm />
-        </Section>
-        <Section title="Scoring">
-          <p className="text-muted mb-4">
-            Decide how much skills, meaning and experience count in every score.
-          </p>
-          <ButtonLink to="/settings/scoring" variant="outline">
-            Change scoring weights
-          </ButtonLink>
-        </Section>
-        <Section title="Delete account">
-          <DeleteAccount />
-        </Section>
+      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          <Section card title="Your name">
+            <NameForm />
+          </Section>
+          <Section card title="Appearance">
+            <ThemeChoice />
+          </Section>
+          <Section card title="Scoring">
+            <p className="text-muted mb-4">
+              Decide how much skills, meaning and experience count in every score.
+            </p>
+            <ButtonLink to="/settings/scoring" variant="outline">
+              Change scoring weights
+            </ButtonLink>
+          </Section>
+        </div>
+        <div className="space-y-4">
+          <Section card title="Password">
+            <PasswordForm />
+          </Section>
+          <Section card title="Delete account">
+            <DeleteAccount />
+          </Section>
+        </div>
       </div>
     </>
   );

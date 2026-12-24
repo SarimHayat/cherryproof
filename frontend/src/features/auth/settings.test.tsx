@@ -21,7 +21,8 @@ it("changes the name everywhere on the page", async () => {
   await user.type(name, "Ana Reis ");
   await user.click(screen.getByRole("button", { name: "Save name" }));
   expect(await screen.findByText("Name saved.")).toBeVisible();
-  expect(screen.getByText("Ana Reis")).toBeInTheDocument(); // in the menu
+  await user.click(screen.getByRole("button", { name: "Your account" }));
+  expect(screen.getByText("Ana Reis")).toBeVisible();
   expect(name).toHaveValue("Ana Reis");
   expect(calls.at(-1)?.body).toEqual({ full_name: "Ana Reis " });
 });

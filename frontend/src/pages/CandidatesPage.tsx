@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from "react-router";
+import { ChevronRight } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
@@ -20,6 +21,8 @@ export function CandidatesPage() {
   const page = Math.max(0, (Number.parseInt(address.get("page") ?? "1", 10) || 1) - 1);
   const candidates = useCandidates(page, toQuery(filters));
   const selection = useSelection();
+  const location = useLocation();
+  const searching = Boolean(location.state?.search);
   const filtered = toQuery(filters) !== "";
   const { data } = candidates;
 
@@ -33,12 +36,17 @@ export function CandidatesPage() {
     <>
       <title>Candidates | Cherryproof</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Candidates</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Candidates</h1>
         <ButtonLink to="/resumes">Upload resumes</ButtonLink>
       </div>
       {(filtered || (data && data.total > 0)) && (
         // The key puts the right words in the search field after "back" or "Clear filters".
-        <FilterBar key={filters.text} filters={filters} onChange={show} />
+        <FilterBar
+          key={`${filters.text} ${searching ? location.key : ""}`}
+          filters={filters}
+          onChange={show}
+          autoFocus={searching}
+        />
       )}
       {candidates.isPending && <Loading what="candidates" rows={8} />}
       {candidates.isError && <LoadFailed error={candidates.error} onRetry={candidates.refetch} />}
@@ -107,7 +115,7 @@ function CandidateRow({ candidate, selected, onSelect }: CandidateRowProps) {
   const more = candidate.skills.length - SHOWN_SKILLS;
   const name = candidate.full_name ?? "Name not found";
   return (
-    <li className="hover:bg-panel relative flex gap-3 px-5 py-3 transition-colors">
+    <li className="hover:bg-panel relative flex items-center gap-3 px-5 py-3.5 transition-colors">
       <Checkbox
         className="relative z-10 max-md:self-start"
         aria-label={`Select ${name}`}
@@ -131,8 +139,9 @@ function CandidateRow({ candidate, selected, onSelect }: CandidateRowProps) {
           {candidate.skills.slice(0, SHOWN_SKILLS).join(", ") || "No skills found"}
           {more > 0 && ` and ${more} more`}
         </p>
-        <p className="tabular-nums md:text-right">{formatExperience(candidate)}</p>
+        <p className="md:text-right">{formatExperience(candidate)}</p>
       </div>
+      <ChevronRight aria-hidden className="text-muted size-4.5 shrink-0" />
     </li>
   );
 }

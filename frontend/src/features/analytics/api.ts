@@ -5,6 +5,9 @@ import type { components } from "@/api/schema";
 export type Overview = components["schemas"]["Overview"];
 export type MatchingOverview = components["schemas"]["MatchingOverview"];
 
+/** Percent. Scores from here on are drawn in green. It helps the eye and is not a limit. */
+export const HALF = 50;
+
 // Always asks again when a page opens, because almost every other page can change these numbers.
 export const useOverview = () =>
   useQuery({

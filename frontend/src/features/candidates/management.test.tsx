@@ -67,6 +67,14 @@ describe("finding candidates", () => {
     expect(screen.getByLabelText("Search")).toHaveValue("");
   });
 
+  it("goes from the search button in the menu straight to the search field", async () => {
+    fakeApi(base);
+    const { user, router } = open("/settings");
+    await user.click(await screen.findByRole("link", { name: "Search candidates" }));
+    expect(router.state.location.pathname).toBe("/candidates");
+    expect(await screen.findByRole("searchbox")).toHaveFocus();
+  });
+
   it("says who was left out because their experience is unknown", async () => {
     fakeApi({ ...base, "GET /candidates": () => page([], { unknown_experience: 2 }) });
     open("/candidates?experience=0-2");

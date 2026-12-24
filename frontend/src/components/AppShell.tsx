@@ -1,113 +1,203 @@
-import {
-  BriefcaseBusiness,
-  ChartColumn,
-  FileUp,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquareText,
-  Settings,
-  Users,
-  X,
-} from "lucide-react";
-import { useState } from "react";
-import { NavLink, Outlet, ScrollRestoration } from "react-router";
+import { ChevronDown, LogOut, Menu, Search, Settings, X } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { useSession } from "@/features/auth/session";
 import { Alert } from "./Alert";
+import { Avatar } from "./Avatar";
 import { Button } from "./Button";
 import { Logo } from "./Logo";
 import { ThemeChoice } from "./ThemeChoice";
 
-// Only pages that exist. Each phase adds its own.
 const pages = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
-  { to: "/candidates", label: "Candidates", icon: Users },
-  { to: "/resumes", label: "Resumes", icon: FileUp },
-  { to: "/analytics", label: "Analytics", icon: ChartColumn },
-  { to: "/assistant", label: "Assistant", icon: MessageSquareText },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/", label: "Dashboard" },
+  { to: "/jobs", label: "Jobs" },
+  { to: "/candidates", label: "Candidates" },
+  { to: "/resumes", label: "Resumes" },
+  { to: "/analytics", label: "Analytics" },
+  { to: "/assistant", label: "Assistant" },
 ];
 
+const round = "round-button bg-panel hover:bg-raised aria-[current=page]:bg-chosen aria-[current=page]:text-action";
+
+/** The window with the menu along the top. Every page is shown inside it. */
 export function AppShell() {
-  const { state, signOut } = useSession();
-  const [busy, setBusy] = useState(false);
+  const { state } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [failure, setFailure] = useState<string>();
   if (state.status !== "signed-in") return null;
 
-  async function leave() {
-    setBusy(true);
-    setFailure(undefined);
-    try {
-      await signOut();
-    } catch (error) {
-      setFailure(`You are still signed in. ${(error as Error).message}`);
-      setBusy(false);
-    }
-  }
-
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
-      <header className="bg-deep text-on-deep px-4 py-2 md:flex md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:gap-5 md:overflow-y-auto md:px-3 md:py-5">
-        <div className="flex items-center justify-between md:px-2.5">
-          <Logo onDark />
+    <div className="min-h-dvh lg:px-5 lg:pt-5 lg:pb-11">
+      <div className="window mx-auto min-h-dvh max-w-[108rem] lg:min-h-[calc(100dvh-4rem)]">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:flex-nowrap lg:justify-between lg:px-8 lg:pt-6 lg:pb-2">
+          <Link to="/" aria-label="Cherryproof" className="mr-auto rounded-lg lg:mr-0 xl:min-w-44">
+            <Logo />
+          </Link>
           <Button
             variant="quiet"
-            className="text-on-deep! enabled:hover:bg-deep-raised! -mr-2 md:hidden"
+            className="bg-panel lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="menu"
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            {menuOpen ? (
-              <X aria-hidden className="size-5" />
-            ) : (
-              <Menu aria-hidden className="size-5" />
-            )}
+            {menuOpen ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             Menu
           </Button>
-        </div>
-        <div
-          id="menu"
-          className={`md:flex md:grow md:flex-col ${menuOpen ? "mt-3 max-md:block" : "max-md:hidden"}`}
-        >
-          <nav aria-label="Main" className="flex flex-col gap-0.5">
-            {pages.map(({ to, label, icon: Icon }) => (
+          <nav
+            id="menu"
+            aria-label="Main"
+            className={`bg-panel gap-1 rounded-3xl p-1.5 max-lg:order-last max-lg:w-full max-lg:flex-col lg:flex lg:rounded-full ${menuOpen ? "flex" : "max-lg:hidden"}`}
+          >
+            {pages.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === "/"}
                 onClick={() => setMenuOpen(false)}
-                className="text-deep-text hover:text-on-deep aria-[current=page]:bg-deep-raised aria-[current=page]:text-on-deep focus-visible:outline-spark tap flex items-center gap-3 rounded-lg px-2.5 transition-colors aria-[current=page]:font-semibold"
+                className="hover:bg-raised aria-[current=page]:bg-action aria-[current=page]:text-on-action flex min-h-11 items-center rounded-full px-4 transition-colors aria-[current=page]:font-medium lg:px-3 xl:px-5"
               >
-                <Icon aria-hidden className="size-4.5 shrink-0" />
                 {label}
               </NavLink>
             ))}
           </nav>
-          <div className="border-deep-raised flex min-w-0 flex-col gap-2 max-md:mt-3 max-md:border-t max-md:pt-3 md:mt-auto">
-            <div className="min-w-0 px-2.5">
-              <p className="truncate font-medium">{state.user.full_name}</p>
-              <p className="text-deep-text truncate text-sm">{state.user.email}</p>
-            </div>
-            <ThemeChoice compact />
-            <Button
-              variant="quiet"
-              busy={busy}
-              onClick={leave}
-              className="text-deep-text! enabled:hover:text-on-deep! enabled:hover:bg-deep-raised! focus-visible:outline-spark justify-start px-2.5!"
+          <div className="flex items-center gap-2 lg:justify-end xl:min-w-44">
+            <Link
+              to="/candidates"
+              state={{ search: true }}
+              aria-label="Search candidates"
+              title="Search candidates"
+              className={`${round} max-sm:hidden`}
             >
-              {!busy && <LogOut aria-hidden className="size-4.5" />}
-              Sign out
-            </Button>
+              <Search aria-hidden className="size-5" />
+            </Link>
+            <NavLink to="/settings" aria-label="Settings" title="Settings" className={`${round} max-sm:hidden`}>
+              <Settings aria-hidden className="size-5" />
+            </NavLink>
+            <Account onFailure={setFailure} />
           </div>
-        </div>
-      </header>
-      <main className="w-full max-w-[112rem] space-y-6 px-4 py-5 md:px-8 md:py-6">
-        {failure && <Alert>{failure}</Alert>}
-        <Outlet />
-      </main>
+        </header>
+        <main className="space-y-6 px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:pb-10">
+          {failure && <Alert>{failure}</Alert>}
+          <Outlet />
+        </main>
+      </div>
       <ScrollRestoration />
+    </div>
+  );
+}
+
+/** Who is signed in, light or dark, and the way out. */
+function Account({ onFailure }: { onFailure: (message?: string) => void }) {
+  const { state, signOut } = useSession();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (state.status !== "signed-in") return null;
+  const { full_name: name, email } = state.user;
+
+  async function leave() {
+    setBusy(true);
+    onFailure(undefined);
+    try {
+      await signOut();
+    } catch (error) {
+      onFailure(`You are still signed in. ${(error as Error).message}`);
+      setBusy(false);
+      setOpen(false);
+    }
+  }
+
+  return (
+    <Dropdown
+      open={open}
+      onChange={setOpen}
+      label="Your account"
+      button={
+        <>
+          <Avatar name={name} />
+          <ChevronDown
+            aria-hidden
+            className={`mr-2 size-4 transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </>
+      }
+    >
+      <div className="px-2 pt-1">
+        <p className="font-semibold wrap-anywhere">{name}</p>
+        <p className="text-muted text-sm wrap-anywhere">{email}</p>
+      </div>
+      <ThemeChoice compact />
+      <div>
+        <Link
+          to="/settings"
+          onClick={() => setOpen(false)}
+          className="hover:bg-panel tap flex items-center gap-3 rounded-xl px-2.5 sm:hidden"
+        >
+          <Settings aria-hidden className="size-4.5" />
+          All settings
+        </Link>
+        <button
+          type="button"
+          disabled={busy}
+          aria-busy={busy || undefined}
+          onClick={leave}
+          className="hover:bg-panel tap flex w-full items-center gap-3 rounded-xl px-2.5 disabled:opacity-60"
+        >
+          <LogOut aria-hidden className="size-4.5" />
+          Sign out
+        </button>
+      </div>
+    </Dropdown>
+  );
+}
+
+interface DropdownProps {
+  open: boolean;
+  onChange: (open: boolean) => void;
+  label: string;
+  button: ReactNode;
+  children: ReactNode;
+}
+
+/** Opens under its button. Escape, a click elsewhere, or leaving it with Tab closes it. */
+function Dropdown({ open, onChange, label, button, children }: DropdownProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const elsewhere = (event: Event) => {
+      if (!box.current?.contains(event.target as Node)) onChange(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      onChange(false);
+      opener.current?.focus();
+    };
+    document.addEventListener("pointerdown", elsewhere);
+    document.addEventListener("focusin", elsewhere);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", elsewhere);
+      document.removeEventListener("focusin", elsewhere);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open, onChange]);
+  return (
+    <div ref={box} className="relative">
+      <button
+        ref={opener}
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => onChange(!open)}
+        className="bg-panel hover:bg-raised flex h-11 items-center gap-1.5 rounded-full p-0.5 transition-colors"
+      >
+        {button}
+      </button>
+      {open && (
+        <div className="settle bg-canvas shadow-lifted absolute top-full right-0 z-30 mt-2 w-68 space-y-3 rounded-2xl p-3">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

@@ -24,14 +24,14 @@ export function ReviewProgress({ decisions }: { decisions: Counts }) {
       <p className="text-sm">{words.filter(Boolean).join(", ")}</p>
       <div
         aria-hidden
-        className="bg-raised flex h-1.5 max-w-80 gap-0.5 overflow-hidden rounded-full"
+        className="bg-raised flex h-5 gap-0.5 overflow-hidden rounded-md"
       >
         {PARTS.map(
           ([part, colour]) =>
             decisions[part] > 0 && (
               <span
                 key={part}
-                className={colour}
+                className={`hatched ${colour}`}
                 style={{ width: `${(100 * decisions[part]) / total}%` }}
               />
             ),

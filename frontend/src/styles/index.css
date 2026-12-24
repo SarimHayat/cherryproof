@@ -1,84 +1,118 @@
 @import "tailwindcss";
 @import "./pieces.css";
-@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 /*
-  Design tokens. The app is a desk: a tinted ground (ground) with white sheets of paper on it
-  (canvas), next to a deep green side panel. Colours that carry meaning:
-    action (green)     = something to press, what is chosen, and how far a bar is filled
-    found              = the resume shows it, or something went well
-    spark (marigold)   = maybe, and the check mark in the logo
+  Design tokens. The app is one white window with round corners on a grey desk. Inside it, every
+  subject has a card with a thin line around it. Colours that carry meaning:
+    action (leaf green) = something to press, what is chosen, and how far a bar is filled
+    found               = the resume shows it, or something went well
+    spark (marigold)    = maybe, and the check mark in the logo
   Most have two values: the first for light, the second for dark. A colour written straight into
   a component would stay the same in the dark, so components only use the names below.
 */
 @theme {
-  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --text-base: 0.9375rem;
-  --text-base--line-height: 1.5;
+  --text-base--line-height: 1.55;
 
-  --color-ground: light-dark(#e6ece7, #0d1512);
-  --color-canvas: light-dark(#ffffff, #17211c);
-  --color-panel: light-dark(#f2f6f3, #1c2823);
-  --color-raised: light-dark(#dfe8e2, #26342d);
-  --color-line: light-dark(#dde5df, #2b3a33);
-  --color-control: light-dark(#7b8a81, #7d8f86);
-  --color-ink: light-dark(#13211b, #e6eee9);
-  --color-muted: light-dark(#51615a, #a5b5ad);
+  --color-ground: light-dark(#dcdfd7, #0b0d09);
+  --color-canvas: light-dark(#ffffff, #171a14);
+  --color-panel: light-dark(#f5f6f3, #20241c);
+  --color-raised: light-dark(#e9ece4, #2b3026);
+  --color-line: light-dark(#e6e9e1, #2c3127);
+  --color-control: light-dark(#82887c, #868d7f);
+  --color-ink: light-dark(#161a12, #ebeee6);
+  --color-muted: light-dark(#5f6558, #a9b0a1);
+  /* The two layers that lie under the window. */
+  --color-under: light-dark(#eef1ea, #12150f);
+  --color-under-deep: light-dark(#e5e9e0, #0f110c);
 
-  --color-deep: #10382c;
-  --color-deep-raised: #1d4d3e;
-  --color-deep-text: #bdd3c8;
+  --color-deep: #3a5520;
   --color-on-deep: #ffffff;
 
-  --color-action: light-dark(#0c6b4b, #57c795);
-  --color-action-hover: light-dark(#084f37, #7edbb1);
-  --color-chosen: light-dark(#dcefe4, #1b3a2d);
-  --color-found: light-dark(#14703f, #6dcf9c);
+  --color-action: light-dark(#557a2b, #a5cd72);
+  --color-action-hover: light-dark(#426120, #bfe092);
+  --color-chosen: light-dark(#eef4e5, #283318);
+  --color-found: light-dark(#41701f, #a5cd72);
   --color-spark: #f3b43f;
-  --color-on-action: light-dark(#ffffff, #06251a);
-  --color-on-spark: #13211b;
-  --color-badge: light-dark(#cfe3d8, #29473b);
-  --color-good: light-dark(#bfe0cd, #1f4b39);
-  --color-good-ink: light-dark(#07432f, #b7edd2);
-  --color-caution: light-dark(#fdecc4, #453411);
+  --color-on-action: light-dark(#ffffff, #18220c);
+  --color-on-spark: #1b1f16;
+  --color-badge: light-dark(#e4ecd8, #34421f);
+  --color-good: light-dark(#e0edcf, #2f4218);
+  --color-good-ink: light-dark(#365413, #cde8a8);
+  --color-caution: light-dark(#fdf0d0, #413213);
   --color-caution-ink: light-dark(#6b4700, #fbdb92);
   --color-danger-soft: light-dark(#fdeceb, #3f1f1c);
+  /* Bars: the ones that are not picked out, and the slanted stripes over all of them. */
+  --color-bar: light-dark(#dde2d4, #3a4132);
+  --color-stripe: light-dark(rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.17));
+  --color-stripe-pale: light-dark(rgb(255 255 255 / 0.6), rgb(0 0 0 / 0.2));
   /* The sign-in form, see pieces.css. An edge is the side of a piece, seen from the front. */
-  --color-ground-deep: light-dark(#cbdfd3, #14211b);
-  --color-piece: light-dark(#0c5a40, #1d6a4f);
-  --color-piece-edge: light-dark(#063626, #0d3b2b);
-  --color-field: light-dark(#ffffff, #24332c);
-  --color-field-edge: light-dark(#7f9f8e, #4d665a);
+  --color-ground-deep: light-dark(#e6eedb, #1f2815);
+  --color-piece: light-dark(#557a2b, #48691f);
+  --color-piece-edge: light-dark(#3a5520, #2d4313);
+  --color-field: light-dark(#ffffff, #282d22);
+  --color-field-edge: light-dark(#838b78, #7b8470);
   --color-spark-hover: #f8c25c;
   --color-spark-edge: #b87d10;
 
-  --color-backdrop: light-dark(rgb(16 56 44 / 0.5), rgb(0 0 0 / 0.65));
+  --color-backdrop: light-dark(rgb(28 34 21 / 0.45), rgb(0 0 0 / 0.65));
   --color-danger: light-dark(#b3261e, #ff9d93);
   --color-warning: light-dark(#8a5300, #ecb95f);
 
-  /* One light from above: a thin edge, a close shadow and a wide soft one. */
-  --shadow-sheet:
-    0 0 0 1px light-dark(rgb(16 56 44 / 0.07), rgb(255 255 255 / 0.06)),
-    0 1px 2px light-dark(rgb(16 56 44 / 0.08), rgb(0 0 0 / 0.3)),
-    0 12px 28px -14px light-dark(rgb(16 56 44 / 0.22), rgb(0 0 0 / 0.6));
   --shadow-lifted:
-    0 0 0 1px light-dark(rgb(16 56 44 / 0.08), rgb(255 255 255 / 0.1)),
-    0 2px 4px light-dark(rgb(16 56 44 / 0.08), rgb(0 0 0 / 0.3)),
-    0 28px 56px -20px light-dark(rgb(16 56 44 / 0.38), rgb(0 0 0 / 0.8));
+    0 0 0 1px light-dark(rgb(28 34 21 / 0.07), rgb(255 255 255 / 0.1)),
+    0 2px 4px light-dark(rgb(28 34 21 / 0.05), rgb(0 0 0 / 0.3)),
+    0 24px 48px -18px light-dark(rgb(28 34 21 / 0.3), rgb(0 0 0 / 0.8));
 }
 
-/* A piece of paper on the desk. */
+/* The window that holds the whole app. On a small screen it fills the screen. */
+@utility window {
+  background: var(--color-canvas);
+  @media (width >= 64rem) {
+    border-radius: 2rem;
+    box-shadow:
+      0 10px 0 -3px var(--color-under),
+      0 20px 0 -8px var(--color-under-deep),
+      0 44px 60px -30px light-dark(rgb(28 34 21 / 0.35), rgb(0 0 0 / 0.8));
+  }
+}
+
+/* A card in the window. */
 @utility sheet {
   background: var(--color-canvas);
-  border-radius: 0.875rem;
-  box-shadow: var(--shadow-sheet);
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+}
+
+/* Slanted stripes over a filled bar. */
+@utility hatched {
+  background-image: repeating-linear-gradient(
+    160deg,
+    transparent 0 5px,
+    var(--color-stripe) 5px 9px
+  );
+}
+
+/* A round button with only a picture in it. It always needs a name for screen readers. */
+@utility round-button {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  transition:
+    background-color 150ms,
+    color 150ms;
 }
 
 /* Something to know before trusting what is below it. */
 @utility notice {
   background: var(--color-caution);
   color: var(--color-caution-ink);
-  border-radius: 0.875rem;
+  border-radius: 1.25rem;
 }
 
 /* Something new on the same sheet, such as another person: it settles in from below. */
@@ -135,6 +169,10 @@
   :focus-visible {
     @apply outline-action outline-2 outline-offset-2;
   }
+  ::selection {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
   ::placeholder {
     @apply text-muted;
   }
@@ -162,6 +200,12 @@
   }
   /* In high-contrast mode the system draws it, so it stays visible. */
   @media (forced-colors: active) {
+    /* The chosen page or list is marked by colour, which this mode takes away. */
+    nav a[aria-current="page"],
+    nav a[aria-current="true"] {
+      outline: 2px solid;
+      outline-offset: -2px;
+    }
     input[type="checkbox"] {
       appearance: auto;
     }

@@ -1,12 +1,18 @@
-import type { Overview } from "./api";
-import { ApplicantsPerJob, ApplicationTrend } from "./charts";
+import type { MatchingOverview, Overview } from "./api";
+import { ApplicantsPerJob, ApplicationTrend, scorePoints } from "./charts";
+import { Columns } from "./Columns";
 
-/** Loaded separately, because the chart library is large and most pages do not need it. */
-export default function DashboardCharts({ data }: { data: Overview }) {
+// Loaded separately, because the chart library is large and most pages do not need it.
+
+export function Applications({ data }: { data: Overview }) {
   return (
-    <div className="grid items-start gap-6 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2">
       <ApplicationTrend data={data} />
       <ApplicantsPerJob data={data} />
     </div>
   );
+}
+
+export function ScoreColumns({ data }: { data: MatchingOverview }) {
+  return <Columns title="How many people have each score" points={scorePoints(data)} />;
 }

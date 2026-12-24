@@ -30,25 +30,29 @@ export function ResumesPage() {
   return (
     <>
       <title>Upload resumes | Cherryproof</title>
-      <h1 className="text-3xl font-bold tracking-tight">Upload resumes</h1>
-      <DropZone busy={upload.isPending} onFiles={send} />
-      {tooMany && <Alert>Choose at most {MAX_FILES} files at a time.</Alert>}
-      {!tooMany && upload.isError && <Alert>{upload.error.message}</Alert>}
-      {!tooMany && upload.isSuccess && (
-        <div role="status" className="space-y-2">
-          {accepted > 0 && (
-            <p>
-              {accepted} {accepted === 1 ? "resume" : "resumes"} uploaded.
-            </p>
+      <h1 className="text-2xl font-semibold tracking-tight">Upload resumes</h1>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="space-y-4">
+          <DropZone busy={upload.isPending} onFiles={send} />
+          {tooMany && <Alert>Choose at most {MAX_FILES} files at a time.</Alert>}
+          {!tooMany && upload.isError && <Alert>{upload.error.message}</Alert>}
+          {!tooMany && upload.isSuccess && (
+            <div role="status" className="space-y-2">
+              {accepted > 0 && (
+                <p>
+                  {accepted} {accepted === 1 ? "resume" : "resumes"} uploaded.
+                </p>
+              )}
+              {problems.map(({ filename, problem }, index) => (
+                <p key={index} className="text-danger wrap-anywhere">
+                  {filename}: {problem?.message}
+                </p>
+              ))}
+            </div>
           )}
-          {problems.map(({ filename, problem }, index) => (
-            <p key={index} className="text-danger wrap-anywhere">
-              {filename}: {problem?.message}
-            </p>
-          ))}
         </div>
-      )}
-      <ResumeTable />
+        <ResumeTable />
+      </div>
     </>
   );
 }
@@ -62,17 +66,17 @@ function ResumeTable() {
     return <p className="text-muted">Uploaded resumes appear here while they are being read.</p>;
   }
   return (
-    <section aria-labelledby="uploads">
-      <h2 id="uploads" className="text-lg font-semibold">
+    <section aria-labelledby="uploads" className="sheet overflow-hidden">
+      <h2 id="uploads" className="px-5 pt-5 pb-2 text-lg font-semibold">
         Your uploads
       </h2>
-      <ul className="sheet divide-line mt-3 divide-y overflow-hidden">
+      <ul className="divide-line divide-y">
         {items.map((resume) => (
           <ResumeRow key={resume.id} resume={resume} />
         ))}
       </ul>
       {total > items.length && (
-        <p className="text-muted mt-3">
+        <p className="text-muted border-line border-t px-5 py-3 text-sm">
           Showing the latest {items.length} of {total}.
         </p>
       )}

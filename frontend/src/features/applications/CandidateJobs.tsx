@@ -17,7 +17,7 @@ export function CandidateJobs({ id }: { id: string }) {
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState("");
   return (
-    <Section title="Jobs">
+    <Section card title="Jobs">
       {jobs.isPending && <Loading what="jobs" />}
       {jobs.isError && <LoadFailed error={jobs.error} onRetry={jobs.refetch} />}
       {jobs.data?.length === 0 && (
