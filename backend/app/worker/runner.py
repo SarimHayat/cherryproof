@@ -34,7 +34,11 @@ class ResumeWorker:
 
     def _run(self) -> None:
         settings = get_settings()
-        reader = DocumentReader(settings.tessdata_dir, settings.parse_timeout_seconds)
+        reader = DocumentReader(
+            settings.tessdata_dir,
+            settings.parse_timeout_seconds,
+            model=settings.reader_model_dir,
+        )
         recovered = False
         try:
             while not self._stopping.is_set():

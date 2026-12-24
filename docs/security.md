@@ -28,7 +28,7 @@ A web server was added after the review, for Docker. It sends a Content Security
 | Uploads | Checked by content, not by name. Limits on size, number and pages. Files get random names in a private folder |
 | Reading files | A separate process with a time limit. Files never open inside the page: PDFs are shown as pictures |
 | Injection | Database queries use parameters. React escapes text, and no page inserts raw HTML |
-| Language models | Resumes are never sent to one that writes text. The optional Ollama model sees only the question, and can only choose a lookup |
+| Language models | Resumes are never sent to one that writes text. The trained reading model runs locally, and can only point at words in the resume. The optional Ollama model sees only the question, and can only choose a lookup |
 | Secrets | Only in `.env`, which Git ignores. The app refuses to start without a strong signing secret |
 | Logs | The audit log stores what happened, never names or resume text |
 | Dependencies | `pip-audit` and `npm audit` reported no known vulnerability on 2026-12-23 |

@@ -1,5 +1,6 @@
 from cherryproof_nlp.extraction.dates import DateRange, month_span, months_worked, role_months
 from cherryproof_nlp.extraction.job import JobProfile, Requirement, analyze_job, protected_lines
+from cherryproof_nlp.extraction.neural import NeuralTagger
 from cherryproof_nlp.extraction.profile import (
     Education,
     Found,
@@ -17,6 +18,7 @@ __all__ = [
     "Found",
     "Job",
     "JobProfile",
+    "NeuralTagger",
     "Requirement",
     "ResumeProfile",
     "SkillMention",

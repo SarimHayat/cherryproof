@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     tessdata_dir: Path = REPO_ROOT / ".local" / "tessdata"
     # The language model used for matching. See scripts/download_model.py.
     model_dir: Path = REPO_ROOT / ".local" / "models" / "all-MiniLM-L6-v2"
+    # Optional: our own model, which finds job titles, employers, degrees and schools in resumes.
+    # Without it, written rules find them. See evaluation/README.md.
+    reader_model_dir: Path = REPO_ROOT / ".local" / "models" / "resume-reader"
     # Optional: a model in Ollama that helps the assistant with questions its rules do not
     # understand. It only receives the question, never candidate data.
     ollama_model: str | None = None

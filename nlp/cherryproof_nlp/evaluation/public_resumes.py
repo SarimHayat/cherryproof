@@ -9,7 +9,7 @@ evaluation/README.md.
 
 import random
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 
@@ -46,10 +46,14 @@ _MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct",
 
 @dataclass
 class PublicResume:
-    """`text` is what the document says, and `key` has the same form as in answer_key.json."""
+    """`text` is what the document says, and `key` has the same form as in answer_key.json.
+
+    `entries` has every marked field of each job and degree, for showing them in another layout.
+    """
 
     text: str
     key: dict
+    entries: list[dict[str, str]] = field(default_factory=list)
 
 
 def choose(names: Iterable[str], group: str) -> list[str]:
@@ -65,13 +69,20 @@ def document(name: str, text: str) -> tuple[str, bytes]:
     return kind, LAYOUTS[kind](text)
 
 
-def read_page(name: str, html: str) -> PublicResume:
-    page = _Page(random.Random(f"{SEED} {name}"))
+def read_page(
+    name: str,
+    html: str,
+    companies: Sequence[str] = COMPANIES,
+    places: Sequence[tuple[str, str]] = PLACES,
+) -> PublicResume:
+    page = _Page(random.Random(f"{SEED} {name}"), companies, places)
     page.feed(html)
     page.close()
     jobs, education = [], []
-    for entry in page.entries:
-        values = {code: _tidy("".join(parts)) for code, parts in entry.items()}
+    entries = [
+        {code: _tidy("".join(parts)) for code, parts in entry.items()} for entry in page.entries
+    ]
+    for values in entries:
         if values.keys() & {"JTIT", "COMP"}:
             start, end = _dates(values.get("JSTD", ""), values.get("EDDT", ""))
             title = _answer(values.get("JTIT"))
@@ -81,7 +92,7 @@ def read_page(name: str, html: str) -> PublicResume:
             degree, school = _degree(values.get("DGRE")), _answer(values.get("SCHO"))
             if degree or school:
                 education.append([degree, school])
-    return PublicResume(page.text(), {"jobs": jobs, "education": education})
+    return PublicResume(page.text(), {"jobs": jobs, "education": education}, entries)
 
 
 @dataclass
@@ -97,13 +108,15 @@ class _Page(HTMLParser):
     """Collects the visible lines, and the marked fields of every job and degree."""
 
     chance: random.Random
+    companies: Sequence[str]
+    places: Sequence[tuple[str, str]]
     entries: list[dict[str, list[str]]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.lines = [""]
         self.open: list[_Open] = []
-        self.place = PLACES[0]
+        self.place = self.places[0]
 
     def text(self) -> str:
         lines = [_tidy(line) for line in self.lines]
@@ -161,9 +174,9 @@ class _Page(HTMLParser):
     def _filled(self, code: str, data: str) -> str:
         said = data.strip()
         if code in {"COMP", "SCHO"} and said in {"Company Name", "CompanyName"}:
-            return data.replace(said, self.chance.choice(COMPANIES))
+            return data.replace(said, self.chance.choice(self.companies))
         if code in {"JCIT", "SCIT"} and said == "City":
-            self.place = self.chance.choice(PLACES)
+            self.place = self.chance.choice(self.places)
             return data.replace(said, self.place[0])
         if code in {"JSTA", "SSTA"} and said == "State":
             return data.replace(said, self.place[1])

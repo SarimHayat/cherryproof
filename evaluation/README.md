@@ -65,7 +65,7 @@ uv run python evaluation/public.py --group final-1    # final group, totals only
 
 **Documents.** The PDF files in the collection lost their layout, so they are not used. Each resume is rebuilt from its page, with the lines and the order of the original, as a PDF (6 in 10), a Word file (3 in 10) or a scan (1 in 10).
 
-**Groups.** The resumes are shuffled in a fixed way. 300 are for practice: their mistakes were used to improve the rules. `final-1` is another 300: only totals were ever shown. The old rules were measured on it twice, because the first time the code for the answers skipped the jobs on about 7% of the pages. The improved rules were measured on it once. After more changes to the rules, use `final-2`, `final-3` and so on, because a group is only a fair test once.
+**Groups.** The resumes are shuffled in a fixed way. 300 are for practice: their mistakes were used to improve the rules. `final-1` is another 300: only totals were ever shown. The old rules were measured on it twice, because the first time the code for the answers skipped the jobs on about 7% of the pages. The improved rules were measured on it once. `final-2` was used once to test the [trained model](#a-model-trained-for-this-project). After more changes, use `final-3`, because a group is only a fair test once.
 
 **What this does not show**
 
@@ -75,6 +75,51 @@ uv run python evaluation/public.py --group final-1    # final group, totals only
 - Skills: the pages do not mark them.
 - Some answers are not degrees, such as "Coursework includes", because people wrote them in that field. They count as mistakes when they are not found, so the result for degrees is somewhat too low. Dates that are unclear are not counted.
 - The practice and final groups come from the same website. Resumes from elsewhere may be read worse.
+
+## A model trained for this project
+
+The rules look for patterns that a person wrote down. The trained model learned from examples which words are a job title, an employer, a degree or a school. The rules still find where a job or the education section is, and they still read the dates. Then the model marks the words inside that piece of text.
+
+```
+uv run python evaluation/prepare_training.py            # make the examples
+uv run python evaluation/train_model.py classic         # a simple model, for comparison
+uv run python evaluation/train_model.py neural          # the small language model
+uv run python evaluation/compare_readers.py             # compare them while improving
+uv run python evaluation/compare_readers.py --group final-2 --save    # once, at the end
+```
+
+**The models.** The *classic* model is logistic regression on clues such as the word, its neighbours and its place in the line. The *small* model is all-MiniLM-L6-v2 (23 million parameters), trained further on these examples. That took 73 minutes on a laptop without a graphics card, and 7 minutes for the classic model.
+
+**The examples.** 1,382 public resumes that are in none of the final groups. Each one is used twice: as it was, and written again in one of 22 layouts for jobs and 20 for education. An earlier version without the second copy had learned the layout of the one website, and did badly on other layouts. Another 200 resumes were used to compare versions. The invented employers in the examples differ from those in the tests, so remembering names does not help.
+
+**The final test.** 300 resumes (`final-2`) that had not been used for anything, measured once. The totals are in [model_results.json](model_results.json).
+
+| Correct | Rules | Classic model | Small model |
+|---|---|---|---|
+| Job titles | 91.4% | 84.7% | **93.3%** |
+| Employers | 92.4% | 87.8% | **95.1%** |
+| Degrees | 78.4% | 80.2% | **86.8%** |
+| Schools | 81.8% | 79.4% | **93.3%** |
+| Degrees reported that are not in the answers | 68 | 69 | **47** |
+
+The same resumes, written in 5 job layouts and 4 education layouts that were kept out of the training:
+
+| Correct | Rules | Classic model | Small model |
+|---|---|---|---|
+| Job titles | 91.2% | 66.7% | **96.7%** |
+| Employers | 90.5% | 92.2% | **99.0%** |
+| Degrees | 83.6% | 69.3% | **90.7%** |
+| Schools | 87.3% | 79.7% | **95.2%** |
+| Degrees reported that are not in the answers | **3** | 17 | 12 |
+
+The first table counts 1,422 jobs and 661 degrees, the second 1,290 and 482. The app uses the small model.
+
+**What this does not show**
+
+- It is not better everywhere. In the new layouts it reports more degrees that are not there. On the 20 invented resumes it finds 34 of 38 job titles and the rules 36, but the rules were improved on those resumes.
+- The new layouts were made by the same program as those in the training, so real layouts may be harder.
+- Everything listed under [Measuring with public resumes](#measuring-with-public-resumes) applies here too: one website, mostly from the United States, with invented employers.
+- It is not certain that every writer of these resumes agreed to their use. So the trained model stays on the computer where it was made, like the resumes, and is not in this repository.
 
 ## Testing with real resumes
 

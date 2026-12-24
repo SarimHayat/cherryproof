@@ -16,6 +16,7 @@ from cherryproof_nlp.extraction.lines import bounded_lines
 from cherryproof_nlp.extraction.records import Education, Found, Job
 from cherryproof_nlp.extraction.sections import Sections, split_sections
 from cherryproof_nlp.extraction.skills import SkillHit, find_skills
+from cherryproof_nlp.extraction.tagging import Tagger
 
 __all__ = ["Education", "Found", "Job", "ResumeProfile", "SkillMention", "extract_profile"]
 
@@ -46,7 +47,9 @@ class ResumeProfile:
         return [job.dates for job in self.jobs if job.dates]
 
 
-def extract_profile(text: str, used_ocr: bool = False) -> ResumeProfile:
+def extract_profile(
+    text: str, used_ocr: bool = False, tagger: Tagger | None = None
+) -> ResumeProfile:
     sections = split_sections("\n".join(bounded_lines(text)))
     contact = find_contact(sections)
     summary = " ".join(" ".join(sections.get("summary")).split())
@@ -54,8 +57,8 @@ def extract_profile(text: str, used_ocr: bool = False) -> ResumeProfile:
         **contact,
         summary=Found(summary[:2000], summary[:300], "high") if summary else None,
         skills=_skills(sections),
-        education=find_education(sections.get("education")),
-        jobs=find_jobs(sections.get("experience")),
+        education=find_education(sections.get("education"), tagger),
+        jobs=find_jobs(sections.get("experience"), tagger),
     )
     return _less_certain(profile) if used_ocr else profile
 

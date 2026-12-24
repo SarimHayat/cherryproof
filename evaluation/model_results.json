@@ -1,0 +1,167 @@
+{
+  "final-2": {
+    "resumes": 300,
+    "asked": {
+      "Job title": 1422,
+      "Company": 1422,
+      "Degree": 661,
+      "Institution": 661,
+      "Start": 1420,
+      "End": 1420
+    },
+    "readers": {
+      "rules": {
+        "right": {
+          "Job title": 1299,
+          "Company": 1314,
+          "Degree": 518,
+          "Institution": 541,
+          "Start": 1376,
+          "End": 1394
+        },
+        "not in the answers": {
+          "Job title": 12,
+          "Degree": 68
+        }
+      },
+      "reader-classic": {
+        "right": {
+          "Job title": 1204,
+          "Company": 1248,
+          "Degree": 530,
+          "Institution": 525,
+          "Start": 1377,
+          "End": 1396
+        },
+        "not in the answers": {
+          "Job title": 12,
+          "Degree": 69
+        }
+      },
+      "reader-small-2": {
+        "right": {
+          "Job title": 1327,
+          "Company": 1352,
+          "Degree": 574,
+          "Institution": 617,
+          "Start": 1376,
+          "End": 1394
+        },
+        "not in the answers": {
+          "Job title": 12,
+          "Degree": 47
+        }
+      }
+    }
+  },
+  "final-2-new-layouts": {
+    "resumes": 300,
+    "asked": {
+      "Job title": 1290,
+      "Company": 1290,
+      "Degree": 482,
+      "Institution": 482,
+      "Start": 1290,
+      "End": 1290
+    },
+    "readers": {
+      "rules": {
+        "right": {
+          "Job title": 1176,
+          "Company": 1168,
+          "Degree": 403,
+          "Institution": 421,
+          "Start": 1277,
+          "End": 1277
+        },
+        "not in the answers": {
+          "Job title": 0,
+          "Degree": 3
+        }
+      },
+      "reader-classic": {
+        "right": {
+          "Job title": 861,
+          "Company": 1189,
+          "Degree": 334,
+          "Institution": 384,
+          "Start": 1277,
+          "End": 1277
+        },
+        "not in the answers": {
+          "Job title": 0,
+          "Degree": 17
+        }
+      },
+      "reader-small-2": {
+        "right": {
+          "Job title": 1247,
+          "Company": 1277,
+          "Degree": 437,
+          "Institution": 459,
+          "Start": 1276,
+          "End": 1276
+        },
+        "not in the answers": {
+          "Job title": 0,
+          "Degree": 12
+        }
+      }
+    }
+  },
+  "invented": {
+    "resumes": 20,
+    "asked": {
+      "Job title": 38,
+      "Company": 38,
+      "Degree": 22,
+      "Institution": 22,
+      "Start": 38,
+      "End": 38
+    },
+    "readers": {
+      "rules": {
+        "right": {
+          "Job title": 36,
+          "Company": 38,
+          "Degree": 20,
+          "Institution": 22,
+          "Start": 38,
+          "End": 38
+        },
+        "not in the answers": {
+          "Job title": 0,
+          "Degree": 1
+        }
+      },
+      "reader-classic": {
+        "right": {
+          "Job title": 31,
+          "Company": 34,
+          "Degree": 20,
+          "Institution": 21,
+          "Start": 38,
+          "End": 38
+        },
+        "not in the answers": {
+          "Job title": 0,
+          "Degree": 2
+        }
+      },
+      "reader-small-2": {
+        "right": {
+          "Job title": 34,
+          "Company": 38,
+          "Degree": 20,
+          "Institution": 22,
+          "Start": 38,
+          "End": 38
+        },
+        "not in the answers": {
+          "Job title": 0,
+          "Degree": 2
+        }
+      }
+    }
+  }
+}

@@ -73,4 +73,5 @@ On a public server, put `-f compose.yaml -f compose.public.yaml` after `docker c
 ## Limits
 
 - Run one API container only. Sign-in limits and the resume reader live in its memory.
+- The model that was trained for reading resumes is not part of this setup. The rules read resumes here, which is [somewhat less accurate](../evaluation/README.md#a-model-trained-for-this-project).
 - The assistant's optional Ollama model is not part of this setup. Everything else in the assistant works without it.

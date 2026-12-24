@@ -1,11 +1,12 @@
 """Finds degrees and where they were studied."""
 
 import re
-from itertools import groupby
+from itertools import groupby, pairwise
 
 from cherryproof_nlp.extraction.dates import RANGE, SINGLE, DateRange, parse_point, parse_range
 from cherryproof_nlp.extraction.lines import is_bullet, looks_like_place, split_parts, split_place
 from cherryproof_nlp.extraction.records import Confidence, Education
+from cherryproof_nlp.extraction.tagging import SURE, Piece, Span, Tagger, value
 
 _SUBJECT = (
     r"(?:Science|Arts?|(?:[A-Z][a-z]+ )?Engineering|Technology|Business(?: Administration"
@@ -83,7 +84,86 @@ _FIELD = re.compile(r"^\W*(?:in|of)?\s*(?P<field>[^\W\d_][^\n,|(;\t\d]*)")
 _NOT_A_FIELD = re.compile(r"(?i)\b(?:gpa|grade|class|honou?rs|from|at|with|expected|graduated)\b")
 
 
-def find_education(lines: list[str]) -> list[Education]:
+# A tagger reads this many characters at once, so long sections are divided at an empty line.
+_PIECE = 700
+
+
+def find_education(lines: list[str], tagger: Tagger | None = None) -> list[Education]:
+    if tagger:
+        pieces = education_pieces(lines)
+        tagged = tagger.tag([piece.text for piece in pieces])
+        entries = [
+            entry
+            for piece, spans in zip(pieces, tagged, strict=True)
+            for entry in _tagged_entries(piece.text, spans)
+        ]
+        if entries:
+            return entries
+    return _find_with_rules(lines)
+
+
+def education_pieces(lines: list[str]) -> list[Piece]:
+    texts: list[str] = []
+    for block in _blocks(lines):
+        text = "\n".join(line[:300] for line in block)
+        if texts and len(texts[-1]) + len(text) <= _PIECE:
+            texts[-1] += f"\n\n{text}"
+        else:
+            texts.append(text)
+    return [Piece(text, 0, len(text)) for text in texts]
+
+
+def _tagged_entries(text: str, spans: list[Span]) -> list[Education]:
+    groups: list[dict[str, Span]] = []
+    spans = [span for span in spans if span.field in ("degree", "school")]
+    for before, span in pairwise([None, *spans]):
+        # A second degree, a second school or an empty line starts a new entry.
+        apart = before is None or "\n\n" in text[before.end : span.start]
+        if apart or span.field in groups[-1]:
+            groups.append({})
+        groups[-1][span.field] = span
+    groups = _joined(groups)
+    starts = [
+        text.rfind("\n", 0, min(span.start for span in group.values())) + 1 for group in groups
+    ]
+    entries = []
+    for position, group in enumerate(groups):
+        following = starts[position + 1] if position + 1 < len(groups) else len(text)
+        rest_of_line = text.find("\n", max(span.end for span in group.values()))
+        end = max(following, rest_of_line if rest_of_line >= 0 else len(text))
+        degree, school = group.get("degree"), group.get("school")
+        around = text[starts[position] : end].strip()
+        entries.append(
+            Education(
+                institution=value(text, school)[:255] if school else None,
+                degree=value(text, degree) if degree else None,
+                field_of_study=_field(text[degree.end : end]) if degree else None,
+                dates=_dates(around),
+                evidence=around.replace("\t", "  ")[:500],
+                confidence=_confidence(group),
+            )
+        )
+    return entries
+
+
+def _confidence(group: dict[str, Span]) -> Confidence:
+    if any(span.certainty < SURE for span in group.values()):
+        return "low"
+    return "high" if len(group) == 2 else "medium"
+
+
+def _joined(groups: list[dict[str, Span]]) -> list[dict[str, Span]]:
+    """A degree alone and a school alone, one after the other, belong together."""
+    result: list[dict[str, Span]] = []
+    for group in groups:
+        if result and len(result[-1]) == len(group) == 1 and result[-1].keys() != group.keys():
+            result[-1] = result[-1] | group
+        else:
+            result.append(group)
+    return result
+
+
+def _find_with_rules(lines: list[str]) -> list[Education]:
     entries: list[list[str]] = []
     for block in _blocks(lines):
         found = _split(block)

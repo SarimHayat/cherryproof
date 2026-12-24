@@ -142,7 +142,9 @@ Last updated: 2026-12-24
 - Calmer pages: a resume line that proves several details is shown once in a profile, lists keep their shape while they load, and large screens are used up to 1792 pixels of content.
 - New sign-in and create-account pages on one screen: every field is broken in two, and its halves slide together once it is filled in. The password can be shown while typing. Looked at in a browser from 320 to 1920 pixels wide, in light, dark and high contrast, with empty, filled, refused and incomplete forms.
 - A new logo for the new name: one cherry whose stem and leaf are a check mark. Picked, and proven.
-- 924 automated tests in the project: 287 backend, 123 frontend and 514 NLP.
+- The sign-in form is smaller, its edges line up, and it was checked again from 320 to 1920 pixels wide.
+- A small language model, trained for this project on a laptop, marks job titles, employers, degrees and schools. In a fair test on 300 public resumes it was better than the rules: job titles 93% against 91%, employers 95% against 92%, degrees 87% against 78%, schools 93% against 82%. See [the method and its limits](evaluation/README.md#a-model-trained-for-this-project). Tried in the running app with an invented PDF, Word file and scan.
+- 1,071 automated tests in the project: 289 backend, 123 frontend and 659 NLP.
 
 ## Outstanding
 
@@ -172,7 +174,9 @@ Last updated: 2026-12-24
 - "5 years of Python" counts all work experience, not only the years with Python. The assistant says so.
 - Lists for choosing a job show the newest 100 jobs.
 - Word files are previewed as text only.
-- **Real layouts, names and contact details have not been measured.** The public resumes were rebuilt from web pages of one website that had removed names. Even there, about one in ten job titles and one in four degrees is misread or missed. The recruiter's review is a necessary step, not a formality.
+- **Real layouts, names and contact details have not been measured.** The public resumes were rebuilt from web pages of one website that had removed names. Even there, about one in fifteen job titles and one in eight degrees is misread or missed with the trained model, and more with only the rules. The recruiter's review is a necessary step, not a formality.
+- The trained reading model is only on the computer where it was trained. Docker, GitHub Actions and new installations use the rules, unless its folder is copied there.
+- The trained model sometimes marks a school as a degree, for example "Harbour Sixth Form". It was unsure there, so the app showed "Check this".
 - Job descriptions are English only and must be pasted as text. Files cannot be uploaded.
 - Descriptions written as paragraphs without headings give less certain results than ones with a requirements section.
 - The rules for personal characteristics cannot catch every wording, so the recruiter should still read the requirements.
@@ -180,7 +184,7 @@ Last updated: 2026-12-24
 - Only skills in the built-in dictionary (`nlp/cherryproof_nlp/data/skills.json`) are found automatically. Others can be added by hand.
 - "R", "C" and "Go" are only recognised inside a skills list, because they are also ordinary letters and words.
 - With dates such as "Summer 2023" only the year is used, so the length of that job stays unknown.
-- Resumes that were already read keep the details found then. To use the improved rules, delete the candidate and upload the resume again.
+- Resumes that were already read keep the details found then. To use the improved rules and the trained model, delete the candidate and upload the resume again.
 - OCR is English only, and can misread letters. In the sample scan it reads `daniel.osei` as `daniel.ocsei`, so contact details from scans are always marked "Check this".
 - Word files that contain only pictures are not read with OCR.
 - A "Check this" mark stays until the value is changed. There is no way to confirm that a value is already right.

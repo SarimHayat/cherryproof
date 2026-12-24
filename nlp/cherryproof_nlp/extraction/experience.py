@@ -1,7 +1,7 @@
 """Finds jobs. Every job is anchored on a line containing a date range."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 
 from cherryproof_nlp.extraction.dates import RANGE, SINGLE, DateRange, parse_point, parse_range
@@ -13,6 +13,7 @@ from cherryproof_nlp.extraction.lines import (
     split_place,
 )
 from cherryproof_nlp.extraction.records import Confidence, Job
+from cherryproof_nlp.extraction.tagging import SURE, Piece, Span, Tagger, value
 
 _COMPANY_SUFFIX = re.compile(
     r"(?i)\b(?:inc|ltd|llc|llp|plc|corp|gmbh|co|pty|pte|s\.a|s\.l|s\.r\.l|b\.v|n\.v|a\.g)\.?$"
@@ -45,7 +46,69 @@ _ONE_CITY = re.compile(r"[^\W\d_][^\W\d_'’-]*(?: [^\W\d_][^\W\d_'’-]*)?")
 _ASIDE = re.compile(r"\s*\([^()]*\)?$")
 
 
-def find_jobs(lines: list[str]) -> list[Job]:
+# A tagger also sees a few lines around the ones that the rules chose, in case those are wrong.
+_AROUND = 2
+
+
+def find_jobs(lines: list[str], tagger: Tagger | None = None) -> list[Job]:
+    headers = _headers(lines)
+    jobs = []
+    for position, (first, last) in enumerate(headers):
+        end = headers[position + 1][0] if position + 1 < len(headers) else len(lines)
+        jobs.append(_job(lines[first : last + 1], lines[last + 1 : end]))
+    if tagger and jobs:
+        pieces = job_pieces(lines)
+        tagged = tagger.tag([piece.text for piece in pieces])
+        jobs = [_with_tags(*parts) for parts in zip(jobs, pieces, tagged, strict=True)]
+    return jobs
+
+
+def job_pieces(lines: list[str]) -> list[Piece]:
+    """The lines around the dates of every job, without those that belong to another job."""
+    headers = _headers(lines)
+    pieces = []
+    for position, (first, last) in enumerate(headers):
+        earliest = headers[position - 1][1] + 1 if position else 0
+        latest = headers[position + 1][0] if position + 1 < len(headers) else len(lines)
+        before = [line[:200] for line in lines[max(earliest, first - _AROUND) : first]]
+        after = [line[:200] for line in lines[last + 1 : min(latest, last + 1 + _AROUND)]]
+        header = "\n".join(lines[first : last + 1])
+        start = sum(len(line) + 1 for line in before)
+        text = "\n".join([*before, header, *after])
+        pieces.append(Piece(text, start, start + len(header)))
+    return pieces
+
+
+def _with_tags(job: Job, piece: Piece, spans: list[Span]) -> Job:
+    """Use the title and employer that a tagger marked. Without a mark, the rules decide."""
+    best: dict[str, Span] = {}
+    for field in ("title", "company"):
+        choices = [span for span in spans if span.field == field]
+        if choices:
+            best[field] = max(choices, key=lambda span: (_inside(piece, span), span.certainty))
+    if not best:
+        return job
+    found = {field: value(piece.text, span)[:255] for field, span in best.items()}
+    # The evidence has to show what was marked, also when that is just outside the header.
+    start = min(piece.start, *(span.start for span in best.values()))
+    end = max(piece.end, *(span.end for span in best.values()))
+    rest_of_line = piece.text.find("\n", end)
+    shown = piece.text[
+        piece.text.rfind("\n", 0, start) + 1 : rest_of_line if rest_of_line >= 0 else None
+    ]
+    job = replace(job, **found, evidence=shown.strip().replace("\t", "  ")[:500])
+    confidence: Confidence = "low"
+    if job.dates and "title" in best and all(span.certainty >= SURE for span in best.values()):
+        confidence = "high" if job.company and job.dates.precision == "month" else "medium"
+    return replace(job, confidence=confidence)
+
+
+def _inside(piece: Piece, span: Span) -> bool:
+    return span.start >= piece.start and span.end <= piece.end
+
+
+def _headers(lines: list[str]) -> list[tuple[int, int]]:
+    """The first and last line of every job's header."""
     anchors = [
         index
         for index, line in enumerate(lines)
@@ -58,11 +121,7 @@ def find_jobs(lines: list[str]) -> list[Job]:
         first, last = _header(lines, anchor, previous_end, following)
         headers.append((first, last))
         previous_end = last + 1
-    jobs = []
-    for position, (first, last) in enumerate(headers):
-        end = headers[position + 1][0] if position + 1 < len(headers) else len(lines)
-        jobs.append(_job(lines[first : last + 1], lines[last + 1 : end]))
-    return jobs
+    return headers
 
 
 def _is_anchor(line: str) -> bool:

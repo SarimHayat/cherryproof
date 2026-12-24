@@ -4,8 +4,10 @@ import pytest
 from app.core.config import get_settings
 from app.models import AuditLog, Candidate, Resume, ResumeStatus
 from app.services import resumes
-from app.worker.reader import DocumentReader
+from app.worker import reader
+from app.worker.reader import DocumentReader, read_document
 from cherryproof_nlp import samples
+from cherryproof_nlp.extraction.tagging import Span
 from sqlalchemy import func, select
 
 from .helpers import add_candidate, process_all, sign_in, upload
@@ -180,8 +182,6 @@ def test_resume_deleted_while_being_read_leaves_no_candidate(client, db, ana):
     def delete_then_read(data):
         url = f"/api/v1/resumes/{result['resume']['id']}"
         assert client.delete(url, headers=ana).status_code == 204
-        from app.worker.reader import read_document
-
         return read_document(data, get_settings().tessdata_dir)
 
     process_all(db, delete_then_read)
@@ -196,6 +196,27 @@ def test_interrupted_work_resumes_but_not_forever(client, db, ana):
     resume = db.scalar(select(Resume).execution_options(populate_existing=True))
     assert (resume.status, resume.error_code) == (ResumeStatus.FAILED, "crashed")
     assert resumes.claim_next(db) is None
+
+
+def test_resumes_are_read_with_the_rules_when_our_model_is_missing(tmp_path):
+    data = samples.analyst_pdf()
+    assert read_document(data, tmp_path, tmp_path / "no-model") == read_document(data, tmp_path)
+
+
+def test_resumes_are_read_with_our_model_when_it_is_there(tmp_path, monkeypatch):
+    class Tagger:
+        def __init__(self, folder):
+            assert folder == tmp_path
+
+        def tag(self, texts):
+            return [[Span(0, 6, "degree")] for _ in texts]
+
+    (tmp_path / "model.safetensors").touch()
+    monkeypatch.setattr(reader, "NeuralTagger", Tagger)
+    reader._tagger.cache_clear()
+    _, profile = read_document(samples.analyst_pdf(), tmp_path, tmp_path)
+    reader._tagger.cache_clear()
+    assert profile.education[0].degree == "BSc in"
 
 
 def test_reader_survives_documents_that_hang_or_crash():

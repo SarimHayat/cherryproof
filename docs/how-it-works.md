@@ -17,10 +17,10 @@ How scores are calculated is in the [README](../README.md#how-matching-works).
 2. The file is stored under a random name in a private folder. It can only be downloaded through the API by the recruiter who uploaded it.
 3. A background worker reads it in a separate process with a time limit, so a damaged or hostile file cannot stop the app.
 4. Pages without text go through OCR.
-5. Rules find contact details, jobs, dates, education and skills. Each one is saved with the line it came from and a confidence level. Anything not found stays empty.
+5. Rules find contact details, jobs, dates, education and skills. A small model trained for this project then marks the job title and employer in each job, and the degrees and schools. Without the model's files, the rules do this too. Each detail is saved with the line it came from and a confidence level. When the model is unsure, the detail is marked "Check this". Anything not found stays empty.
 6. The recruiter can correct every detail. Corrections are marked as edited, and the original evidence is kept.
 
-Resume text is only ever treated as data. No language model is involved.
+Resume text is only ever treated as data. The model runs on your own computer. It can only point at words that are in the resume, and cannot write any or follow instructions.
 
 ## Reading job descriptions
 

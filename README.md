@@ -18,7 +18,7 @@ Cherryproof keeps the recruiter in charge. Every score is split into parts, and 
 
 ## Key features
 
-- **Reads resumes:** PDF, Word and scanned files become contact details, jobs, education and skills. The source line and a confidence level are kept, and everything can be corrected.
+- **Reads resumes:** PDF, Word and scanned files become contact details, jobs, education and skills. A small model trained for this project marks job titles, employers, degrees and schools. The source line and a confidence level are kept, and everything can be corrected.
 - **Reads job descriptions:** required and preferred skills, experience and education. Lines about personal characteristics are left out.
 - **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
 - **Shortlist:** sort people into Shortlist, Maybe or No for each job. Previous and Next take you from person to person, and the Jobs page shows how far each review is. Only you decide, and a decision never changes a score.
@@ -71,6 +71,7 @@ The engine knows nothing about the web app, so the app and the evaluation run ex
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, Recharts |
 | Backend | Python 3.13, FastAPI, SQLAlchemy, Alembic, PostgreSQL 18 |
 | Documents | PyMuPDF with Tesseract OCR, python-docx |
+| Reading | Own rules, and a small language model trained for this project (PyTorch, Transformers) |
 | Matching | Sentence Transformers (all-MiniLM-L6-v2), scikit-learn, own rules |
 | Quality | pytest, Vitest, Ruff, ESLint, GitHub Actions |
 | Deployment | Docker Compose, Caddy |
@@ -127,6 +128,8 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
    uv run python scripts/download_model.py
    ```
 
+The trained model for reading resumes is not part of the download, because it learned from [public resumes that are not published here](evaluation/README.md#a-model-trained-for-this-project). Without it, the app reads resumes with its rules. The Docker setup does the same.
+
 The installation is now complete. Double-click **`Start Cherryproof.bat`** in the project folder. It starts the database, updates the tables, starts the API and the user interface, and opens <http://localhost:5173> in your browser. Keep its window open while you use the app, and press Q in it to stop everything. If you close the window with the X instead, the database keeps running, which does no harm. If something fails, the window says why, and the details are in `.local\logs`.
 
 #### Starting the parts by hand
@@ -182,6 +185,7 @@ Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy th
 | `CHERRYPROOF_STORAGE_DIR` | Where uploaded files are kept. Default `storage`, which Git ignores |
 | `CHERRYPROOF_TESSDATA_DIR` | Folder with the OCR language file. Default `.local/tessdata` |
 | `CHERRYPROOF_MODEL_DIR` | Folder with the language model. Default `.local/models/all-MiniLM-L6-v2` |
+| `CHERRYPROOF_READER_MODEL_DIR` | Folder with the trained model for reading resumes. Default `.local/models/resume-reader`. Without it, only the rules are used |
 | `CHERRYPROOF_OLLAMA_MODEL` | Optional. A model in Ollama that helps the assistant to understand questions. Off by default |
 | `CHERRYPROOF_OLLAMA_URL` | Address of Ollama. Default `http://127.0.0.1:11434` |
 | `CHERRYPROOF_MAX_UPLOAD_MB` | Largest accepted resume. Default 10 |
@@ -233,11 +237,12 @@ Open a job, choose **Matches**, then **Match candidates**. Each score is made up
 
 ## Data science methodology
 
-1. **Structure before scoring.** Rules and a skill dictionary turn documents into fields. Rules were chosen because each result can be traced to a line of text, and no labelled training data was available.
+1. **Structure before scoring.** Rules, a skill dictionary and a trained model turn documents into fields. Each result can be traced to a line of text.
 2. **Two views of similarity.** Exact skills are precise but miss other wordings. Sentence embeddings catch those, but are vague. The score combines both and shows them separately.
 3. **A simple baseline.** TF-IDF is calculated too, so it is visible whether the language model adds anything.
 4. **Measuring fairly.** The benchmark, the answer key and the measuring rules were committed before the software was run on them. The first result is kept, also after improvements.
-5. **Uncertainty.** Ranking results come with 95% intervals. The method was checked with random labels: with only 10 jobs, the intervals are somewhat too narrow, and the report says so.
+5. **A trained model, compared fairly.** A small language model was trained on 1,382 public resumes to mark job titles, employers, degrees and schools. It was compared with the rules and with a classic model (logistic regression) on 300 resumes that none of them had seen. It is used because it won there.
+6. **Uncertainty.** Ranking results come with 95% intervals. The method was checked with random labels: with only 10 jobs, the intervals are somewhat too narrow, and the report says so.
 
 ## Evaluation results
 
@@ -255,7 +260,18 @@ The benchmark has 20 invented resumes and 10 invented jobs.
 | Resume skills found | 76% | 95% |
 | Skills correctly marked required or preferred | 77% | 98% |
 
-**Real resumes.** 300 public resumes, whose mistakes were never looked at, were read before and after the rules were improved. Another 300 were used for finding the mistakes.
+**The trained model on real resumes.** 300 public resumes that were kept apart until the end, measured once.
+
+| Correct | Rules | Classic model | Trained small model |
+|---|---|---|---|
+| Job titles | 91% | 85% | 93% |
+| Employers (names filled in, see below) | 92% | 88% | 95% |
+| Degrees | 78% | 80% | 87% |
+| Schools | 82% | 79% | 93% |
+
+It also did better than the rules when the same details were written in layouts it had not been trained on. [How it was trained, and where it is not better](evaluation/README.md#a-model-trained-for-this-project)
+
+**The rules on real resumes, earlier.** 300 public resumes, whose mistakes were never looked at, were read before and after the rules were improved. Another 300 were used for finding the mistakes.
 
 | Correct in the final group | Before | After |
 |---|---|---|
@@ -274,7 +290,8 @@ The words, the dates and the order of the details are real. The page layouts are
 ## Limitations
 
 - How well the ranking works is unknown until the labels exist. The default weights are a starting point, not validated hiring criteria.
-- About one in ten job titles and one in four degrees in real resumes is misread or missed. Checking the extracted details is a necessary step.
+- With the trained model, about one in fifteen job titles and one in eight degrees in the public resumes is misread or missed. With only the rules it is about one in ten and one in five. Checking the extracted details is a necessary step.
+- The trained model is not included in the repository or the Docker setup. The rules are used there.
 - Real page layouts, such as columns and tables, have only been tested with invented resumes.
 - English only. Skills outside the built-in dictionary must be added by hand.
 - Names and similar details are not used in scoring, but free text can still contain hints about them. This has not been tested for fairness.
@@ -288,7 +305,7 @@ The [status page](DEVELOPMENT_STATUS.md) has the complete list.
 
 - Label the 200 pairs and publish the ranking results, ideally with several people labelling.
 - Measure original PDF and Word files from people who agreed, to test real layouts. The [form and the measuring script](evaluation/README.md#testing-with-real-resumes) are ready.
-- Compare the rules with a trained extraction model.
+- Train the reading model on resumes from more than one source.
 - Test for indirect bias.
 - Password reset and email verification.
 - Shared jobs for teams.
