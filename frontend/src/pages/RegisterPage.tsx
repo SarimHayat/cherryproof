@@ -35,8 +35,7 @@ export function RegisterPage() {
   return (
     <>
       <title>Create an account | Cherryproof</title>
-      <h1 className="text-4xl font-bold tracking-tight">Create an account</h1>
-      <p className="text-muted mt-2 text-lg">See why a candidate fits, not just a score</p>
+      <h1 className="text-4xl font-semibold tracking-tight">Create an account</h1>
       <form onSubmit={submit} noValidate className="mt-8 space-y-3">
         {failure && <Alert>{failure}</Alert>}
         <PieceField

@@ -49,7 +49,7 @@
   --color-stripe: light-dark(rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.17));
   --color-stripe-pale: light-dark(rgb(255 255 255 / 0.6), rgb(0 0 0 / 0.2));
   /* The sign-in form, see pieces.css. An edge is the side of a piece, seen from the front. */
-  --color-ground-deep: light-dark(#e6eedb, #1f2815);
+  --color-paper-edge: light-dark(#c3c9ba, #050604);
   --color-piece: light-dark(#557a2b, #48691f);
   --color-piece-edge: light-dark(#3a5520, #2d4313);
   --color-field: light-dark(#ffffff, #282d22);

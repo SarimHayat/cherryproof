@@ -30,8 +30,7 @@ export function LoginPage() {
   return (
     <>
       <title>Sign in | Cherryproof</title>
-      <h1 className="text-4xl font-bold tracking-tight">Sign in</h1>
-      <p className="text-muted mt-2 text-lg">See why a candidate fits, not just a score</p>
+      <h1 className="text-4xl font-semibold tracking-tight">Sign in</h1>
       {state.status === "signed-out" && state.notice && (
         <p role="status" className="mt-6 font-medium">
           {state.notice}

@@ -17,26 +17,123 @@
   }
 }
 
-/* On a wide screen the page is broken like the fields, well clear of the form. */
-.pieces-ground {
-  display: none;
+/*
+  The window is a piece too: green above and paper below on a small screen, side by side on a wide
+  one. The gap between them closes while the form is being sent. They are drawn behind the words, and
+  every corner of the break is written once for each half, --split apart.
+*/
+.pieces-window {
+  --split: 14px;
+  --depth: 7px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
-@media (width >= 72rem) {
-  .pieces-ground {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--color-ground-deep);
-    --seam: calc(50% - 21rem);
+.half {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* In three steps, as for the fields. */
+  --side: var(--color-paper-edge);
+  --step: calc(var(--depth) / 3);
+  --shade: 0 0 transparent;
+  filter: drop-shadow(0 var(--step) 0 var(--side)) drop-shadow(0 var(--step) 0 var(--side))
+    drop-shadow(0 var(--step) 0 var(--side)) drop-shadow(var(--shade));
+}
+.half > div {
+  height: 100%;
+}
+.half-green {
+  --side: var(--color-piece-edge);
+}
+.half-green > div {
+  background:
+    repeating-linear-gradient(160deg, transparent 0 9px, rgb(255 255 255 / 0.045) 9px 17px),
+    var(--color-piece);
+  clip-path: polygon(0 0, 100% 0, 100% 13.25rem, 63% 15.25rem, 35% 11.75rem, 0 14rem);
+}
+.half-paper > div {
+  background: var(--color-canvas);
+  clip-path: polygon(
+    0 calc(14rem + var(--split)),
+    35% calc(11.75rem + var(--split)),
+    63% calc(15.25rem + var(--split)),
+    100% calc(13.25rem + var(--split)),
+    100% 100%,
+    0 100%
+  );
+}
+.pieces:has([type="submit"][aria-busy]) .half-paper {
+  --split: 0px;
+}
+.pieces-words {
+  /* The cherry of the logo is green, and so is what it lies on. */
+  --color-action: #cfe6ae;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 15.5rem;
+  padding: 1.125rem 1.25rem 0;
+  color: var(--color-on-deep);
+}
+.pieces-form {
+  padding: 3.25rem 1.25rem 3rem;
+}
+@media (width >= 40rem) {
+  .pieces-words {
+    padding-inline: 2.5rem;
+  }
+}
+@media (width >= 64rem) {
+  .pieces-window {
+    --split: 18px;
+    --seam: 47%;
+    display: grid;
+    grid-template-columns: var(--seam) minmax(0, 1fr);
+    min-height: calc(100dvh - 4rem);
+  }
+  .half {
+    --shade: 0 22px 22px rgb(28 34 21 / 0.2);
+  }
+  .half > div {
+    border-radius: 2rem;
+  }
+  .half-green > div {
     clip-path: polygon(
       0 0,
-      calc(var(--seam) + 1.5rem) 0,
-      calc(var(--seam) - 3.5rem) 35%,
+      calc(var(--seam) - 18px) 0,
+      calc(var(--seam) - 104px) 35%,
       var(--seam) 63%,
-      calc(var(--seam) - 5rem) 100%,
+      calc(var(--seam) - 88px) 100%,
       0 100%
     );
+  }
+  .half-paper > div {
+    clip-path: polygon(
+      calc(var(--seam) - 18px + var(--split)) 0,
+      100% 0,
+      100% 100%,
+      calc(var(--seam) - 88px + var(--split)) 100%,
+      calc(var(--seam) + var(--split)) 63%,
+      calc(var(--seam) - 104px + var(--split)) 35%
+    );
+  }
+  .pieces-words {
+    justify-content: space-between;
+    height: auto;
+    padding: 1.75rem 7rem 3.5rem 2rem;
+  }
+  .pieces-form {
+    display: grid;
+    align-items: center;
+    padding: 3rem 2rem 4rem 3.5rem;
+  }
+}
+@media (width >= 80rem) {
+  .pieces-words {
+    padding: 1.75rem 7rem 4.5rem 4rem;
   }
 }
 
@@ -161,6 +258,9 @@
   .piece-value {
     transition: margin-left 280ms cubic-bezier(0.3, 1.4, 0.5, 1);
   }
+  .half-paper > div {
+    transition: clip-path 280ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
   .piece-button {
     transition:
       transform 80ms,
@@ -171,7 +271,7 @@
 
 /* High-contrast mode takes the colours away, so plain boxes are clearer than shapes. */
 @media (forced-colors: active) {
-  .pieces-ground {
+  .half {
     display: none;
   }
   .piece-name > *,
