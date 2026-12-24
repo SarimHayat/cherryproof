@@ -12,6 +12,7 @@ from app.models.candidate import (
     ResumeStatus,
     WorkExperience,
 )
+from app.models.hiring import HiringEntry, HiringProgress, HiringStage
 from app.models.job import Importance, Job, JobRequirement, JobStatus, RequirementKind
 from app.models.match import (
     ComponentName,
@@ -36,6 +37,9 @@ __all__ = [
     "Decision",
     "Education",
     "Embedding",
+    "HiringEntry",
+    "HiringProgress",
+    "HiringStage",
     "Importance",
     "Job",
     "JobRequirement",

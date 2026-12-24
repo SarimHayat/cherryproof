@@ -13,6 +13,7 @@ import { SelectionBar } from "@/features/candidates/SelectionBar";
 import { useSelection } from "@/features/candidates/selection";
 import type { Job } from "@/features/jobs/api";
 import { JobLoader } from "@/features/jobs/JobLoader";
+import { JobViews } from "@/features/jobs/JobViews";
 import {
   type MatchFilters,
   type MatchList,
@@ -99,9 +100,12 @@ function Matches({ job }: { job: Job }) {
       <title>{`Matches for ${job.title} | Cherryproof`}</title>
       <div ref={list} className={`min-w-0 space-y-4 ${chosen ? "max-lg:hidden" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
-            <span className="sr-only">Matches for</span> {job.title}
-          </h1>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
+              <span className="sr-only">Matches for</span> {job.title}
+            </h1>
+            <JobViews jobId={job.id} />
+          </div>
           <div className="flex flex-wrap gap-2">
             <ButtonLink to={`/jobs/${job.id}`} variant="outline">
               See job

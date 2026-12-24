@@ -12,6 +12,7 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { EditCandidatePage } from "@/pages/EditCandidatePage";
 import { EditRequirementsPage } from "@/pages/EditRequirementsPage";
 import { EditJobPage, NewJobPage } from "@/pages/JobFormPages";
+import { HiringPage } from "@/pages/HiringPage";
 import { JobPage } from "@/pages/JobPage";
 import { JobsPage } from "@/pages/JobsPage";
 import { LoginPage } from "@/pages/LoginPage";
@@ -46,6 +47,7 @@ export const routes: RouteObject[] = [
               { path: "/jobs/:id/edit", element: <EditJobPage /> },
               { path: "/jobs/:id/requirements", element: <EditRequirementsPage /> },
               { path: "/jobs/:id/matches", element: <MatchesPage /> },
+              { path: "/jobs/:id/hiring", element: <HiringPage /> },
               { path: "/matches/:id", element: <MatchPage /> },
               { path: "/settings", element: <SettingsPage /> },
               { path: "/settings/scoring", element: <ScoringPage /> },

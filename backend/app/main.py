@@ -15,6 +15,7 @@ from app.api import (
     auth,
     candidates,
     health,
+    hiring,
     jobs,
     matching,
     resumes,
@@ -97,6 +98,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs.router, prefix="/api/v1")
     app.include_router(matching.router, prefix="/api/v1")
     app.include_router(applications.router, prefix="/api/v1")
+    app.include_router(hiring.router, prefix="/api/v1")
     app.include_router(analytics.router, prefix="/api/v1")
     app.include_router(assistant.router, prefix="/api/v1")
     return app

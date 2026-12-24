@@ -1,0 +1,327 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { failure, fakeApi, session } from "@/test/fakeApi";
+import { open } from "@/test/open";
+import type { HiringDetail, HiringEntry, HiringPerson } from "./api";
+import { daysSince, fieldValue, shortMoment, stageBefore, waitingDays } from "./stages";
+
+const ago = (days: number) => {
+  const day = new Date();
+  day.setDate(day.getDate() - days);
+  return day.toISOString();
+};
+const job = {
+  id: "j1",
+  title: "Data Analyst",
+  description: "SQL",
+  status: "open",
+  requirements: [],
+  requirements_outdated: false,
+  left_out: [],
+  applicants: 0,
+  created_at: "2026-12-23T00:00:00Z",
+};
+const priya: HiringPerson = {
+  candidate_id: "c1",
+  candidate_name: "Priya Nair",
+  latest_title: "Senior Data Analyst",
+  match_id: "m1",
+  score: 0.77,
+  stage: "shortlisted",
+  since: ago(1),
+  last_activity: ago(1),
+  interview_at: null,
+  latest_note: null,
+};
+const omar: HiringPerson = {
+  ...priya,
+  candidate_id: "c2",
+  candidate_name: "Omar Aziz",
+  match_id: null,
+  score: null,
+  stage: "contacted",
+  since: ago(9),
+  last_activity: ago(9),
+  latest_note: "Sent an email",
+};
+const contact = {
+  email: "priya@example.com",
+  phone: "+1 (202) 555-0142",
+  resume_id: "r1",
+  shortlisted_at: ago(1),
+};
+
+/** A server that remembers what it was told, like the real one. */
+function server(people: HiringPerson[] = [priya, omar], extra = {}) {
+  const state = {
+    people: people.map((person): HiringDetail => ({ ...person, ...contact, entries: [] })),
+  };
+  const find = (id: string) => state.people.find((person) => person.candidate_id === id)!;
+  const add = (id: string, entry: Partial<HiringEntry>) => {
+    const made = { id: `e${Math.random()}`, note: null, stage: null, created_at: ago(0), ...entry };
+    find(id).entries = [made, ...find(id).entries];
+    return made;
+  };
+  const each = Object.fromEntries(
+    people.flatMap(({ candidate_id: id }) => [
+      [`GET /jobs/j1/hiring/${id}`, () => Response.json(find(id))],
+      [
+        `PATCH /jobs/j1/hiring/${id}`,
+        (init: RequestInit) => {
+          const change = JSON.parse(init.body as string);
+          Object.assign(find(id), change);
+          if (change.stage) add(id, { stage: change.stage });
+          return new Response(null, { status: 204 });
+        },
+      ],
+      [
+        `POST /jobs/j1/hiring/${id}/notes`,
+        (init: RequestInit) => {
+          const note = JSON.parse(init.body as string).text;
+          find(id).latest_note = note;
+          return Response.json(add(id, { id: "n1", note }), { status: 201 });
+        },
+      ],
+      [
+        `DELETE /jobs/j1/hiring/${id}/notes/n1`,
+        () => {
+          find(id).entries = find(id).entries.filter((entry) => entry.id !== "n1");
+          return new Response(null, { status: 204 });
+        },
+      ],
+    ]),
+  );
+  return fakeApi({
+    "POST /auth/refresh": () => session(),
+    "GET /jobs/j1": () => Response.json(job),
+    "GET /jobs/j1/hiring": () => Response.json({ people: state.people }),
+    ...each,
+    ...extra,
+  });
+}
+const column = async (name: string) =>
+  within((await screen.findByRole("heading", { name: new RegExp(`^${name}`) })).closest("section")!);
+const panel = async () => within(await screen.findByRole("dialog", { name: "Chosen person" }));
+
+describe("dates on the board", () => {
+  const now = new Date("2026-12-24T08:00:00");
+
+  it("counts days on the calendar", () => {
+    expect(daysSince("2026-12-24T00:10:00", now)).toBe(0);
+    expect(daysSince("2026-12-23T23:50:00", now)).toBe(1);
+    expect(daysSince("2026-12-15T12:00:00", now)).toBe(9);
+    expect(daysSince("2026-12-25T12:00:00", now)).toBe(0); // a clock that runs ahead
+  });
+
+  it("says who is waiting, unless there is no hurry", () => {
+    const old = { ...priya, last_activity: "2026-12-18T12:00:00" };
+    expect(waitingDays(old, now)).toBe(6);
+    expect(waitingDays({ ...old, last_activity: "2026-12-19T12:00:00" }, now)).toBeNull();
+    expect(waitingDays({ ...old, stage: "hired" }, now)).toBeNull();
+    expect(waitingDays({ ...old, stage: "not_selected" }, now)).toBeNull();
+    expect(waitingDays({ ...old, stage: "interview" }, now)).toBe(6);
+    const dated = { ...old, stage: "interview", interview_at: "2026-12-29T11:00:00" } as const;
+    expect(waitingDays(dated, now)).toBeNull();
+  });
+
+  it("writes moments in the reader's own time", () => {
+    expect(shortMoment("2026-12-29T11:00:00")).toBe("Tue 29 Dec, 11:00");
+    expect(fieldValue("2026-12-29T11:00:00")).toBe("2026-12-29T11:00");
+  });
+
+  it("knows where someone was before they were not selected", () => {
+    const moves = (...stages: HiringEntry["stage"][]) =>
+      ({
+        entries: stages.map((stage) => ({ id: "", note: stage ? null : "Hi", stage, created_at: "" })),
+      }) as unknown as HiringDetail;
+    expect(stageBefore(moves("not_selected", null, "interview", "contacted"))).toBe("interview");
+    expect(stageBefore(moves("not_selected"))).toBe("shortlisted");
+  });
+});
+
+describe("the hiring board", () => {
+  it("puts everyone in the column of their stage", async () => {
+    server();
+    open("/jobs/j1/hiring");
+    const shortlisted = await column("Shortlisted");
+    expect(shortlisted.getByRole("link", { name: "Priya Nair" })).toBeVisible();
+    expect(shortlisted.getByText(/77%/)).toBeVisible();
+    expect(shortlisted.getByText("Here since yesterday")).toBeVisible();
+    const contacted = await column("Contacted");
+    expect(contacted.getByText("Sent an email")).toBeVisible();
+    expect(contacted.getByText("Waiting 9 days")).toBeVisible();
+    expect((await column("Offer")).getByText("Nobody here")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ranking" })).toHaveAttribute("href", "/jobs/j1/matches");
+    expect(screen.getByRole("link", { name: "Hiring" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("explains an empty board", async () => {
+    server([]);
+    open("/jobs/j1/hiring");
+    expect(await screen.findByText("Nobody is on the shortlist yet")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open the ranking" })).toHaveAttribute(
+      "href",
+      "/jobs/j1/matches",
+    );
+  });
+
+  it("can be loaded again when it failed", async () => {
+    let works = false;
+    server([priya], {
+      "GET /jobs/j1/hiring": () =>
+        works ? Response.json({ people: [priya] }) : failure(500, "It did not work."),
+    });
+    const { user } = open("/jobs/j1/hiring");
+    expect(await screen.findByRole("alert")).toHaveTextContent("It did not work.");
+    works = true;
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("link", { name: "Priya Nair" })).toBeVisible();
+  });
+
+  const carry = { effectAllowed: "", setData: () => {} };
+
+  it("moves someone who is dragged to another column", async () => {
+    const calls = server();
+    open("/jobs/j1/hiring");
+    const card = (await screen.findByRole("link", { name: "Priya Nair" })).closest("li")!;
+    fireEvent.dragStart(card, { dataTransfer: carry });
+    const offer = screen.getByRole("heading", { name: /^Offer/ }).closest("section")!;
+    fireEvent.dragOver(offer);
+    fireEvent.drop(offer);
+    expect(await within(offer).findByRole("link", { name: "Priya Nair" })).toBeVisible();
+    const sent = calls.filter((call) => call.endpoint.startsWith("PATCH"));
+    expect(sent.map((call) => call.body)).toEqual([{ stage: "offer" }]);
+  });
+
+  it("puts someone back when the move was not saved, and says why", async () => {
+    server([priya], {
+      "PATCH /jobs/j1/hiring/c1": () => failure(409, "This person is not on the shortlist."),
+    });
+    open("/jobs/j1/hiring");
+    const card = (await screen.findByRole("link", { name: "Priya Nair" })).closest("li")!;
+    fireEvent.dragStart(card, { dataTransfer: carry });
+    fireEvent.drop(screen.getByRole("heading", { name: /^Hired/ }).closest("section")!);
+    expect(await screen.findByRole("alert")).toHaveTextContent("not on the shortlist");
+    const shortlisted = await column("Shortlisted");
+    expect(await shortlisted.findByRole("link", { name: "Priya Nair" })).toBeVisible();
+  });
+});
+
+describe("one person on the board", () => {
+  it("opens with their contact details, and closes again", async () => {
+    server();
+    const { user, router } = open("/jobs/j1/hiring");
+    await user.click(await screen.findByRole("link", { name: "Priya Nair" }));
+    const person = await panel();
+    expect(await person.findByRole("link", { name: "Email" })).toHaveAttribute(
+      "href",
+      "mailto:priya@example.com",
+    );
+    expect(person.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+12025550142");
+    expect(person.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resumes/r1");
+    expect(person.getByRole("link", { name: "77% fit" })).toHaveAttribute("href", "/matches/m1");
+    expect(person.getByText("Put on the shortlist")).toBeVisible();
+    await user.click(person.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("does not let a resume add its own commands to the email link", async () => {
+    const email = "a@example.com?bcc=all@example.com&body=hi";
+    const odd = { ...priya, ...contact, email, phone: null, entries: [] };
+    server([priya], { "GET /jobs/j1/hiring/c1": () => Response.json(odd) });
+    open("/jobs/j1/hiring?person=c1");
+    const link = await (await panel()).findByRole("link", { name: "Email" });
+    expect(link).toHaveAttribute(
+      "href",
+      "mailto:a@example.com%3Fbcc%3Dall%40example.com%26body%3Dhi",
+    );
+    expect(screen.getByText("No phone number was found.")).toBeVisible();
+  });
+
+  it("goes to the next stage, off the board and back to where they were", async () => {
+    server();
+    const { user } = open("/jobs/j1/hiring?person=c1");
+    const person = await panel();
+    await user.click(await person.findByRole("button", { name: "Move to Contacted" }));
+    expect(await person.findByText("Moved to Contacted")).toBeVisible();
+    await user.selectOptions(person.getByRole("combobox", { name: "Stage" }), "Offer");
+    expect(await person.findByText("Moved to Offer")).toBeVisible();
+    await user.click(person.getByRole("button", { name: "Not selected" }));
+    expect(await screen.findByText("Not selected (1)")).toBeInTheDocument();
+    await user.click(await person.findByRole("button", { name: "Put back in Offer" }));
+    expect(await person.findByRole("button", { name: "Move to Hired" })).toBeVisible();
+    await waitFor(() => expect(screen.queryByText("Not selected (1)")).not.toBeInTheDocument());
+  });
+
+  it("sets, changes and removes an interview date", async () => {
+    const calls = server([{ ...priya, stage: "interview" }]);
+    const { user } = open("/jobs/j1/hiring?person=c1");
+    const person = await panel();
+    await user.click(await person.findByRole("button", { name: "Set a date" }));
+    const field = person.getByLabelText("Interview date and time");
+    fireEvent.change(field, { target: { value: "2099-12-29T11:00" } });
+    await user.click(person.getByRole("button", { name: "Save date" }));
+    expect(await person.findByText("Tuesday 29 December, 11:00")).toBeVisible();
+    expect(screen.getByText("Tue 29 Dec, 11:00")).toBeInTheDocument();
+    await user.click(person.getByRole("button", { name: /^Change/ }));
+    expect(person.getByLabelText("Interview date and time")).toHaveValue("2099-12-29T11:00");
+    await user.click(person.getByRole("button", { name: "Remove date" }));
+    expect(await person.findByText("No interview date yet")).toBeVisible();
+    expect(person.getByRole("button", { name: "Set a date" })).toHaveFocus();
+    const sent = calls.filter((call) => call.endpoint.startsWith("PATCH"));
+    expect(sent.map((call) => call.body)).toEqual([
+      { interview_at: new Date("2099-12-29T11:00").toISOString() },
+      { interview_at: null },
+    ]);
+  });
+
+  it("says when an interview has already been", async () => {
+    server([{ ...priya, stage: "interview", interview_at: "2020-01-07T11:00:00" }]);
+    open("/jobs/j1/hiring");
+    const interview = await column("Interview");
+    expect(interview.getByText(/Interview was on/).closest("p")).toHaveTextContent("Tue 7 Jan, 11:00");
+  });
+
+  it("keeps notes, shows the newest on the card and deletes one after asking", async () => {
+    server([priya]);
+    const { user } = open("/jobs/j1/hiring?person=c1");
+    const person = await panel();
+    const field = await person.findByRole("textbox", { name: "Notes" });
+    expect(person.queryByRole("button", { name: "Save note" })).not.toBeInTheDocument();
+    await user.type(field, "Strong SQL");
+    await user.click(person.getByRole("button", { name: "Save note" }));
+    expect(await person.findByRole("button", { name: /Delete the note/ })).toBeVisible();
+    await waitFor(() => expect(field).toHaveValue(""));
+    expect(field).toHaveFocus();
+    expect(screen.getAllByText("Strong SQL")).toHaveLength(2);
+    await user.click(person.getByRole("button", { name: /Delete the note/ }));
+    const question = within(screen.getByRole("dialog", { name: "Delete this note?" }));
+    await user.click(question.getByRole("button", { name: "Delete note" }));
+    await waitFor(() =>
+      expect(person.queryByRole("button", { name: /Delete the note/ })).not.toBeInTheDocument(),
+    );
+  });
+
+  it("does not lose a note that was not saved", async () => {
+    server([priya], { "POST /jobs/j1/hiring/c1/notes": () => failure(500, "Try that again.") });
+    const { user } = open("/jobs/j1/hiring?person=c1");
+    let person = await panel();
+    await user.type(await person.findByRole("textbox", { name: "Notes" }), "Call back");
+    await user.click(person.getByRole("button", { name: "Save note" }));
+    expect(await person.findByRole("alert")).toHaveTextContent("Try that again.");
+    await user.click(person.getByRole("button", { name: "Close" }));
+    await user.click(await screen.findByRole("link", { name: "Priya Nair" }));
+    person = await panel();
+    expect(await person.findByRole("textbox", { name: "Notes" })).toHaveValue("Call back");
+  });
+
+  it("explains when someone is no longer on the shortlist", async () => {
+    server([omar], {
+      "GET /jobs/j1/hiring/c1": () =>
+        failure(404, "This person is not on the shortlist for this job."),
+    });
+    open("/jobs/j1/hiring?person=c1");
+    expect(await (await panel()).findByRole("alert")).toHaveTextContent("not on the shortlist");
+  });
+});

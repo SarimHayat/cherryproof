@@ -39,6 +39,16 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 - A decision belongs to one job. The same person can be on the shortlist for one job and a "No" for another.
 - Decisions never change a score, and they stay when scores are calculated again. The app never decides by itself, and "No" does not delete or hide anyone.
 
+## From the shortlist to the first day
+
+- Next to a job's title, switch from **Ranking** to **Hiring**. Everyone on the shortlist is there, in the column of their stage: Shortlisted, Contacted, Interview, Offer or Hired.
+- Drag a card to another column, or open a person and press **Move to**. On a phone or a small screen, one column shows at a time, and you move people with the buttons.
+- Opening a person shows their email address, phone number, resume, interview date, your notes and every move so far. **Email** and **Call** open your own programs. Cherryproof sends nothing.
+- A card says "Waiting" when nothing was noted or moved for more than five days. An interview that is over is marked too, so that you decide what comes next.
+- **Not selected** takes someone off the board. Nothing is deleted, and they can be put back where they were.
+- Stages and notes belong to one job. If you take someone off the shortlist, they leave the board, and their stage and notes are kept for when they return. Deleting the candidate or the job deletes them.
+- Only you move people. Stages and notes never change a score.
+
 ## Comparing candidates
 
 - Tick two to four candidates, choose **Compare**, and pick a job. Each row is one thing the job asks for, with the resume line that shows it.

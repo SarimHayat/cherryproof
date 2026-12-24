@@ -571,6 +571,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/hiring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Board
+         * @description Everyone on the shortlist for a job, and the stage they are at.
+         */
+        get: operations["get_board_api_v1_jobs__job_id__hiring_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/hiring/{candidate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Person
+         * @description One person on the shortlist, with their contact details, notes and moves.
+         */
+        get: operations["get_person_api_v1_jobs__job_id__hiring__candidate_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Progress
+         * @description Move someone to another stage, or set their interview date. Scores do not change.
+         */
+        patch: operations["change_progress_api_v1_jobs__job_id__hiring__candidate_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/hiring/{candidate_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Note
+         * @description Write a note about someone for this job. Notes are never used for scores.
+         */
+        post: operations["add_note_api_v1_jobs__job_id__hiring__candidate_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/hiring/{candidate_id}/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Note */
+        delete: operations["delete_note_api_v1_jobs__job_id__hiring__candidate_id__notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics": {
         parameters: {
             query?: never;
@@ -1137,6 +1218,152 @@ export interface components {
              */
             database: "ok" | "unavailable";
         };
+        /** HiringBoard */
+        HiringBoard: {
+            /**
+             * People
+             * @description Everyone on the shortlist: interviews by date, others with a high score first
+             */
+            people: components["schemas"]["HiringPerson"][];
+        };
+        /**
+         * HiringChange
+         * @description Leave out what should stay as it is.
+         */
+        HiringChange: {
+            stage?: components["schemas"]["HiringStage"] | null;
+            /**
+             * Interview At
+             * @description With a time zone. Send null to remove the date
+             */
+            interview_at?: string | null;
+        };
+        /** HiringDetail */
+        HiringDetail: {
+            /**
+             * Candidate Id
+             * Format: uuid
+             */
+            candidate_id: string;
+            /** Candidate Name */
+            candidate_name: string | null;
+            /** Latest Title */
+            latest_title: string | null;
+            /**
+             * Match Id
+             * @description Empty when there is no score for this job
+             */
+            match_id: string | null;
+            /**
+             * Score
+             * @description Relevance to the job description, from 0 to 1
+             */
+            score: number | null;
+            stage: components["schemas"]["HiringStage"];
+            /**
+             * Since
+             * Format: date-time
+             * @description When they came to this stage
+             */
+            since: string;
+            /**
+             * Last Activity
+             * Format: date-time
+             * @description The newest note or move
+             */
+            last_activity: string;
+            /** Interview At */
+            interview_at: string | null;
+            /** Latest Note */
+            latest_note: string | null;
+            /** Email */
+            email: string | null;
+            /** Phone */
+            phone: string | null;
+            /**
+             * Resume Id
+             * @description The newest resume
+             */
+            resume_id: string | null;
+            /**
+             * Shortlisted At
+             * Format: date-time
+             */
+            shortlisted_at: string;
+            /**
+             * Entries
+             * @description Newest first
+             */
+            entries: components["schemas"]["HiringEntryResponse"][];
+        };
+        /**
+         * HiringEntryResponse
+         * @description A note, or a move to another stage.
+         */
+        HiringEntryResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string | null;
+            /** @description Where they were moved to. Empty for a note */
+            stage: components["schemas"]["HiringStage"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * HiringPerson
+         * @description Someone on the shortlist for a job.
+         */
+        HiringPerson: {
+            /**
+             * Candidate Id
+             * Format: uuid
+             */
+            candidate_id: string;
+            /** Candidate Name */
+            candidate_name: string | null;
+            /** Latest Title */
+            latest_title: string | null;
+            /**
+             * Match Id
+             * @description Empty when there is no score for this job
+             */
+            match_id: string | null;
+            /**
+             * Score
+             * @description Relevance to the job description, from 0 to 1
+             */
+            score: number | null;
+            stage: components["schemas"]["HiringStage"];
+            /**
+             * Since
+             * Format: date-time
+             * @description When they came to this stage
+             */
+            since: string;
+            /**
+             * Last Activity
+             * Format: date-time
+             * @description The newest note or move
+             */
+            last_activity: string;
+            /** Interview At */
+            interview_at: string | null;
+            /** Latest Note */
+            latest_note: string | null;
+        };
+        /**
+         * HiringStage
+         * @description In the order people go through them. Anyone can leave at any point.
+         * @enum {string}
+         */
+        HiringStage: "shortlisted" | "contacted" | "interview" | "offer" | "hired" | "not_selected";
         /**
          * Importance
          * @enum {string}
@@ -1406,6 +1633,11 @@ export interface components {
              * @description Number of different required skills
              */
             requirements: number;
+        };
+        /** NoteAdd */
+        NoteAdd: {
+            /** Text */
+            text: string;
         };
         /**
          * Overview
@@ -3690,6 +3922,278 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CandidateJob"][];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_board_api_v1_jobs__job_id__hiring_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HiringBoard"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_person_api_v1_jobs__job_id__hiring__candidate_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HiringDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_progress_api_v1_jobs__job_id__hiring__candidate_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HiringChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_note_api_v1_jobs__job_id__hiring__candidate_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HiringEntryResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_note_api_v1_jobs__job_id__hiring__candidate_id__notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                candidate_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

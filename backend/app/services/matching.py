@@ -373,7 +373,7 @@ def _component_scores(result: MatchResult) -> list[dict]:
     ]
 
 
-def _latest_title(candidate: Candidate) -> str | None:
+def latest_title(candidate: Candidate) -> str | None:
     roles = candidates.newest_first(candidate.work_experience)
     return roles[0].title if roles else None
 
@@ -391,7 +391,7 @@ def _summary(
         id=result.id,
         candidate_id=candidate.id,
         candidate_name=candidate.full_name,
-        latest_title=_latest_title(candidate),
+        latest_title=latest_title(candidate),
         score=result.final_score,
         components=_component_scores(result),
         confidence=result.confidence,
@@ -434,7 +434,7 @@ def _detail(
         job_title=job.title,
         candidate_id=candidate.id,
         candidate_name=candidate.full_name,
-        latest_title=_latest_title(candidate),
+        latest_title=latest_title(candidate),
         decision=decision,
         score=result.final_score,
         components=_component_scores(result),

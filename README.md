@@ -26,11 +26,14 @@ Cherryproof keeps the recruiter in charge. Every score is split into parts, and 
 - **Reads job descriptions:** required and preferred skills, experience and education. Lines about personal characteristics are left out.
 - **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
 - **Shortlist:** sort people into Shortlist, Maybe or No for each job. Previous and Next take you from person to person, and the Jobs page shows how far each review is. Only you decide, and a decision never changes a score.
+- **Hiring board:** everyone on a shortlist moves from Contacted to Interview, Offer and Hired. Drag a card or press a button, set the interview date, and keep notes. People who have waited more than five days stand out.
 - **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
 - **Analytics:** skills, experience, applications and scores, counted from your own data.
 - **Assistant:** answers questions such as "Who knows Python and SQL?" from your records, with links. No language model writes the answers.
 - **Light and dark:** choose one, or let it follow your device.
 - **Privacy:** everything runs on your own computer or server. Each recruiter sees only their own data, and can delete all of it.
+
+![The hiring board of a job: five stages, with notes and interview dates](docs/images/hiring.png)
 
 | One score in full | Analytics |
 |---|---|
@@ -213,6 +216,8 @@ All addresses start with `/api/v1`. Everything except `/health` and signing in n
 | `/jobs` | Add, change and delete jobs, and read their requirements |
 | `/jobs/{id}/matches` | Score and rank candidates |
 | `/jobs/{id}/decisions/{candidate_id}` | Put a candidate on Shortlist, Maybe or No, or take it back |
+| `/jobs/{id}/hiring` | Everyone on the shortlist, and the stage they are at |
+| `/jobs/{id}/hiring/{candidate_id}` | One person's contact details, stage, interview date and notes |
 | `/jobs/{id}/comparison` | Compare two to four candidates |
 | `/jobs/{id}/applicants` | Record who applied |
 | `/matches/{id}` | One score with all its evidence |
