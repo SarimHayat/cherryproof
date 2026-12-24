@@ -2,8 +2,8 @@ import uuid
 from dataclasses import asdict
 from typing import Annotated, Literal
 
+from cherryproof_nlp.matching import ModelMissingError, NothingToMatchError, Weights
 from fastapi import APIRouter, HTTPException, Query, Request, status
-from symbolon_nlp.matching import ModelMissingError, NothingToMatchError, Weights
 
 from app.api.candidates import own_candidate
 from app.api.deps import CurrentUser, DbSession

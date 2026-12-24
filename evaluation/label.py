@@ -12,14 +12,14 @@ import re
 from pathlib import Path
 from threading import Lock
 
-from symbolon_nlp.evaluation.benchmark import (
+from cherryproof_nlp.evaluation.benchmark import (
     Benchmark,
     labelling_order,
     read_labels,
     write_labels,
 )
-from symbolon_nlp.evaluation.documents import text_of
-from symbolon_nlp.evaluation.local_page import HTML, LocalPage, embed
+from cherryproof_nlp.evaluation.documents import text_of
+from cherryproof_nlp.evaluation.local_page import HTML, LocalPage, embed
 
 HERE = Path(__file__).parent
 PORT = 8765

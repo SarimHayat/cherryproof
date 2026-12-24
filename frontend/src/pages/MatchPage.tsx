@@ -32,7 +32,7 @@ export function MatchPage() {
     if (match.error instanceof ApiError && [404, 422].includes(match.error.status)) {
       return (
         <div className="space-y-4">
-          <title>Match not found | Symbolon</title>
+          <title>Match not found | Cherryproof</title>
           <h1 className="text-3xl font-bold tracking-tight">Match not found</h1>
           <p className="text-muted">The job or the candidate may have been deleted.</p>
           <ButtonLink to="/jobs" variant="outline">
@@ -50,7 +50,7 @@ function MatchView({ match }: { match: MatchDetail }) {
   const name = nameOf(match);
   return (
     <>
-      <title>{`${name} for ${match.job_title} | Symbolon`}</title>
+      <title>{`${name} for ${match.job_title} | Cherryproof`}</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={match.candidate_name} size="large" tone={match.decision} />

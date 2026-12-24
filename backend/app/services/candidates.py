@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from functools import partial
 
+from cherryproof_nlp.extraction import DateRange, canonical_skill, months_worked, role_months
 from sqlalchemy import ColumnElement, case, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
-from symbolon_nlp.extraction import DateRange, canonical_skill, months_worked, role_months
 
 from app.models import (
     Application,

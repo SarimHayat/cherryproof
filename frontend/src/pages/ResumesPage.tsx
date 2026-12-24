@@ -29,7 +29,7 @@ export function ResumesPage() {
 
   return (
     <>
-      <title>Upload resumes | Symbolon</title>
+      <title>Upload resumes | Cherryproof</title>
       <h1 className="text-3xl font-bold tracking-tight">Upload resumes</h1>
       <DropZone busy={upload.isPending} onFiles={send} />
       {tooMany && <Alert>Choose at most {MAX_FILES} files at a time.</Alert>}

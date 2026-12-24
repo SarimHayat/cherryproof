@@ -5,8 +5,8 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from app.models import Application, Candidate, WorkExperience
+from cherryproof_nlp import samples
 from sqlalchemy import func, select
-from symbolon_nlp import samples
 
 from .helpers import add_candidate, open_job, ranking, run, sign_in
 

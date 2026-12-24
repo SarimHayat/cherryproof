@@ -44,7 +44,7 @@ A web server was added after the review, for Docker. It sends a Content Security
 
 ## Before using it on a public address
 
-1. Use the [Docker setup for a domain name](deployment.md#on-a-server-with-a-domain-name), which turns on HTTPS and production mode. If you install it another way, set `SYMBOLON_ENVIRONMENT=production` and provide HTTPS yourself. Sign-in cookies are not sent without it.
+1. Use the [Docker setup for a domain name](deployment.md#on-a-server-with-a-domain-name), which turns on HTTPS and production mode. If you install it another way, set `CHERRYPROOF_ENVIRONMENT=production` and provide HTTPS yourself. Sign-in cookies are not sent without it.
 2. Use a new signing secret and database password.
-3. Set `SYMBOLON_ALLOW_REGISTRATION=false` once everyone has an account.
+3. Set `CHERRYPROOF_ALLOW_REGISTRATION=false` once everyone has an account.
 4. Check which laws apply to storing candidates' data where you are, for example the GDPR.

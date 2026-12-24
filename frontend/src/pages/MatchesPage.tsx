@@ -96,7 +96,7 @@ function Matches({ job }: { job: Job }) {
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
   return (
     <div className="lg:-my-6 lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:grid-cols-[minmax(0,1fr)_33rem]">
-      <title>{`Matches for ${job.title} | Symbolon`}</title>
+      <title>{`Matches for ${job.title} | Cherryproof`}</title>
       <div ref={list} className={`min-w-0 space-y-5 lg:py-6 ${chosen ? "max-lg:hidden" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="min-w-0 text-3xl font-bold tracking-tight wrap-anywhere">
@@ -277,7 +277,7 @@ function RunPanel({ job, list, first, onDone }: RunPanelProps) {
       <section className="sheet max-w-xl p-6">
         <h2 className="text-lg font-semibold">Add some resumes first</h2>
         <p className="text-muted mt-1 mb-5">
-          Symbolon compares the candidates it has read with this job.
+          Cherryproof compares the candidates it has read with this job.
         </p>
         <ButtonLink to="/resumes">Upload resumes</ButtonLink>
       </section>
@@ -313,7 +313,7 @@ function RunPanel({ job, list, first, onDone }: RunPanelProps) {
       </div>
       {run.isPending && (
         <p role="status" className="text-muted">
-          Comparing resumes. The first time after starting Symbolon can take up to a minute.
+          Comparing resumes. The first time after starting Cherryproof can take up to a minute.
         </p>
       )}
       {run.isError && <Alert>{run.error.message}</Alert>}

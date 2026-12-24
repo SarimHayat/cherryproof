@@ -15,10 +15,10 @@ from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
 import pymupdf
-from symbolon_nlp.evaluation.local_page import HTML, LocalPage, embed
-from symbolon_nlp.evaluation.real_resumes import RealResumes
-from symbolon_nlp.parsing import DocumentError, detect_kind, render_page
-from symbolon_nlp.parsing.pdf import MAX_PAGES
+from cherryproof_nlp.evaluation.local_page import HTML, LocalPage, embed
+from cherryproof_nlp.evaluation.real_resumes import RealResumes
+from cherryproof_nlp.parsing import DocumentError, detect_kind, render_page
+from cherryproof_nlp.parsing.pdf import MAX_PAGES
 
 HERE = Path(__file__).parent
 PRIVATE = HERE.parent / "private"

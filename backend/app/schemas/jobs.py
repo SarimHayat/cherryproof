@@ -2,9 +2,9 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
+from cherryproof_nlp.extraction import mentions_protected_characteristic
+from cherryproof_nlp.extraction.job import MAX_REQUIREMENTS
 from pydantic import BaseModel, Field, model_validator
-from symbolon_nlp.extraction import mentions_protected_characteristic
-from symbolon_nlp.extraction.job import MAX_REQUIREMENTS
 
 from app.models import Importance, JobStatus, RequirementKind
 from app.schemas.candidates import Evidence
@@ -92,7 +92,7 @@ class RequirementInput(BaseModel):
         if any(mentions_protected_characteristic(t) for t in (self.text or "", *self.skills)):
             raise ValueError(
                 "This mentions a personal characteristic, such as age, gender or nationality. "
-                "Symbolon does not use those."
+                "Cherryproof does not use those."
             )
         return self
 

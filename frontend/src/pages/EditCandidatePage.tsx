@@ -166,7 +166,7 @@ function Editor({ candidate }: { candidate: Candidate }) {
 
   return (
     <>
-      <title>{`Edit ${candidate.full_name ?? "candidate"} | Symbolon`}</title>
+      <title>{`Edit ${candidate.full_name ?? "candidate"} | Cherryproof`}</title>
       <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">
         Edit {candidate.full_name ?? "candidate"}
       </h1>

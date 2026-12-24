@@ -1,5 +1,5 @@
 # Starts the database, the API and the user interface in one window, and opens the browser.
-# "Start Symbolon.bat" runs this. It needs the one-time installation from README.md.
+# "Start Cherryproof.bat" runs this. It needs the one-time installation from README.md.
 $ErrorActionPreference = 'Stop'
 $site = 'http://localhost:5173'
 $api = 'http://127.0.0.1:8000/api/v1/health'
@@ -41,7 +41,7 @@ function Wait-Part([string]$Name, $Process, [string]$Address) {
 $parts = @()
 $startedDatabase = $false
 try {
-    Write-Host "`n  Symbolon`n" -ForegroundColor Cyan
+    Write-Host "`n  Cherryproof`n" -ForegroundColor Cyan
 
     if ((Test-Site $api) -and (Test-Site $site)) {
         Write-Host '  It is already running. Opening the browser.'
@@ -62,7 +62,7 @@ try {
     }
     foreach ($port in 8000, 5173) {
         if (Test-Port $port) {
-            throw "Another program uses port $port. Close other Symbolon windows and try again."
+            throw "Another program uses port $port. Close other Cherryproof windows and try again."
         }
     }
 
@@ -89,11 +89,11 @@ try {
 
     Start-Process $site
     Write-Host "`n  Ready: $site" -ForegroundColor Green
-    Write-Host "  Keep this window open while you use Symbolon. Press Q to stop it.`n"
+    Write-Host "  Keep this window open while you use Cherryproof. Press Q to stop it.`n"
 
     while ($true) {
         if ([Console]::KeyAvailable -and [Console]::ReadKey($true).Key -eq 'Q') { break }
-        if ($parts | Where-Object HasExited) { throw "A part of Symbolon stopped. See $logs" }
+        if ($parts | Where-Object HasExited) { throw "A part of Cherryproof stopped. See $logs" }
         Start-Sleep -Milliseconds 300
     }
 } catch {

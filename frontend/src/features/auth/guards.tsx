@@ -20,7 +20,7 @@ export function RequireSession() {
 export function RequireSignedOut() {
   const { state, retry } = useSession();
   const location = useLocation();
-  if (state.status === "loading") return <FullPageMessage title="Loading Symbolon" busy />;
+  if (state.status === "loading") return <FullPageMessage title="Loading Cherryproof" busy />;
   if (state.status === "unreachable") {
     return <FullPageMessage title={state.message} action={{ label: "Try again", onClick: retry }} />;
   }

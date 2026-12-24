@@ -1,7 +1,7 @@
 import pytest
 from app.models import AuditLog, Job, JobRequirement
+from cherryproof_nlp import samples
 from sqlalchemy import func, select
-from symbolon_nlp import samples
 
 from .helpers import create_job, sign_in
 

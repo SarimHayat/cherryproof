@@ -1,9 +1,9 @@
 from collections.abc import Iterable
 
+from cherryproof_nlp.extraction import canonical_skill
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
-from symbolon_nlp.extraction import canonical_skill
 
 from app.models import Skill
 

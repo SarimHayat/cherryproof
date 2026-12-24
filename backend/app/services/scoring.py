@@ -3,10 +3,10 @@
 import uuid
 from dataclasses import asdict
 
+from cherryproof_nlp.matching import Weights
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
-from symbolon_nlp.matching import Weights
 
 from app.models import ScoringSettings
 from app.services import audit

@@ -1,7 +1,7 @@
 /*
-  The sign-in form. Like the logo, every field is a token broken in two: its name is on one half
-  and what you type is on the other. The halves are apart until the field is filled in.
-  The break has the same proportions as the one in the logo, whatever the height of the field.
+  The sign-in form. Every field is a piece broken in two, like a job and the person who fits it:
+  what is asked for is on one half and what you type is on the other. The halves are apart until
+  the field is filled in. The break keeps its proportions, whatever the height of the field.
 */
 .pieces {
   --height: 4rem;

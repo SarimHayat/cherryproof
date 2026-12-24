@@ -4,7 +4,7 @@ from pydantic import ValidationError
 
 from .conftest import require_test_database
 
-URL = "postgresql+psycopg://user:s3cret@localhost/symbolon"
+URL = "postgresql+psycopg://user:s3cret@localhost/cherryproof"
 
 
 def test_password_is_not_shown_when_settings_are_printed():
@@ -15,7 +15,7 @@ def test_password_is_not_shown_when_settings_are_printed():
 
 
 def test_database_url_is_required(monkeypatch):
-    monkeypatch.delenv("SYMBOLON_DATABASE_URL", raising=False)
+    monkeypatch.delenv("CHERRYPROOF_DATABASE_URL", raising=False)
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
 

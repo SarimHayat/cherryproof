@@ -3,10 +3,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from threading import Thread
 
+from cherryproof_nlp.matching import ModelMissingError, SentenceModel
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from symbolon_nlp.matching import ModelMissingError, SentenceModel
 
 from app.api import (
     analytics,
@@ -70,7 +70,7 @@ async def validation_error(_: Request, error: Exception) -> JSONResponse:
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="Symbolon API",
+        title="Cherryproof API",
         version="0.1.0",
         description="Scores describe relevance to a job description. "
         "They are not hiring recommendations.",

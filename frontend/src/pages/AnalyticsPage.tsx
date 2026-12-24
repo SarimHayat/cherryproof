@@ -17,7 +17,7 @@ export function AnalyticsPage() {
   const overview = useOverview();
   return (
     <>
-      <title>Analytics | Symbolon</title>
+      <title>Analytics | Cherryproof</title>
       <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
       {overview.isPending && <Loading what="your numbers" />}
       {overview.isError && <LoadFailed error={overview.error} onRetry={overview.refetch} />}

@@ -4,7 +4,7 @@ import os
 from collections.abc import Iterator
 
 # Set before the app loads, so tests never start the background worker on real data.
-os.environ["SYMBOLON_ENVIRONMENT"] = "test"
+os.environ["CHERRYPROOF_ENVIRONMENT"] = "test"
 
 import pytest
 from alembic import command
@@ -12,10 +12,10 @@ from alembic.config import Config
 from app.core.config import REPO_ROOT, get_settings
 from app.core.database import get_db
 from app.main import create_app
+from cherryproof_nlp import samples
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
-from symbolon_nlp import samples
 
 from .helpers import FakeModel, add_candidate, open_job, sign_in
 
@@ -23,7 +23,7 @@ from .helpers import FakeModel, add_candidate, open_job, sign_in
 def require_test_database(url: str | None) -> str:
     """Tests erase their database, so refuse any that is not clearly a test one."""
     if not url or not (make_url(url).database or "").endswith("_test"):
-        raise RuntimeError("SYMBOLON_TEST_DATABASE_URL must name a database ending in _test")
+        raise RuntimeError("CHERRYPROOF_TEST_DATABASE_URL must name a database ending in _test")
     return url
 
 

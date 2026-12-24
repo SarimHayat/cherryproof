@@ -1,1 +1,1 @@
-"""Symbolon REST API."""
+"""Cherryproof REST API."""

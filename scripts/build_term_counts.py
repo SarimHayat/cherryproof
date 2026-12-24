@@ -12,10 +12,10 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import symbolon_nlp
-from symbolon_nlp.matching.tfidf import words
+import cherryproof_nlp
+from cherryproof_nlp.matching.tfidf import words
 
-OUTPUT = Path(symbolon_nlp.__file__).parent / "data" / "term_counts.json"
+OUTPUT = Path(cherryproof_nlp.__file__).parent / "data" / "term_counts.json"
 COLUMNS = {
     "Occupation Data.txt": ("Title", "Description"),
     "Task Statements.txt": ("Task",),

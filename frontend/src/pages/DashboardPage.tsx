@@ -18,7 +18,7 @@ export function DashboardPage() {
   const open = jobs.data?.items.filter((job) => job.status === "open").slice(0, SHOWN_JOBS) ?? [];
   return (
     <>
-      <title>Dashboard | Symbolon</title>
+      <title>Dashboard | Cherryproof</title>
       <h1 className="text-3xl font-bold tracking-tight text-balance wrap-anywhere">
         Welcome, {state.user.full_name}
       </h1>
@@ -43,7 +43,7 @@ export function DashboardPage() {
             what="candidates"
             one="candidate"
             emptyTitle="Add some resumes"
-            emptyText="Symbolon reads each one and builds a profile you can check and correct."
+            emptyText="Cherryproof reads each one and builds a profile you can check and correct."
             emptyAction={<ButtonLink to="/resumes">Upload resumes</ButtonLink>}
             actions={
               <>
@@ -61,7 +61,7 @@ export function DashboardPage() {
             what="jobs"
             one="job"
             emptyTitle="Add a job"
-            emptyText="Paste a job description, and Symbolon lists the skills and experience it asks for."
+            emptyText="Paste a job description, and Cherryproof lists the skills and experience it asks for."
             emptyAction={<ButtonLink to="/jobs/new">Add a job</ButtonLink>}
             actions={
               <>

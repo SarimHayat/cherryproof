@@ -132,15 +132,16 @@ Last updated: 2026-12-24
 - A form for entering the correct details of real resumes, and a script that measures how well they are read. The resumes stay in a folder that Git ignores, and half of them are kept for a fair final test. No resumes have been measured with the form yet.
 - Reading measured on 600 real, public resumes: 300 for improving the rules, 300 for a fair test. In the fair test, job titles went from 75% to 90%, employers from 33% to 90%, degrees from 68% to 76% and schools from 64% to 83%. The employers' names were filled in, because the source had removed them. See [the method and its limits](evaluation/README.md#measuring-with-public-resumes).
 - Better reading rules: dates between title and employer, titles with a comma, cities behind employers and schools, more job words, degrees and headings, jobs with only a start date.
-- `Start Symbolon.bat` starts the whole app on Windows with a double-click and opens the browser. Tested by hand: normal start and stop, opening it twice, a busy port, a missing installation, and closing the window with the X. There is no automated test for it.
-- The project is now called Symbolon. It was TalentMatch before. The settings, the Docker names and the sign-in cookie were renamed too, so everyone has to sign in once more.
+- `Start Cherryproof.bat` starts the whole app on Windows with a double-click and opens the browser. Tested by hand: normal start and stop, opening it twice, a busy port, a missing installation, and closing the window with the X. There is no automated test for it.
+- The project is now called Cherryproof. It was TalentMatch first, and then Symbolon for a day. The settings, the Docker names and the sign-in cookie were renamed too, so everyone has to sign in once more. Settings that start with `SYMBOLON_` must be renamed to `CHERRYPROOF_` in `.env`.
 - A new design for every page: white sheets on a soft green ground, a deep green side panel, the ranking on the left and the chosen person's evidence on the right. Looked at in a browser at laptop, tablet and phone width with invented people. Lighthouse gave the Matches page 100 for accessibility.
 - A picture of where everyone stands between 0 and 100% for a job, on the Matches page and on the dashboard. The dashboard starts with the open jobs and how many people still wait for a decision.
 - Dark mode: Light, Dark or Same as my device, in the side panel and under Settings. The choice is remembered in that browser, and new visitors get what their device uses. All pages were checked in a browser at laptop and phone width, with text contrast of at least 4.5 to 1. Lighthouse gave the settings page in dark 100 for accessibility.
 - Shortlist, Maybe and No for each candidate of a job, with tabs and search on the Matches page (migration 0005). Decisions never change a score.
 - Faster reviewing: Previous and Next beside the chosen person, also after a decision took them off the list. The Jobs page shows how many people of each job wait for a decision, with a button that starts there.
 - Calmer pages: a resume line that proves several details is shown once in a profile, lists keep their shape while they load, and large screens are used up to 1792 pixels of content.
-- New sign-in and create-account pages on one screen: every field is a token broken in two, and its halves slide together once it is filled in. The password can be shown while typing. Looked at in a browser from 320 to 1920 pixels wide, in light, dark and high contrast, with empty, filled, refused and incomplete forms. The logo no longer has a flat left edge.
+- New sign-in and create-account pages on one screen: every field is broken in two, and its halves slide together once it is filled in. The password can be shown while typing. Looked at in a browser from 320 to 1920 pixels wide, in light, dark and high contrast, with empty, filled, refused and incomplete forms.
+- A new logo for the new name: one cherry whose stem and leaf are a check mark. Picked, and proven.
 - 924 automated tests in the project: 287 backend, 123 frontend and 514 NLP.
 
 ## Outstanding
@@ -176,7 +177,7 @@ Last updated: 2026-12-24
 - Descriptions written as paragraphs without headings give less certain results than ones with a requirements section.
 - The rules for personal characteristics cannot catch every wording, so the recruiter should still read the requirements.
 - Editing the wording of a responsibility removes the quoted sentence it came from.
-- Only skills in the built-in dictionary (`nlp/symbolon_nlp/data/skills.json`) are found automatically. Others can be added by hand.
+- Only skills in the built-in dictionary (`nlp/cherryproof_nlp/data/skills.json`) are found automatically. Others can be added by hand.
 - "R", "C" and "Go" are only recognised inside a skills list, because they are also ordinary letters and words.
 - With dates such as "Summer 2023" only the year is used, so the length of that job stays unknown.
 - Resumes that were already read keep the details found then. To use the improved rules, delete the candidate and upload the resume again.
@@ -185,7 +186,7 @@ Last updated: 2026-12-24
 - A "Check this" mark stays until the value is changed. There is no way to confirm that a value is already right.
 - The background worker assumes one API process. Running several needs a different way to recover interrupted files.
 - Download managers such as Internet Download Manager take over PDF downloads in the browser. The app detects this and says so.
-- `uvicorn --reload` can stop at "Reloading..." on Windows. This also happens with an empty app, so it is not caused by Symbolon.
+- `uvicorn --reload` can stop at "Reloading..." on Windows. This also happens with an empty app, so it is not caused by Cherryproof.
 - NLP tests are slow the first time after installation because large libraries load from disk.
 
 ## Known bugs

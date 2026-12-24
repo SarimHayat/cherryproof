@@ -2,10 +2,10 @@ import uuid
 from pathlib import Path as FilePath
 from typing import Annotated
 
+from cherryproof_nlp.parsing import DocumentError
 from fastapi import APIRouter, File, HTTPException, Path, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse, Response
 from sqlalchemy import func, select
-from symbolon_nlp.parsing import DocumentError
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import get_settings

@@ -1,5 +1,5 @@
 import pytest
-from symbolon_nlp.questions import INTENTS, search_form, understand
+from cherryproof_nlp.questions import INTENTS, search_form, understand
 
 JOBS = {"j1": "Data Analyst", "j2": "Senior Staff Nurse", "j3": "Python Developer"}
 PEOPLE = {

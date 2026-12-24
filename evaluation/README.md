@@ -1,4 +1,4 @@
-# How Symbolon is evaluated
+# How Cherryproof is evaluated
 
 This folder holds a small benchmark, the rules for measuring with it, and the results.
 
@@ -81,7 +81,7 @@ uv run python evaluation/public.py --group final-1    # final group, totals only
 Original files from real people test what the public resumes cannot: real layouts, names and contact details. The resumes stay on your own computer.
 
 1. Collect PDF or Word files from people who clearly agreed. 5 to 10 with different layouts already show problems with layouts. For percentages, use 20 to 30. Put them in `private/resumes/`. Git ignores the whole `private/` folder.
-2. Enter the correct details of each one. Do this before uploading them to Symbolon, so its answers do not influence yours:
+2. Enter the correct details of each one. Do this before uploading them to Cherryproof, so its answers do not influence yours:
 
    ```
    uv run python evaluation/real.py

@@ -14,7 +14,7 @@ export function JobLoader({ children }: { children: (job: Job) => ReactNode }) {
     if (job.error instanceof ApiError && [404, 422].includes(job.error.status)) {
       return (
         <div className="space-y-4">
-          <title>Job not found | Symbolon</title>
+          <title>Job not found | Cherryproof</title>
           <h1 className="text-2xl font-semibold tracking-tight">Job not found</h1>
           <p className="text-muted">This job may have been deleted.</p>
           <ButtonLink to="/jobs" variant="outline">

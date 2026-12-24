@@ -34,7 +34,7 @@ export function RegisterPage() {
 
   return (
     <>
-      <title>Create an account | Symbolon</title>
+      <title>Create an account | Cherryproof</title>
       <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Create an account</h1>
       <p className="mt-3 text-lg font-semibold text-balance sm:text-xl">
         See why a candidate fits, not just a score

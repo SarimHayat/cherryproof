@@ -1,8 +1,8 @@
 import pytest
 from app.models import Candidate, CandidateSkill, Education, Resume, Skill, WorkExperience
 from app.schemas.dates import precision_of, to_date, to_partial
+from cherryproof_nlp import samples
 from sqlalchemy import func, select
-from symbolon_nlp import samples
 
 from .helpers import add_candidate
 

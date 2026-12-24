@@ -4,8 +4,8 @@
 	admin off
 }
 
-{$SYMBOLON_SITE::80} {
-	root * {$SYMBOLON_PAGES:/srv}
+{$CHERRYPROOF_SITE::80} {
+	root * {$CHERRYPROOF_PAGES:/srv}
 	encode zstd gzip
 
 	header {
@@ -25,7 +25,7 @@
 			max_size 211MiB
 		}
 		# Replaces any X-Forwarded-For sent by the visitor, so nobody can pretend to be elsewhere.
-		reverse_proxy {$SYMBOLON_API:api:8000}
+		reverse_proxy {$CHERRYPROOF_API:api:8000}
 	}
 
 	handle /assets/* {

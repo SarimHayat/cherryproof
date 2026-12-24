@@ -7,8 +7,8 @@ import pytest
 from app.models import Application, MatchResult, WorkExperience
 from app.services import candidates
 from app.services.analytics import _trend
+from cherryproof_nlp import samples
 from sqlalchemy import select
-from symbolon_nlp import samples
 
 from .helpers import add_candidate, open_job, run, sign_in
 

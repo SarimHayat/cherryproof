@@ -10,10 +10,10 @@ import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
+from cherryproof_nlp.matching.skills import standard_name
+from cherryproof_nlp.questions import Question, search_form, understand
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
-from symbolon_nlp.matching.skills import standard_name
-from symbolon_nlp.questions import Question, search_form, understand
 
 from app.models import Candidate, ComponentName, Job, MatchResult, WorkExperience
 from app.schemas.assistant import (

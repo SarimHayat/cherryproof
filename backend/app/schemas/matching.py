@@ -1,12 +1,12 @@
 import uuid
 from datetime import datetime
 
+from cherryproof_nlp.matching.engine import ConfidenceReason
+from cherryproof_nlp.matching.experience import ExperienceDetail
+from cherryproof_nlp.matching.semantic import SemanticDetail
+from cherryproof_nlp.matching.skills import SkillsDetail
+from cherryproof_nlp.matching.tfidf import TfidfDetail
 from pydantic import BaseModel, Field, model_validator
-from symbolon_nlp.matching.engine import ConfidenceReason
-from symbolon_nlp.matching.experience import ExperienceDetail
-from symbolon_nlp.matching.semantic import SemanticDetail
-from symbolon_nlp.matching.skills import SkillsDetail
-from symbolon_nlp.matching.tfidf import TfidfDetail
 
 from app.models import ComponentName, Confidence, Decision, JobStatus
 

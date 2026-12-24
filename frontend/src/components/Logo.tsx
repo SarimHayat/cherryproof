@@ -1,15 +1,18 @@
-/** A symbolon was a token broken in two. The halves fitting together proved a match. */
+/** One cherry whose stem and leaf are a check mark: picked, and proven. */
 export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
-      <svg aria-hidden viewBox="-3.2 -.2 35.6 32.6" className="size-7">
+    <span className="flex items-center gap-2 text-xl font-bold tracking-tight">
+      <svg aria-hidden viewBox="16 4 212 252" className="h-8">
         <path
-          d="M17 .03A16 16 0 1 0 12 31.5L18 20l-7-9Z"
+          d="M118.44 157.67 65.6 104.83A80 80 0 1 0 148 98.56Z"
           className={onDark ? "fill-on-deep" : "fill-action"}
         />
-        <path d="M20.5 .65A16 16 0 0 1 15.5 32L21.5 20l-7-9Z" className="fill-spark" />
+        <path
+          d="M115.7 140.79 62.86 87.95 81.95 68.86 108.3 95.21C118.73 76.37 155.16 33.35 199.53 14.17L208.47 33.83C164.84 54.65 141.27 87.63 115.7 140.79Z"
+          className="fill-spark"
+        />
       </svg>
-      Symbolon
+      Cherryproof
     </span>
   );
 }

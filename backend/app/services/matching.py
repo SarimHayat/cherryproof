@@ -1,6 +1,6 @@
 """Scores candidates against a job, and reads the results.
 
-The calculation itself is in symbolon_nlp.matching. This module loads what it needs, remembers
+The calculation itself is in cherryproof_nlp.matching. This module loads what it needs, remembers
 language model vectors, and keeps track of which scores are out of date.
 """
 
@@ -11,10 +11,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 import numpy as np
-from sqlalchemy import ColumnElement, and_, delete, exists, func, or_, select, update
-from sqlalchemy.orm import Session, joinedload, selectinload
-from symbolon_nlp import extraction as nlp
-from symbolon_nlp.matching import (
+from cherryproof_nlp import extraction as nlp
+from cherryproof_nlp.matching import (
     ENGINE_VERSION,
     MODEL_NAME,
     MODEL_REVISION,
@@ -26,6 +24,8 @@ from symbolon_nlp.matching import (
     match,
     resume_texts,
 )
+from sqlalchemy import ColumnElement, and_, delete, exists, func, or_, select, update
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models import (
     Application,

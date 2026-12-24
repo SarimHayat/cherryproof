@@ -7,11 +7,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from cherryproof_nlp.extraction import DateRange, ResumeProfile
+from cherryproof_nlp.parsing import DocumentError, ParsedDocument, detect_kind
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from symbolon_nlp.extraction import DateRange, ResumeProfile
-from symbolon_nlp.parsing import DocumentError, ParsedDocument, detect_kind
 
 from app.core.config import get_settings
 from app.models import (

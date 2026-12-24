@@ -17,7 +17,7 @@ export function ResumePage() {
     if (resume.error instanceof ApiError && [404, 422].includes(resume.error.status)) {
       return (
         <div className="space-y-4">
-          <title>Resume not found | Symbolon</title>
+          <title>Resume not found | Cherryproof</title>
           <h1 className="text-3xl font-bold tracking-tight">Resume not found</h1>
           <p className="text-muted">This resume may have been deleted.</p>
           <ButtonLink to="/resumes" variant="outline">
@@ -35,7 +35,7 @@ function Preview({ resume }: { resume: ResumeDetail }) {
   const isPdf = resume.content_type === "application/pdf";
   return (
     <>
-      <title>{`${resume.original_filename} | Symbolon`}</title>
+      <title>{`${resume.original_filename} | Cherryproof`}</title>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="min-w-0 text-3xl font-bold tracking-tight wrap-anywhere">
           {resume.original_filename}

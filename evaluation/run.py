@@ -12,7 +12,7 @@ from pathlib import Path
 
 import charts
 import report
-from symbolon_nlp.evaluation.benchmark import (
+from cherryproof_nlp.evaluation.benchmark import (
     Benchmark,
     Pair,
     Reading,
@@ -22,9 +22,9 @@ from symbolon_nlp.evaluation.benchmark import (
     read_labels,
     score_everything,
 )
-from symbolon_nlp.evaluation.metrics import MEASURES, mean_with_interval, weighted_kappa
-from symbolon_nlp.evaluation.reading import SkillTally, Tally
-from symbolon_nlp.matching import ENGINE_VERSION, SentenceModel
+from cherryproof_nlp.evaluation.metrics import MEASURES, mean_with_interval, weighted_kappa
+from cherryproof_nlp.evaluation.reading import SkillTally, Tally
+from cherryproof_nlp.matching import ENGINE_VERSION, SentenceModel
 
 HERE = Path(__file__).parent
 LOCAL = HERE.parent / ".local"

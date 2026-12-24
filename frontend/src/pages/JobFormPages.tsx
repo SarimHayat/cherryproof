@@ -21,7 +21,7 @@ export function NewJobPage() {
   const create = useCreateJob();
   return (
     <>
-      <title>Add a job | Symbolon</title>
+      <title>Add a job | Cherryproof</title>
       <h1 className="text-3xl font-bold tracking-tight">Add a job</h1>
       <JobFields
         initial={{ title: "", description: "" }}
@@ -44,7 +44,7 @@ function EditJob({ job }: { job: Job }) {
   const edit = useEditJob(job.id);
   return (
     <>
-      <title>{`Edit ${job.title} | Symbolon`}</title>
+      <title>{`Edit ${job.title} | Cherryproof`}</title>
       <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">Edit {job.title}</h1>
       <JobFields
         initial={job}

@@ -29,7 +29,7 @@ export function LoginPage() {
 
   return (
     <>
-      <title>Sign in | Symbolon</title>
+      <title>Sign in | Cherryproof</title>
       <div className="gap-x-6 sm:flex">
         <h1 className="w-(--name) shrink-0 text-5xl font-bold tracking-tight whitespace-nowrap sm:text-6xl">
           Sign in
@@ -64,7 +64,7 @@ export function LoginPage() {
         </PieceButton>
       </form>
       <p className="text-muted mt-7 sm:pl-[calc(var(--name)+1.5rem)]">
-        New to Symbolon?{" "}
+        New to Cherryproof?{" "}
         <Link to="/register" state={location.state} className="text-action font-semibold underline">
           Create an account
         </Link>

@@ -1,7 +1,7 @@
 """Write invented resumes and job descriptions to the "samples" folder, to try the app with."""
 
 from app.core.config import REPO_ROOT
-from symbolon_nlp.samples import SAMPLE_JOBS, SAMPLES
+from cherryproof_nlp.samples import SAMPLE_JOBS, SAMPLES
 
 folder = REPO_ROOT / "samples"
 folder.mkdir(exist_ok=True)

@@ -1,8 +1,8 @@
 import uuid
 from typing import Annotated
 
+from cherryproof_nlp.questions import Intent
 from pydantic import BaseModel, Field
-from symbolon_nlp.questions import Intent
 
 from app.schemas.text import line
 

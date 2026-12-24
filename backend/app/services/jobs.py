@@ -4,9 +4,9 @@ import uuid
 from collections.abc import Iterable
 from decimal import Decimal
 
+from cherryproof_nlp.extraction import JobProfile, analyze_job, canonical_skill, protected_lines
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session, selectinload
-from symbolon_nlp.extraction import JobProfile, analyze_job, canonical_skill, protected_lines
 
 from app.models import (
     Application,

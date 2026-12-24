@@ -13,8 +13,8 @@ import json
 from datetime import date
 from pathlib import Path
 
-from symbolon_nlp.evaluation.real_resumes import Measurement, RealResumes, measure
-from symbolon_nlp.matching import ENGINE_VERSION
+from cherryproof_nlp.evaluation.real_resumes import Measurement, RealResumes, measure
+from cherryproof_nlp.matching import ENGINE_VERSION
 
 HERE = Path(__file__).parent
 PRIVATE = HERE.parent / "private"

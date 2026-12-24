@@ -2,18 +2,18 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from symbolon_nlp import samples
-from symbolon_nlp.extraction import (
+from cherryproof_nlp import samples
+from cherryproof_nlp.extraction import (
     DateRange,
     canonical_skill,
     extract_profile,
     months_worked,
     role_months,
 )
-from symbolon_nlp.extraction.dates import RANGE, parse_range
-from symbolon_nlp.extraction.sections import split_sections
-from symbolon_nlp.extraction.skills import find_skills
-from symbolon_nlp.parsing import parse_document
+from cherryproof_nlp.extraction.dates import RANGE, parse_range
+from cherryproof_nlp.extraction.sections import split_sections
+from cherryproof_nlp.extraction.skills import find_skills
+from cherryproof_nlp.parsing import parse_document
 
 TODAY = date(2026, 12, 15)
 

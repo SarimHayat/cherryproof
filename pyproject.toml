@@ -1,11 +1,11 @@
 # Workspace root: one lock file and one virtual environment for both Python packages.
 [project]
-name = "symbolon-workspace"
+name = "cherryproof-workspace"
 version = "0.1.0"
-description = "Symbolon: explainable recruitment intelligence platform"
+description = "Cherryproof: explainable recruitment intelligence platform"
 requires-python = ">=3.13,<3.14"
 license = "AGPL-3.0-only"
-dependencies = ["symbolon-backend", "symbolon-nlp"]
+dependencies = ["cherryproof-backend", "cherryproof-nlp"]
 
 [dependency-groups]
 dev = ["pytest>=9.2,<10", "httpx>=0.28,<1", "ruff>=0.17,<0.18"]
@@ -18,8 +18,8 @@ package = false
 members = ["backend", "nlp"]
 
 [tool.uv.sources]
-symbolon-backend = { workspace = true }
-symbolon-nlp = { workspace = true }
+cherryproof-backend = { workspace = true }
+cherryproof-nlp = { workspace = true }
 torch = { index = "pytorch-cpu" }
 
 # The default PyTorch build bundles several GB of GPU libraries; this one does not.

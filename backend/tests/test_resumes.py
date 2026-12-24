@@ -5,8 +5,8 @@ from app.core.config import get_settings
 from app.models import AuditLog, Candidate, Resume, ResumeStatus
 from app.services import resumes
 from app.worker.reader import DocumentReader
+from cherryproof_nlp import samples
 from sqlalchemy import func, select
-from symbolon_nlp import samples
 
 from .helpers import add_candidate, process_all, sign_in, upload
 

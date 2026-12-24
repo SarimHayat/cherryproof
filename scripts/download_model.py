@@ -4,8 +4,8 @@ import tempfile
 from pathlib import Path
 
 from app.core.config import get_settings
+from cherryproof_nlp.matching import MODEL_NAME, MODEL_REVISION, SentenceModel
 from huggingface_hub import snapshot_download
-from symbolon_nlp.matching import MODEL_NAME, MODEL_REVISION, SentenceModel
 
 folder = get_settings().model_dir
 folder.parent.mkdir(parents=True, exist_ok=True)

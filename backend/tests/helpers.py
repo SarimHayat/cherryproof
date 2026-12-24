@@ -4,8 +4,8 @@ from pathlib import Path
 import numpy as np
 from app.services import resumes
 from app.worker.reader import read_document
+from cherryproof_nlp import samples
 from fastapi.testclient import TestClient
-from symbolon_nlp import samples
 
 NO_OCR = Path("no-tesseract-here")
 

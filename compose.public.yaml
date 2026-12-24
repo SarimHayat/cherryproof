@@ -3,7 +3,7 @@
 services:
   web:
     environment:
-      SYMBOLON_SITE: ${SYMBOLON_DOMAIN:?Set SYMBOLON_DOMAIN in .env, such as jobs.example.com}
+      CHERRYPROOF_SITE: ${CHERRYPROOF_DOMAIN:?Set CHERRYPROOF_DOMAIN in .env, such as jobs.example.com}
     ports: !override
       - "80:80"
       - "443:443"

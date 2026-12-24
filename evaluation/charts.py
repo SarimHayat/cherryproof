@@ -30,7 +30,7 @@ plt.rcParams.update(
         "ytick.color": INK,
         "figure.facecolor": SURFACE,
         "axes.facecolor": SURFACE,
-        "svg.hashsalt": "symbolon",  # the same results give the same file
+        "svg.hashsalt": "cherryproof",  # the same results give the same file
     }
 )
 

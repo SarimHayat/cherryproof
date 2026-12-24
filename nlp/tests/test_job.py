@@ -1,8 +1,8 @@
 import time
 
 import pytest
-from symbolon_nlp import samples
-from symbolon_nlp.extraction import analyze_job, protected_lines
+from cherryproof_nlp import samples
+from cherryproof_nlp.extraction import analyze_job, protected_lines
 
 
 def skills(text: str) -> dict[str, str]:

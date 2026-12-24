@@ -1,8 +1,8 @@
-# Symbolon
+# Cherryproof
 
-[![CI](https://github.com/SarimHayat/symbolon/actions/workflows/ci.yml/badge.svg)](https://github.com/SarimHayat/symbolon/actions/workflows/ci.yml)
+[![CI](https://github.com/SarimHayat/cherryproof/actions/workflows/ci.yml/badge.svg)](https://github.com/SarimHayat/cherryproof/actions/workflows/ci.yml)
 
-An explainable recruitment intelligence platform. Symbolon turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job, and why.
+An explainable recruitment intelligence platform. Cherryproof turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job, and why.
 
 ![Candidates ranked for a job, with the chosen person's resume lines and the buttons Shortlist, Maybe and No](docs/images/ranking.png)
 
@@ -14,7 +14,7 @@ An explainable recruitment intelligence platform. Symbolon turns resumes and job
 
 Recruiters read many resumes for each job. Keyword filters miss people who describe the same skill in other words, and many ranking tools give a number without a reason.
 
-Symbolon keeps the recruiter in charge. Every score is split into parts, and every part points to the line in the resume behind it. Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
+Cherryproof keeps the recruiter in charge. Every score is split into parts, and every part points to the line in the resume behind it. Scores describe relevance to a job description. They are not hiring recommendations, and the system never rejects a candidate.
 
 ## Key features
 
@@ -45,7 +45,7 @@ flowchart LR
     API --> DB[(PostgreSQL)]
     API --> Files[Private file storage]
     API --> Worker[Background worker]
-    API --> NLP[symbolon_nlp<br/>pure Python engine]
+    API --> NLP[cherryproof_nlp<br/>pure Python engine]
     Worker --> NLP
     Worker --> DB
     API -.->|question only, optional| Ollama[Ollama]
@@ -81,7 +81,7 @@ The engine knows nothing about the web app, so the app and the evaluation run ex
 
 This works on Windows, macOS and Linux:
 
-1. Copy `.env.example` to `.env`, and set `SYMBOLON_JWT_SECRET` and `SYMBOLON_DB_PASSWORD`. The [deployment guide](docs/deployment.md) shows how to make good values.
+1. Copy `.env.example` to `.env`, and set `CHERRYPROOF_JWT_SECRET` and `CHERRYPROOF_DB_PASSWORD`. The [deployment guide](docs/deployment.md) shows how to make good values.
 2. Run `docker compose up --build --wait`, then open <http://localhost:8080>.
 
 The same guide covers public servers, updates and backups.
@@ -108,11 +108,11 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
    uv run python -c "import secrets; print(secrets.token_urlsafe(48))"
    ```
 
-   Paste the printed value after `SYMBOLON_JWT_SECRET=` in `.env`.
+   Paste the printed value after `CHERRYPROOF_JWT_SECRET=` in `.env`.
 
 3. Download the PostgreSQL 18 Windows x64 **zip archive** from [EDB](https://www.enterprisedb.com/download-postgresql-binaries), and extract its `pgsql` folder to `.local\pgsql`.
 
-4. Download the English language file for OCR (4 MB). It lets Symbolon read scanned resumes. The Tesseract OCR engine itself is already inside PyMuPDF, so there is no separate installer:
+4. Download the English language file for OCR (4 MB). It lets Cherryproof read scanned resumes. The Tesseract OCR engine itself is already inside PyMuPDF, so there is no separate installer:
 
    ```powershell
    New-Item -ItemType Directory -Force .local\tessdata | Out-Null
@@ -127,7 +127,7 @@ You need [Python 3.13](https://www.python.org/downloads/), [uv](https://docs.ast
    uv run python scripts/download_model.py
    ```
 
-The installation is now complete. Double-click **`Start Symbolon.bat`** in the project folder. It starts the database, updates the tables, starts the API and the user interface, and opens <http://localhost:5173> in your browser. Keep its window open while you use the app, and press Q in it to stop everything. If you close the window with the X instead, the database keeps running, which does no harm. If something fails, the window says why, and the details are in `.local\logs`.
+The installation is now complete. Double-click **`Start Cherryproof.bat`** in the project folder. It starts the database, updates the tables, starts the API and the user interface, and opens <http://localhost:5173> in your browser. Keep its window open while you use the app, and press Q in it to stop everything. If you close the window with the X instead, the database keeps running, which does no harm. If something fails, the window says why, and the details are in `.local\logs`.
 
 #### Starting the parts by hand
 
@@ -172,25 +172,25 @@ Upload the resumes on the Resumes page. For a job, open its `.txt` file, copy th
 
 | Variable | Purpose |
 |---|---|
-| `SYMBOLON_ENVIRONMENT` | `development`, `test` or `production` |
-| `SYMBOLON_DATABASE_URL` | Database used by the app |
-| `SYMBOLON_TEST_DATABASE_URL` | Database the tests erase. Its name must end in `_test` |
-| `SYMBOLON_JWT_SECRET` | Signs access tokens. Required, at least 32 characters |
-| `SYMBOLON_ACCESS_TOKEN_MINUTES` | Access token lifetime. Default 15 |
-| `SYMBOLON_SESSION_DAYS` | Days until a user must sign in again. Default 7 |
-| `SYMBOLON_ALLOW_REGISTRATION` | Set to `false` to stop new accounts. Default `true` |
-| `SYMBOLON_STORAGE_DIR` | Where uploaded files are kept. Default `storage`, which Git ignores |
-| `SYMBOLON_TESSDATA_DIR` | Folder with the OCR language file. Default `.local/tessdata` |
-| `SYMBOLON_MODEL_DIR` | Folder with the language model. Default `.local/models/all-MiniLM-L6-v2` |
-| `SYMBOLON_OLLAMA_MODEL` | Optional. A model in Ollama that helps the assistant to understand questions. Off by default |
-| `SYMBOLON_OLLAMA_URL` | Address of Ollama. Default `http://127.0.0.1:11434` |
-| `SYMBOLON_MAX_UPLOAD_MB` | Largest accepted resume. Default 10 |
-| `SYMBOLON_MAX_FILES_PER_UPLOAD` | Most resumes in one upload. Default 20 |
-| `SYMBOLON_MAX_STORAGE_MB_PER_ACCOUNT` | Room for one account's resumes. Default 2000 |
-| `SYMBOLON_PARSE_TIMEOUT_SECONDS` | Time allowed to read one resume. Default 120 |
-| `SYMBOLON_DB_PASSWORD` | Docker only. Password of the database |
-| `SYMBOLON_PORT` | Docker only. Port on your computer. Default 8080 |
-| `SYMBOLON_DOMAIN` | Docker only. Your domain name, on a public server |
+| `CHERRYPROOF_ENVIRONMENT` | `development`, `test` or `production` |
+| `CHERRYPROOF_DATABASE_URL` | Database used by the app |
+| `CHERRYPROOF_TEST_DATABASE_URL` | Database the tests erase. Its name must end in `_test` |
+| `CHERRYPROOF_JWT_SECRET` | Signs access tokens. Required, at least 32 characters |
+| `CHERRYPROOF_ACCESS_TOKEN_MINUTES` | Access token lifetime. Default 15 |
+| `CHERRYPROOF_SESSION_DAYS` | Days until a user must sign in again. Default 7 |
+| `CHERRYPROOF_ALLOW_REGISTRATION` | Set to `false` to stop new accounts. Default `true` |
+| `CHERRYPROOF_STORAGE_DIR` | Where uploaded files are kept. Default `storage`, which Git ignores |
+| `CHERRYPROOF_TESSDATA_DIR` | Folder with the OCR language file. Default `.local/tessdata` |
+| `CHERRYPROOF_MODEL_DIR` | Folder with the language model. Default `.local/models/all-MiniLM-L6-v2` |
+| `CHERRYPROOF_OLLAMA_MODEL` | Optional. A model in Ollama that helps the assistant to understand questions. Off by default |
+| `CHERRYPROOF_OLLAMA_URL` | Address of Ollama. Default `http://127.0.0.1:11434` |
+| `CHERRYPROOF_MAX_UPLOAD_MB` | Largest accepted resume. Default 10 |
+| `CHERRYPROOF_MAX_FILES_PER_UPLOAD` | Most resumes in one upload. Default 20 |
+| `CHERRYPROOF_MAX_STORAGE_MB_PER_ACCOUNT` | Room for one account's resumes. Default 2000 |
+| `CHERRYPROOF_PARSE_TIMEOUT_SECONDS` | Time allowed to read one resume. Default 120 |
+| `CHERRYPROOF_DB_PASSWORD` | Docker only. Password of the database |
+| `CHERRYPROOF_PORT` | Docker only. Port on your computer. Default 8080 |
+| `CHERRYPROOF_DOMAIN` | Docker only. Your domain name, on a public server |
 
 ## API
 
@@ -325,4 +325,4 @@ npm --prefix frontend run api:types
 
 [AGPL-3.0](LICENSE), chosen because the PDF library PyMuPDF uses the same license.
 
-The TF-IDF word list is based on the O*NET 31.1 Database (CC BY 4.0). See the [attribution](nlp/symbolon_nlp/data/README.md).
+The TF-IDF word list is based on the O*NET 31.1 Database (CC BY 4.0). See the [attribution](nlp/cherryproof_nlp/data/README.md).

@@ -56,7 +56,7 @@ function Editor({ job }: { job: Job }) {
 
   return (
     <>
-      <title>{`Requirements for ${job.title} | Symbolon`}</title>
+      <title>{`Requirements for ${job.title} | Cherryproof`}</title>
       <h1 className="text-3xl font-bold tracking-tight wrap-anywhere">
         Requirements for {job.title}
       </h1>

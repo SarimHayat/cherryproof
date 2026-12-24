@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Symbolon API",
+    "title": "Cherryproof API",
     "description": "Scores describe relevance to a job description. They are not hiring recommendations.",
     "version": "0.1.0"
   },

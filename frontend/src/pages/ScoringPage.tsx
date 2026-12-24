@@ -29,7 +29,7 @@ export function ScoringPage() {
   const settings = useScoring();
   return (
     <>
-      <title>Scoring weights | Symbolon</title>
+      <title>Scoring weights | Cherryproof</title>
       <h1 className="text-3xl font-bold tracking-tight">Scoring weights</h1>
       <p className="text-muted max-w-2xl">
         Decide how much each part counts in every score. The defaults are a starting point. They

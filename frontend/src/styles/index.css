@@ -7,7 +7,7 @@
   (canvas), next to a deep green side panel. Colours that carry meaning:
     action (green)     = something to press, what is chosen, and how far a bar is filled
     found              = the resume shows it, or something went well
-    spark (marigold)   = maybe, and the second half of the logo
+    spark (marigold)   = maybe, and the check mark in the logo
   Most have two values: the first for light, the second for dark. A colour written straight into
   a component would stay the same in the dark, so components only use the names below.
 */

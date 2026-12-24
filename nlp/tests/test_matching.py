@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from symbolon_nlp import samples
-from symbolon_nlp.extraction import (
+from cherryproof_nlp import samples
+from cherryproof_nlp.extraction import (
     DateRange,
     Education,
     Found,
@@ -20,7 +20,7 @@ from symbolon_nlp.extraction import (
     analyze_job,
     extract_profile,
 )
-from symbolon_nlp.matching import (
+from cherryproof_nlp.matching import (
     ModelMissingError,
     NothingToMatchError,
     SentenceModel,
@@ -29,13 +29,13 @@ from symbolon_nlp.matching import (
     match,
     resume_texts,
 )
-from symbolon_nlp.matching.engine import combine
-from symbolon_nlp.matching.experience import compare_experience
-from symbolon_nlp.matching.semantic import compare_meaning
-from symbolon_nlp.matching.skills import compare_skills
-from symbolon_nlp.matching.texts import job_chunks, resume_chunks
-from symbolon_nlp.matching.tfidf import compare_words, rarity
-from symbolon_nlp.parsing import parse_document
+from cherryproof_nlp.matching.engine import combine
+from cherryproof_nlp.matching.experience import compare_experience
+from cherryproof_nlp.matching.semantic import compare_meaning
+from cherryproof_nlp.matching.skills import compare_skills
+from cherryproof_nlp.matching.texts import job_chunks, resume_chunks
+from cherryproof_nlp.matching.tfidf import compare_words, rarity
+from cherryproof_nlp.parsing import parse_document
 
 TODAY = date(2026, 1, 15)
 MODEL = SentenceModel(Path(__file__).parents[2] / ".local" / "models" / "all-MiniLM-L6-v2")

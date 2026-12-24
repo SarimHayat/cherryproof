@@ -8,13 +8,13 @@ from app.core.rate_limit import RateLimiter
 from app.core.security import create_access_token, hash_token
 from app.models import AuditLog, RefreshToken, Skill, User
 from app.models.base import Base
+from cherryproof_nlp import samples
 from sqlalchemy import func, select
-from symbolon_nlp import samples
 
 from .helpers import add_candidate, open_job, run, sign_in, upload
 
 EMAIL, PASSWORD = "ana@example.com", "correct horse battery"
-COOKIE = "symbolon_session"
+COOKIE = "cherryproof_session"
 
 
 def register(client, email=EMAIL, password=PASSWORD, full_name="Ana Silva"):
