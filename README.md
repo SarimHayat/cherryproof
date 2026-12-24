@@ -4,6 +4,8 @@
 
 An explainable recruitment intelligence platform. Cherryproof turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job, and why.
 
+Made by [Sarim Hayat](https://github.com/SarimHayat).
+
 ![Candidates ranked for a job, with the chosen person's resume lines and the buttons Shortlist, Maybe and No](docs/images/ranking.png)
 
 *All people and companies in the pictures are invented.*
@@ -340,6 +342,6 @@ npm --prefix frontend run api:types
 
 ## License
 
-[AGPL-3.0](LICENSE), chosen because the PDF library PyMuPDF uses the same license.
+Copyright © 2026 Sarim Hayat. [AGPL-3.0](LICENSE), chosen because the PDF library PyMuPDF uses the same license.
 
 The TF-IDF word list is based on the O*NET 31.1 Database (CC BY 4.0). See the [attribution](nlp/cherryproof_nlp/data/README.md).

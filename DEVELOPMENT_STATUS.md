@@ -11,7 +11,7 @@ Last updated: 2026-12-24
 | 5. Matching engine | Built; CI passed on 2026-12-23 |
 | 6. Candidate management | Built; CI passed on 2026-12-23 |
 | 7. Dashboard and analytics | Built; CI passed on 2026-12-23 |
-| 8. AI assistant | Built; CI passed on 2026-12-23 |
+| 8. Assistant | Built; CI passed on 2026-12-23 |
 | 9. Evaluation and security review | Built; CI passed on 2026-12-23. The ranking results are missing: they wait for 200 labels by hand |
 | 10. Docker, deployment and documentation | Built; CI passed on 2026-12-23 |
 
