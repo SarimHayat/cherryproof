@@ -12,7 +12,7 @@ Made by [Sarim Hayat](https://github.com/SarimHayat).
 
 *All people and companies in the pictures are invented.*
 
-> **Status:** every feature below works. One thing is still missing: a measurement of how well candidates are ranked, because it needs 200 judgements by hand. See [Evaluation results](#evaluation-results).
+> **Status:** every feature below works. The ranking was measured against 200 pairs of a job and a resume, judged by hand. See [Evaluation results](#evaluation-results).
 
 ## The problem
 
