@@ -152,6 +152,26 @@ def test_details_the_model_is_unsure_about_have_to_be_checked():
     assert (sure.education[0].confidence, unsure.education[0].confidence) == ("medium", "low")
 
 
+@pytest.mark.parametrize(
+    ("line", "certainty", "expected"),
+    [
+        # Unsure: the rules cut the line in two.
+        ("Data Analyst, Contoso Support", 0.7, ("Data Analyst", "Contoso Support")),
+        ("Contoso Support - Data Analyst", 0.7, ("Data Analyst", "Contoso Support")),
+        # Sure: this is one long title, and nobody knows the employer.
+        ("Director, Media Strategy", 1.0, ("Director, Media Strategy", None)),
+        # What follows an "@" is always an employer.
+        ("Accountant @ Corvid Analytics", 0.98, ("Accountant", "Corvid Analytics")),
+    ],
+)
+def test_the_same_words_are_never_both_title_and_employer(line, certainty, expected):
+    text = f"Experience\n\n{line}\nAug 2025 - Present\n• Wrote reports\n"
+    [job] = extract_profile(text, tagger=Marks(certainty, title=[line])).jobs
+    assert (job.title, job.company) == expected
+    assert line in job.evidence
+    assert (job.confidence == "low") == (certainty < 0.9)
+
+
 def test_marked_degrees_are_used_with_their_dates_and_evidence():
     tagger = Marks(degree=["Licence of Beekeeping"], school=["The Hive"])
     (entry,) = extract_profile(RESUME, tagger=tagger).education

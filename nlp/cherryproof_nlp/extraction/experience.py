@@ -89,6 +89,8 @@ def _with_tags(job: Job, piece: Piece, spans: list[Span]) -> Job:
     if not best:
         return job
     found = {field: value(piece.text, span)[:255] or None for field, span in best.items()}
+    if "title" in best and "company" not in best:
+        found |= _untangled(job, found["title"], best["title"].certainty)
     # The evidence has to show what was marked, also when that is just outside the header.
     start = min(piece.start, *(span.start for span in best.values()))
     end = max(piece.end, *(span.end for span in best.values()))
@@ -101,6 +103,22 @@ def _with_tags(job: Job, piece: Piece, spans: list[Span]) -> Job:
     if job.dates and "title" in best and all(span.certainty >= SURE for span in best.values()):
         confidence = "high" if job.company and job.dates.precision == "month" else "medium"
     return replace(job, confidence=confidence)
+
+
+def _untangled(job: Job, title: str | None, certainty: float) -> dict[str, str | None]:
+    """Decide when a tagger marked a whole line as the title and the rules cut that line in two.
+
+    "Data Analyst, Contoso Support" and "Director, Media Strategy" look the same. The same words
+    are never both the title and the employer, so one of the two readings has to go.
+    """
+    if not (title and job.title and job.company):
+        return {}
+    between = title.replace(job.title, "", 1).replace(job.company, "", 1)
+    if title == job.title or not re.fullmatch(r"[\s,@|–—-]*", between):
+        return {}
+    if certainty < SURE or "@" in between:
+        return {"title": job.title}
+    return {"company": None}
 
 
 def _inside(piece: Piece, span: Span) -> bool:
