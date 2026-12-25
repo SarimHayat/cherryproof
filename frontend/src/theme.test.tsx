@@ -21,25 +21,20 @@ async function openSettings() {
   const { user } = open("/settings");
   await screen.findByRole("heading", { name: "Appearance" });
   const inPage = within(screen.getByRole("main"));
-  await user.click(screen.getByRole("button", { name: "Your account" }));
-  const inMenu = within(screen.getByRole("banner"));
-  return { user, inPage, inMenu };
+  const inBar = within(screen.getByRole("banner"));
+  return { user, inPage, inBar };
 }
 
 it("follows the device until someone chooses, and can go back to that", async () => {
-  const { user, inPage, inMenu } = await openSettings();
+  const { user, inPage } = await openSettings();
   expect(inPage.getByRole("radio", { name: "Same as my device" })).toBeChecked();
   expect(root).not.toHaveAttribute("data-theme");
 
   await user.click(inPage.getByRole("radio", { name: "Dark" }));
   expect(root).toHaveAttribute("data-theme", "dark");
   expect(localStorage.getItem("theme")).toBe("dark");
-  // The click on the page closed the account menu.
-  expect(inMenu.queryByRole("radio")).not.toBeInTheDocument();
-  await user.click(inMenu.getByRole("button", { name: "Your account" }));
-  expect(inMenu.getByRole("radio", { name: "Dark" })).toBeChecked();
 
-  await user.click(inMenu.getByRole("radio", { name: "Light" }));
+  await user.click(inPage.getByRole("radio", { name: "Light" }));
   expect(root).toHaveAttribute("data-theme", "light");
   expect(inPage.getByRole("radio", { name: "Light" })).toBeChecked();
 
@@ -48,13 +43,30 @@ it("follows the device until someone chooses, and can go back to that", async ()
   expect(localStorage.getItem("theme")).toBeNull();
 });
 
-it("switches between light and dark with the button in the menu", async () => {
-  const { user, inMenu } = await openSettings();
-  await user.click(inMenu.getByRole("button", { name: "Switch to dark" }));
+// The button next to the search, and the row that a phone shows in the opened menu.
+it.each([0, 1])("switches between light and dark along the top (%i)", async (place) => {
+  const { user, inPage, inBar } = await openSettings();
+  await user.click(inBar.getAllByRole("button", { name: "Switch to dark" })[place]!);
   expect(root).toHaveAttribute("data-theme", "dark");
-  await user.click(inMenu.getByRole("button", { name: "Switch to light" }));
+  expect(inPage.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await user.click(inBar.getAllByRole("button", { name: "Switch to light" })[place]!);
   expect(root).toHaveAttribute("data-theme", "light");
   expect(localStorage.getItem("theme")).toBe("light");
+});
+
+it("has the settings in the account menu, and nothing about light or dark there", async () => {
+  fakeApi({ "POST /auth/refresh": () => session() });
+  const { user } = open("/settings/scoring");
+  const account = await screen.findByRole("button", { name: "Your account" });
+  const inBar = within(screen.getByRole("banner"));
+  expect(inBar.queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
+
+  await user.click(account);
+  expect(inBar.queryByRole("radio")).not.toBeInTheDocument();
+  await user.click(inBar.getByRole("link", { name: "Settings" }));
+  expect(await screen.findByRole("heading", { name: "Appearance" })).toBeVisible();
+  // Going there closed the menu.
+  expect(inBar.queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
 });
 
 it("follows a choice made in another tab", async () => {

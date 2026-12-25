@@ -8,7 +8,6 @@ import { Announcer } from "./Announcer";
 import { Avatar } from "./Avatar";
 import { Button } from "./Button";
 import { Logo } from "./Logo";
-import { ThemeChoice } from "./ThemeChoice";
 
 const pages = [
   { to: "/", label: "Dashboard" },
@@ -38,19 +37,19 @@ export function AppShell() {
   return (
     <div className="min-h-dvh lg:px-5 lg:pt-5 lg:pb-11 compact:px-3 compact:pt-2 compact:pb-[1.1rem]">
       <div className="window mx-auto flex min-h-dvh max-w-[108rem] flex-col lg:min-h-[calc(100dvh-4rem)] compact:min-h-[calc(100dvh-1.6rem)] fill:has-data-fill:h-[calc(100dvh-1.6rem)]">
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:flex-nowrap lg:justify-between lg:px-8 lg:pt-6 lg:pb-2 compact:pt-2.5 compact:pb-0">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-3 max-[24rem]:gap-x-2 px-4 py-3 sm:px-6 lg:flex-nowrap lg:justify-between lg:px-8 lg:pt-6 lg:pb-2 compact:pt-2.5 compact:pb-0">
           <Link to="/" aria-label="Cherryproof" className="mr-auto rounded-lg lg:mr-0 xl:min-w-58">
             <Logo />
           </Link>
           <Button
             variant="quiet"
-            className="bg-panel lg:hidden"
+            className="bg-panel max-[24rem]:px-3 lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="menu"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
-            Menu
+            <span className="max-[24rem]:sr-only">Menu</span>
           </Button>
           <nav
             id="menu"
@@ -68,6 +67,7 @@ export function AppShell() {
                 {page.label}
               </Link>
             ))}
+            <ThemeButton inMenu />
           </nav>
           <div className="flex items-center gap-2 lg:justify-end xl:min-w-58">
             <Link
@@ -80,9 +80,6 @@ export function AppShell() {
               <Search aria-hidden className="size-5" />
             </Link>
             <ThemeButton />
-            <NavLink to="/settings" aria-label="Settings" title="Settings" className={`${round} max-sm:hidden`}>
-              <Settings aria-hidden className="size-5" />
-            </NavLink>
             <Account onFailure={setFailure} />
           </div>
         </header>
@@ -97,24 +94,33 @@ export function AppShell() {
   );
 }
 
-/** Light or dark in one press. A phone has it in the account menu, as does "Same as my device". */
-function ThemeButton() {
+/**
+ * Light or dark in one press. "Same as my device" is in the settings.
+ * The top of a phone has no room for it, so there it is the last row of the opened menu.
+ */
+function ThemeButton({ inMenu = false }: { inMenu?: boolean }) {
   const dark = useIsDark();
   const label = dark ? "Switch to light" : "Switch to dark";
+  const Icon = dark ? Sun : Moon;
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={inMenu ? undefined : label}
+      title={inMenu ? undefined : label}
       onClick={() => chooseTheme(dark ? "light" : "dark")}
-      className={`${round} max-sm:hidden`}
+      className={
+        inMenu
+          ? "hover:bg-raised flex min-h-11 items-center gap-3 rounded-full px-4 transition-colors sm:hidden"
+          : `${round} max-sm:hidden`
+      }
     >
-      {dark ? <Sun aria-hidden className="size-5" /> : <Moon aria-hidden className="size-5" />}
+      <Icon aria-hidden className="size-5" />
+      {inMenu && label}
     </button>
   );
 }
 
-/** Who is signed in, light or dark, and the way out. */
+/** Who is signed in, the settings, and the way out. */
 function Account({ onFailure }: { onFailure: (message?: string) => void }) {
   const { state, signOut } = useSession();
   const [open, setOpen] = useState(false);
@@ -153,16 +159,15 @@ function Account({ onFailure }: { onFailure: (message?: string) => void }) {
         <p className="font-semibold wrap-anywhere">{name}</p>
         <p className="text-muted text-sm wrap-anywhere">{email}</p>
       </div>
-      <ThemeChoice compact />
       <div>
-        <Link
+        <NavLink
           to="/settings"
           onClick={() => setOpen(false)}
-          className="hover:bg-panel tap flex items-center gap-3 rounded-xl px-2.5 sm:hidden"
+          className="hover:bg-panel aria-[current=page]:bg-chosen aria-[current=page]:text-action tap flex items-center gap-3 rounded-xl px-2.5"
         >
           <Settings aria-hidden className="size-4.5" />
-          All settings
-        </Link>
+          Settings
+        </NavLink>
         <button
           type="button"
           disabled={busy}
