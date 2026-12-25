@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { TextArea } from "@/components/TextArea";
 import { TextField } from "@/components/TextField";
 import { type Job, useCreateJob, useEditJob } from "@/features/jobs/api";
@@ -73,7 +74,7 @@ function JobFields(props: JobFieldsProps) {
   const { register, handleSubmit, setError, formState } = useForm<JobForm>({
     defaultValues: { title: initial.title, description: initial.description },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
 
   const submit = handleSubmit(async (form) => {
     setFailure(undefined);
@@ -91,6 +92,7 @@ function JobFields(props: JobFieldsProps) {
 
   return (
     <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-6 p-5 sm:p-7">
+      <LeaveGuard unsaved={isDirty && !isSubmitting} />
       <TextField
         label="Job title"
         hint={titleHint}

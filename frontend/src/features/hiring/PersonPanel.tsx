@@ -1,7 +1,8 @@
 import { CalendarDays, FileText, MessageCircle, Phone } from "lucide-react";
-import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, type ReactNode, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
+import { announce } from "@/components/Announcer";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -123,7 +124,15 @@ function Progress({ jobId, person }: { jobId: string; person: HiringDetail }) {
   const { stage } = person;
   const place = COLUMNS.findIndex((column) => column === stage);
   const next = place >= 0 ? COLUMNS[place + 1] : stageBefore(person);
-  const move = (to: Stage) => change.mutate({ candidateId: person.candidate_id, stage: to });
+  const move = (to: Stage) =>
+    change.mutate(
+      { candidateId: person.candidate_id, stage: to },
+      { onSuccess: () => announce(`Moved to ${STAGES[to]}`) },
+    );
+  // The button names another stage at once, so the second half of a double click would move them on.
+  const press = (to: Stage) => (event: MouseEvent) => {
+    if (event.detail < 2 && !change.isPending) move(to);
+  };
   return (
     <section aria-label="Stage" className="space-y-3">
       <div aria-hidden className="grid grid-cols-5 gap-1.5">
@@ -161,12 +170,12 @@ function Progress({ jobId, person }: { jobId: string; person: HiringDetail }) {
       )}
       <div className="flex flex-wrap gap-2.5">
         {next && (
-          <Button className="grow" onClick={() => move(next)}>
+          <Button className="grow" onClick={press(next)}>
             {place >= 0 ? `Move to ${STAGES[next]}` : `Put back in ${STAGES[next]}`}
           </Button>
         )}
         {place >= 0 && stage !== "hired" && (
-          <Button variant="outline" onClick={() => move("not_selected")}>
+          <Button variant="outline" onClick={press("not_selected")}>
             Not selected
           </Button>
         )}

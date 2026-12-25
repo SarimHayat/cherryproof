@@ -152,6 +152,19 @@ def replace_requirements(db: Session, job: Job, inputs: list[RequirementInput]) 
     db.commit()
 
 
+def confirm_requirement(db: Session, job: Job, requirement_id: uuid.UUID) -> None:
+    """The recruiter compared a requirement with the description and says that it is right."""
+    item = next((item for item in job.requirements if item.id == requirement_id), None)
+    if item is None:
+        raise UnknownRequirementError
+    if item.confidence == Confidence.LOW:
+        item.confidence = Confidence.HIGH
+        # How sure a score is depends on how many of the requirements were unclear.
+        stale.mark_scores(db, MatchResult.job_id == job.id)
+    audit.record(db, job.owner_id, "job.requirement_confirmed", job.id)
+    db.commit()
+
+
 def _decisions(db: Session, job_ids: list[uuid.UUID]) -> dict[uuid.UUID, DecisionCounts]:
     """How far the review of each job is, counted over everyone with a score."""
     counts = {job_id: DecisionCounts(none=0, shortlist=0, maybe=0, no=0) for job_id in job_ids}

@@ -101,6 +101,8 @@ function server(people: HiringPerson[] = [priya, omar], extra = {}) {
 }
 const column = async (name: string) =>
   within((await screen.findByRole("heading", { name: new RegExp(`^${name}`) })).closest("section")!);
+// What is said to screen readers is also in the list of what happened.
+const unheard = { ignore: "[data-announcer]" };
 const panel = async () => within(await screen.findByRole("dialog", { name: "Chosen person" }));
 
 describe("dates on the board", () => {
@@ -237,14 +239,36 @@ describe("one person on the board", () => {
     const { user } = open("/jobs/j1/hiring?person=c1");
     const person = await panel();
     await user.click(await person.findByRole("button", { name: "Move to Contacted" }));
-    expect(await person.findByText("Moved to Contacted")).toBeVisible();
+    expect(await person.findByText("Moved to Contacted", unheard)).toBeVisible();
     await user.selectOptions(person.getByRole("combobox", { name: "Stage" }), "Offer");
-    expect(await person.findByText("Moved to Offer")).toBeVisible();
+    expect(await person.findByText("Moved to Offer", unheard)).toBeVisible();
     await user.click(person.getByRole("button", { name: "Not selected" }));
     expect(await screen.findByText("Not selected (1)")).toBeInTheDocument();
     await user.click(await person.findByRole("button", { name: "Put back in Offer" }));
     expect(await person.findByRole("button", { name: "Move to Hired" })).toBeVisible();
     await waitFor(() => expect(screen.queryByText("Not selected (1)")).not.toBeInTheDocument());
+  });
+
+  it("moves someone one stage on a double click, and says so", async () => {
+    server();
+    const { user } = open("/jobs/j1/hiring?person=c1");
+    const person = await panel();
+    await user.dblClick(await person.findByRole("button", { name: "Move to Contacted" }));
+    expect(await person.findByRole("button", { name: "Move to Interview" })).toBeVisible();
+    await waitFor(() => expect(person.getAllByText("Moved to Contacted")).toHaveLength(2));
+    expect(person.queryByText("Moved to Interview")).not.toBeInTheDocument();
+  });
+
+  it("asks before leaving with a note that was not saved", async () => {
+    server();
+    const { user, router } = open("/jobs/j1/hiring?person=c1");
+    const person = await panel();
+    await user.type(await person.findByRole("textbox", { name: /note/i }), "Call on Monday");
+    await user.click(person.getByRole("link", { name: "Resume" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Leave without saving?" }));
+    await user.click(dialog.getByRole("button", { name: "Keep editing" }));
+    expect(router.state.location.pathname).toBe("/jobs/j1/hiring");
+    expect((await panel()).getByRole("textbox", { name: /note/i })).toHaveValue("Call on Monday");
   });
 
   it("sets, changes and removes an interview date", async () => {

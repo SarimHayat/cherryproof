@@ -2,6 +2,7 @@ import { type FormEvent, useRef, useState } from "react";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { Choice } from "@/components/Choice";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { TextArea } from "@/components/TextArea";
 import { TextField } from "@/components/TextField";
@@ -84,6 +85,7 @@ function TextsForm({ messages }: { messages: Message[] }) {
   }
   return (
     <form onSubmit={submit} className="sheet max-w-3xl space-y-5 p-5 sm:p-7">
+      <LeaveGuard unsaved={unsaved.length > 0 && !save.isPending} />
       <Choice
         label="Kind of message"
         options={KINDS}

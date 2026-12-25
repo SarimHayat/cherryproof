@@ -4,7 +4,7 @@ import uuid
 
 import pytest
 from app.core.config import get_settings
-from app.models import AuditLog, Embedding, MatchComponent, MatchResult
+from app.models import AuditLog, CandidateSkill, Embedding, MatchComponent, MatchResult
 from cherryproof_nlp import samples
 from cherryproof_nlp.matching import SentenceModel
 from sqlalchemy import func, select
@@ -233,3 +233,24 @@ def test_real_model_ranks_the_right_candidate_first(client, db, ana):
     assert engineer[0]["candidate_name"] == "Tomas Herrera"
     for ranked in (analyst, engineer):
         assert ranked[0]["score"] > ranked[1]["score"] + 0.3
+
+
+def test_confirming_an_unsure_skill_makes_the_score_out_of_date(client, db, ana, job, people):
+    first = run(client, ana, job)["items"][0]
+    person = f"/api/v1/candidates/{first['candidate_id']}"
+    skill = client.get(person, headers=ana).json()["skills"][0]
+    confirm = {"url": f"{person}/confirm", "headers": ana, "json": {"entry": skill["id"]}}
+    client.post(**confirm)  # it was sure already, so nothing changes
+    assert ranking(client, ana, job)["to_score"] == 0
+    db.get(CandidateSkill, uuid.UUID(skill["id"])).confidence = "low"
+    db.commit()
+    client.post(**confirm)
+    assert ranking(client, ana, job)["to_score"] == 1
+
+
+def test_a_match_shows_the_degrees_without_schools(client, ana, job, people):
+    first = run(client, ana, job)["items"][0]
+    match = client.get(f"/api/v1/matches/{first['id']}", headers=ana).json()
+    profile = client.get(f"/api/v1/candidates/{first['candidate_id']}", headers=ana).json()
+    [education] = profile["education"]
+    assert match["degrees"] == [f"{education['degree']}, {education['field_of_study']}"]

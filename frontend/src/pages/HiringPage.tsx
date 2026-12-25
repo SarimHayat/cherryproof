@@ -1,8 +1,10 @@
 import { type DragEvent, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Alert } from "@/components/Alert";
+import { announce } from "@/components/Announcer";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { ListTabs } from "@/components/ListTabs";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { SidePanel } from "@/components/SidePanel";
@@ -14,6 +16,7 @@ import { COLUMNS, STAGES } from "@/features/hiring/stages";
 import type { Job } from "@/features/jobs/api";
 import { JobLoader } from "@/features/jobs/JobLoader";
 import { JobViews } from "@/features/jobs/JobViews";
+import { nameOf } from "@/features/matching/format";
 
 type Column = (typeof COLUMNS)[number];
 
@@ -77,6 +80,7 @@ function Hiring({ job }: { job: Job }) {
           )}
         </div>
       </div>
+      <LeaveGuard unsaved={Object.values(drafts).some((text) => text.trim())} />
       {change.isError && <Alert>{change.error.message}</Alert>}
       {board.isPending && <Loading what="the board" rows={5} />}
       {board.isError && <LoadFailed error={board.error} onRetry={board.refetch} />}
@@ -85,7 +89,12 @@ function Hiring({ job }: { job: Job }) {
         <Board
           people={people}
           to={to}
-          onMove={(candidateId, stage) => change.mutate({ candidateId, stage })}
+          onMove={(person, stage) =>
+            change.mutate(
+              { candidateId: person.candidate_id, stage },
+              { onSuccess: () => announce(`${nameOf(person)} moved to ${STAGES[stage]}`) },
+            )
+          }
         />
       )}
       {people.length > 0 && out && (
@@ -136,7 +145,7 @@ function Nobody({ job }: { job: Job }) {
 interface BoardProps {
   people: HiringPerson[];
   to: (person: HiringPerson) => { search: string };
-  onMove: (candidateId: string, stage: Stage) => void;
+  onMove: (person: HiringPerson, stage: Stage) => void;
 }
 
 /** Five columns side by side. A screen without room for them shows one, with tabs above it. */
@@ -155,7 +164,7 @@ function Board({ people, to, onMove }: BoardProps) {
   }
   function drop(event: DragEvent, column: Column) {
     event.preventDefault();
-    if (dragged && dragged.stage !== column) onMove(dragged.candidate_id, column);
+    if (dragged && dragged.stage !== column) onMove(dragged, column);
     setDragged(undefined);
     setOver(undefined);
   }

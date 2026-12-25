@@ -6,7 +6,13 @@ from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import Candidate
-from app.schemas.candidates import CandidateDetail, CandidateList, CandidateUpdate, SkillCount
+from app.schemas.candidates import (
+    CandidateDetail,
+    CandidateList,
+    CandidateUpdate,
+    EntryConfirm,
+    SkillCount,
+)
 from app.schemas.errors import ErrorResponse
 from app.services import candidates
 
@@ -14,6 +20,7 @@ router = APIRouter(
     prefix="/candidates", tags=["candidates"], responses={401: {"model": ErrorResponse}}
 )
 NOT_FOUND = {404: {"model": ErrorResponse}}
+ENTRY_GONE = "An entry was removed since you opened this page. Reload and try again."
 
 
 def own_candidate(
@@ -68,10 +75,21 @@ def edit_candidate(
         candidates.edit(db, candidate, changes)
     except candidates.UnknownEntryError:
         db.rollback()
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND,
-            "An entry was removed since you opened this page. Reload and try again.",
-        ) from None
+        raise HTTPException(status.HTTP_404_NOT_FOUND, ENTRY_GONE) from None
+    return candidates.detail(db, candidate)
+
+
+@router.post("/{candidate_id}/confirm", responses=NOT_FOUND)
+def confirm_entry(
+    candidate_id: uuid.UUID, data: EntryConfirm, user: CurrentUser, db: DbSession
+) -> CandidateDetail:
+    """Say that a detail was read correctly, so that it is no longer marked to be checked."""
+    candidate = own_candidate(db, user, candidate_id, change=True)
+    try:
+        candidates.confirm(db, candidate, data.entry)
+    except candidates.UnknownEntryError:
+        db.rollback()
+        raise HTTPException(status.HTTP_404_NOT_FOUND, ENTRY_GONE) from None
     return candidates.detail(db, candidate)
 
 

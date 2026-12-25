@@ -64,6 +64,12 @@ export const useEditRequirements = (id: string) =>
     request<Job>("PUT", `/jobs/${id}/requirements`, { requirements }),
   );
 
+/** Says that a requirement was read correctly. */
+export const useConfirmRequirement = (id: string) =>
+  useJobChange((requirementId: string) =>
+    request<Job>("POST", `/jobs/${id}/requirements/${requirementId}/confirm`),
+  );
+
 export function useDeleteJob(id: string) {
   const queryClient = useQueryClient();
   return useMutation({

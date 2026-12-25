@@ -433,3 +433,15 @@ def test_the_model_helps_when_a_guessed_word_finds_nothing(ask, client, people, 
     assert (answer["intent"], answer["read_by_model"]) == ("common_skills", True)
     # A word that does find someone needs no help.
     assert not ask("Find nurses")["read_by_model"]
+
+
+# The hiring board
+
+
+def test_does_not_answer_a_hiring_question_from_the_scores(ask, scored):
+    answer = ask("Who has an interview for Data Analyst this week?")
+    assert (answer["intent"], answer["records"]) == ("hiring", [])
+    assert "cannot see the hiring board" in answer["text"]
+    assert "dashboard" in answer["text"]
+    assert answer["job_id"] == scored["job"]["id"]
+    assert not any("I did not use" in note for note in answer["notes"])

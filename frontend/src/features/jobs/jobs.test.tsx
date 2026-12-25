@@ -83,6 +83,9 @@ describe("the job list", () => {
     const review = screen.getAllByRole("link", { name: /^Review/ });
     expect(review).toHaveLength(1);
     expect(review[0]).toHaveAttribute("href", "/jobs/j1/matches?list=none");
+    const boards = screen.getAllByRole("link", { name: /^Hiring board/ });
+    expect(boards).toHaveLength(1);
+    expect(boards[0]).toHaveAttribute("href", "/jobs/j1/hiring");
   });
 
   it("shows status and required skills", async () => {
@@ -151,7 +154,7 @@ describe("reviewing a job", () => {
       "GET /jobs": emptyList,
     });
     const { user } = open("/jobs/j1");
-    await user.click(await screen.findByRole("button", { name: "Open job" }));
+    await user.click(await screen.findByRole("button", { name: "Open for matching" }));
     expect(await screen.findByRole("button", { name: "Close job" })).toBeVisible();
     expect(calls.find((c) => c.endpoint === "PATCH /jobs/j1")?.body).toEqual({ status: "open" });
   });
@@ -194,6 +197,58 @@ describe("reviewing a job", () => {
     expect(await screen.findByText(/No jobs yet/)).toBeVisible();
   });
 
+  it("says what is lost with a job, and offers to close it instead", async () => {
+    let status = "open";
+    const calls = fakeApi({
+      ...shown,
+      "GET /jobs/j1": () => Response.json({ ...job, status }),
+      "GET /jobs/j1/hiring": () => Response.json({ people: [{}, {}] }),
+      "PATCH /jobs/j1": () => {
+        status = "closed";
+        return Response.json({ ...job, status });
+      },
+      "GET /jobs": emptyList,
+    });
+    const { user } = open("/jobs/j1");
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Delete Data Analyst?" }));
+    expect(await dialog.findByText(/interview dates and notes of 2 people/)).toBeVisible();
+    await user.click(dialog.getByRole("button", { name: "Close it instead" }));
+    expect(await screen.findByRole("button", { name: "Reopen job" })).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(calls.map((call) => call.endpoint)).not.toContain("DELETE /jobs/j1");
+  });
+
+  it("explains a requirement to check, and takes the mark away when it is right", async () => {
+    const calls = fakeApi({
+      ...shown,
+      "POST /jobs/j1/requirements/r2/confirm": () =>
+        Response.json({
+          ...job,
+          requirements: job.requirements.map((item) => ({ ...item, confidence: "high" })),
+        }),
+      "GET /jobs": emptyList,
+    });
+    const { user } = open("/jobs/j1");
+    await user.click(await screen.findByRole("button", { name: "Check this: Tableau or Looker" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Was this read correctly?" }));
+    expect(dialog.getByRole("link", { name: "Correct it" })).toHaveAttribute(
+      "href",
+      "/jobs/j1/requirements",
+    );
+    await user.click(dialog.getByRole("button", { name: "This is right" }));
+    expect(await screen.findByText("Checked")).toHaveFocus();
+    expect(screen.queryByText("Check this")).not.toBeInTheDocument();
+    expect(calls.map((call) => call.endpoint)).toContain("POST /jobs/j1/requirements/r2/confirm");
+  });
+
+  it("links the ranking and the hiring board", async () => {
+    fakeApi(shown);
+    open("/jobs/j1");
+    const views = within(await screen.findByRole("navigation", { name: "This job" }));
+    expect(views.getByRole("link", { name: "Hiring" })).toHaveAttribute("href", "/jobs/j1/hiring");
+  });
+
   it("says when a job does not exist", async () => {
     fakeApi({ ...signedIn, "GET /jobs/x": () => failure(404, "Job not found.") });
     open("/jobs/x");
@@ -220,6 +275,28 @@ describe("editing requirements", () => {
       { id: "r2", importance: "required" },
       { id: null, skills: ["Python"] },
     ]);
+  });
+
+  it("asks before leaving with changes that are not saved", async () => {
+    fakeApi({ ...shown, "GET /jobs": emptyList });
+    const { user, router } = open("/jobs/j1/requirements");
+    await user.type(await screen.findByLabelText("Required skills"), "\nExcel");
+    await user.click(screen.getByRole("link", { name: "Candidates" }));
+    const ask = async () =>
+      within(await screen.findByRole("dialog", { name: "Leave without saving?" }));
+    await user.click((await ask()).getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Required skills")).toHaveValue("SQL\nExcel");
+    await user.click(screen.getByRole("link", { name: "Jobs" }));
+    await user.click((await ask()).getByRole("button", { name: "Leave without saving" }));
+    expect(await screen.findByText(/No jobs yet/)).toBeVisible();
+    expect(router.state.location.pathname).toBe("/jobs");
+  });
+
+  it("shows the description next to the form", async () => {
+    fakeApi(shown);
+    open("/jobs/j1/requirements");
+    const text = await screen.findByRole("region", { name: "Job description", hidden: true });
+    expect(text).toHaveTextContent("Strong SQL skills");
   });
 
   it("saves corrections", async () => {

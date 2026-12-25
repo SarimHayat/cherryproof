@@ -76,6 +76,7 @@ const detail: MatchDetail = {
     ],
   },
   tfidf: { terms: [{ term: "dashboards", share: 1 }] },
+  degrees: [],
   is_newest: true,
   is_outdated: false,
   created_at: "2026-12-23T00:00:00Z",
@@ -297,6 +298,50 @@ describe("the ranking", () => {
     );
   });
 
+  it("says when someone leaves the hiring board, and can undo it", async () => {
+    let decision: Decision | null = "shortlist";
+    fakeApi({
+      ...shown,
+      "GET /matches/m1": () => Response.json({ ...detail, decision }),
+      "PUT /jobs/j1/decisions/c1": (init) => {
+        decision = JSON.parse(init.body as string).decision;
+        return new Response(null, { status: 204 });
+      },
+    });
+    const { user } = open("/jobs/j1/matches?person=m1");
+    await user.click(await screen.findByRole("button", { name: "Maybe" }));
+    expect(await screen.findByText(/left the hiring board. Their stage/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(decision).toBe("shortlist"));
+    await waitFor(() =>
+      expect(screen.queryByText(/left the hiring board. Their stage/)).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("button", { name: "Shortlist" })).toHaveFocus();
+  });
+
+  it("shows a degree the job asks for next to the degrees in the resume", async () => {
+    const degree = {
+      id: "r9",
+      kind: "education",
+      importance: "required",
+      text: "BSc or similar",
+      minimum_years: null,
+      skills: [],
+      evidence: null,
+      confidence: "high",
+      source: "extracted",
+    };
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1": () => Response.json({ ...job, requirements: [degree] }),
+      "GET /matches/m1": () => Response.json({ ...detail, degrees: ["MSc Statistics"] }),
+    });
+    open("/jobs/j1/matches");
+    const line = (await screen.findByText("BSc or similar")).closest("li")!;
+    expect(line).toHaveTextContent("The resume shows MSc Statistics.");
+    expect(within(line).getByRole("img", { name: "Check this yourself" })).toBeVisible();
+  });
+
   it("says why a decision was not saved", async () => {
     fakeApi({
       ...shown,
@@ -382,6 +427,84 @@ describe("the ranking", () => {
     expect(next).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Previous" }));
     expect(await screen.findByRole("heading", { name: "Priya Nair" })).toBeVisible();
+  });
+
+  describe("with the keyboard", () => {
+    const grace = { ...priya, id: "m2", candidate_id: "c2", candidate_name: "Grace Okafor" };
+    const two = () => {
+      const saved: unknown[] = [];
+      const decide = (init: RequestInit) => {
+        saved.push(JSON.parse(init.body as string).decision);
+        return new Response(null, { status: 204 });
+      };
+      fakeApi({
+        ...shown,
+        "GET /jobs/j1/matches": list({ items: [priya, grace], total: 2 }),
+        "GET /matches/m2": () => Response.json({ ...detail, ...grace }),
+        "PUT /jobs/j1/decisions/c1": decide,
+        "PUT /jobs/j1/decisions/c2": decide,
+      });
+      return saved;
+    };
+
+    it("goes to the next person and decides, but not while typing", async () => {
+      const saved = two();
+      const { user } = open("/jobs/j1/matches");
+      await screen.findByRole("heading", { name: "Priya Nair" });
+      await user.keyboard("{ArrowRight}");
+      expect(await screen.findByRole("heading", { name: "Grace Okafor" })).toBeVisible();
+      expect(screen.getByText("Grace Okafor, 2 of 2")).toBeInTheDocument();
+      await user.keyboard("m");
+      await waitFor(() => expect(saved).toEqual(["maybe"]));
+      await user.type(screen.getByRole("searchbox"), "sam{ArrowLeft}");
+      expect(screen.getByRole("heading", { name: "Grace Okafor" })).toBeVisible();
+      expect(saved).toEqual(["maybe"]);
+    });
+
+    it("can be turned off, and that is remembered", async () => {
+      const saved = two();
+      const { user } = open("/jobs/j1/matches");
+      await user.click(await screen.findByRole("button", { name: "Turn off the keys" }));
+      await user.keyboard("s{ArrowRight}");
+      expect(screen.getByRole("heading", { name: "Priya Nair" })).toBeVisible();
+      expect(saved).toEqual([]);
+      expect(localStorage.getItem("review-keys")).toBe("off");
+      await user.click(screen.getByRole("button", { name: "Turn on the keys" }));
+      expect(localStorage.getItem("review-keys")).toBeNull();
+    });
+  });
+
+  it("decides about several people at once", async () => {
+    const grace = { ...priya, id: "m2", candidate_id: "c2", candidate_name: "Grace Okafor" };
+    const calls = fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": list({ items: [priya, grace], total: 2 }),
+      "PUT /jobs/j1/decisions": () => Response.json({ changed: 2, off_the_shortlist: 1 }),
+    });
+    const { user } = open("/jobs/j1/matches");
+    await user.click(await screen.findByRole("checkbox", { name: "Select Priya Nair" }));
+    await user.click(screen.getByRole("checkbox", { name: "Select Grace Okafor" }));
+    const together = within(screen.getByRole("group", { name: "Decide about everyone selected" }));
+    await user.click(together.getByRole("button", { name: "No" }));
+    const result = await screen.findByText(/^No for 2 people. 1 person left the hiring board/);
+    expect(result).toHaveFocus();
+    expect(calls.find((call) => call.endpoint === "PUT /jobs/j1/decisions")?.body).toEqual({
+      decision: "no",
+      candidate_ids: ["c1", "c2"],
+    });
+    expect(screen.getByRole("checkbox", { name: "Select Priya Nair" })).not.toBeChecked();
+  });
+
+  it("says when everyone is reviewed, and leads to the hiring board", async () => {
+    const decisions = { none: 0, shortlist: 3, maybe: 0, no: 5 };
+    fakeApi({ ...shown, "GET /jobs/j1/matches": list({ items: [], total: 0, decisions }) });
+    open("/jobs/j1/matches?list=none");
+    expect(await screen.findByText(/Everyone is reviewed:/)).toBeVisible();
+    expect(screen.getByText(/3 shortlisted, 5 no\./)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open the hiring board" })).toHaveAttribute(
+      "href",
+      "/jobs/j1/hiring",
+    );
   });
 
   it("can be opened from the job", async () => {
@@ -502,6 +625,15 @@ describe("scoring weights", () => {
     expect(await screen.findByText("Use a whole number from 0 to 100.")).toBeVisible();
     expect(field("Skills")).toBeInvalid();
     expect(calls.some((call) => call.endpoint.startsWith("PUT"))).toBe(false);
+  });
+
+  it("asks before leaving with weights that are not saved", async () => {
+    fakeApi(shown);
+    const { user, router } = open("/settings/scoring");
+    await user.type(await screen.findByLabelText("Skills (%)"), "1");
+    await user.click(screen.getByRole("link", { name: "Candidates" }));
+    expect(await screen.findByRole("dialog", { name: "Leave without saving?" })).toBeVisible();
+    expect(router.state.location.pathname).toBe("/settings/scoring");
   });
 
   it("can go back to the defaults", async () => {

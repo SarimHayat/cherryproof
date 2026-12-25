@@ -11,11 +11,13 @@ interface ConfirmDialogProps {
   error?: string;
   onConfirm: () => void;
   onClose: () => void;
+  /** Something milder that may be enough. */
+  instead?: { label: string; onClick: () => void };
 }
 
 /** Asks before something that cannot be undone. Render it only while it should be open. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { title, children, confirmLabel, busy, error, onConfirm, onClose } = props;
+  const { title, children, confirmLabel, busy, error, onConfirm, onClose, instead } = props;
   return (
     <Dialog title={title} busy={busy} onClose={onClose}>
       <div className="text-muted mt-2 space-y-4">
@@ -26,6 +28,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         <Button variant="quiet" onClick={onClose} disabled={busy}>
           Cancel
         </Button>
+        {instead && (
+          <Button variant="outline" onClick={instead.onClick} disabled={busy}>
+            {instead.label}
+          </Button>
+        )}
         <Button variant="danger" onClick={onConfirm} busy={busy}>
           {confirmLabel}
         </Button>

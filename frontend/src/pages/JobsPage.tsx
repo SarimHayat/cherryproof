@@ -72,15 +72,29 @@ function JobCard({ job }: { job: JobSummary }) {
       <div className="mt-auto">
         <ReviewProgress decisions={job.decisions} />
       </div>
-      {waiting > 0 && (
-        <ButtonLink
-          to={`/jobs/${job.id}/matches?list=none`}
-          variant="outline"
-          aria-label={`Review ${waiting} for ${job.title}`}
-          className="relative mt-5"
-        >
-          Review {waiting} {waiting === 1 ? "person" : "people"}
-        </ButtonLink>
+      {(waiting > 0 || job.decisions.shortlist > 0) && (
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          {waiting > 0 && (
+            <ButtonLink
+              to={`/jobs/${job.id}/matches?list=none`}
+              variant="outline"
+              aria-label={`Review ${waiting} for ${job.title}`}
+              className="relative grow"
+            >
+              Review {waiting} {waiting === 1 ? "person" : "people"}
+            </ButtonLink>
+          )}
+          {job.decisions.shortlist > 0 && (
+            <ButtonLink
+              to={`/jobs/${job.id}/hiring`}
+              variant="outline"
+              aria-label={`Hiring board for ${job.title}`}
+              className="relative grow"
+            >
+              Hiring board
+            </ButtonLink>
+          )}
+        </div>
       )}
     </li>
   );

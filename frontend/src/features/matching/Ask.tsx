@@ -1,9 +1,10 @@
-import { Check, CircleAlert, Minus } from "lucide-react";
+import { Check, CircleAlert, CircleHelp, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 
 const states = {
   found: { icon: Check, label: "Found", colour: "text-found" },
   part: { icon: CircleAlert, label: "Partly", colour: "text-warning" },
+  self: { icon: CircleHelp, label: "Check this yourself", colour: "text-muted" },
   none: { icon: Minus, label: "Not found", colour: "text-control" },
 };
 

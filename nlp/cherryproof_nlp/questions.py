@@ -22,6 +22,7 @@ Intent = Literal[
     "explain",  # how a score was calculated
     "common_skills",
     "jobs",  # which jobs there are
+    "hiring",  # what happened after the scores: decisions, stages, interviews and notes
     "unknown",
 ]
 INTENTS: tuple[Intent, ...] = get_args(Intent)
@@ -95,6 +96,15 @@ _CHANGE = re.compile(
     r"(?:delete|remove|erase|reject|hire|fire|edit|change|rename|update|add|create|upload|send"
     r"|e-?mail|invite|contact|move)\b"
 )
+# What happens after the scores. "Interviewing" and "user interviews" are skills.
+_HIRING = re.compile(
+    r"(?<!user )\binterview(?:s|ed)?\b|\bfollow(?:ed|ing)?[- ]?ups?\b|\bshort-?list\w*\b"
+    r"|\bhiring (?:board|stages?)\b|(?:P|\b(?:which|what|whose|their|his|her|current)) stage\b"
+    r"|\b(?:contacted|hired|rejected)\b|\b(?:job )?offers?\b|\bwaiting\b"
+    r"|\bmy (?:notes?|decisions?)\b|\bnotes? (?:about|on|for|of)\b|\bdid (?:i|we) decide\b"
+)
+# "The best people to interview" asks for a ranking, not for what happened.
+_PLANS = re.compile(r"\b(?:to|should (?:i|we)) (?:interview|short-?list|hire|invite|contact)\b")
 _LACKING = r"(?:missing|lack\w*|without|don'?t|doesn'?t|do not|does not|not have|no)"
 _BLANK = "\0"  # stands in for text that is already understood
 _WORD = re.compile(r"[^\W_][\w'’.&+#-]*[\w+#]|[^\W_]")
@@ -177,6 +187,8 @@ def understand(
     )
     if without:
         intent = "find"
+    if _HIRING.search(_PLANS.sub("", simple) if intent == "rank" else simple):
+        intent = "hiring"
     words = _words_to_search(text) if intent == "find" else ()
     searched = {word.lower() for word in words}
     left = [word for word in _WORD.findall(text) if word.lower().removesuffix("'s") not in _PLAIN]

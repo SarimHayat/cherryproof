@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useSession } from "@/features/auth/session";
 import { Alert } from "./Alert";
+import { Announcer } from "./Announcer";
 import { Avatar } from "./Avatar";
 import { Button } from "./Button";
 import { Logo } from "./Logo";
@@ -88,6 +89,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <Announcer />
       <ScrollRestoration />
     </div>
   );

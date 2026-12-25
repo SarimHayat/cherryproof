@@ -7,8 +7,17 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import Application, Candidate, CandidateDecision, Decision, Job, MatchResult
-from app.schemas.applications import CandidateJob, PastScore
+from app.models import (
+    Application,
+    Candidate,
+    CandidateDecision,
+    Decision,
+    HiringProgress,
+    HiringStage,
+    Job,
+    MatchResult,
+)
+from app.schemas.applications import CandidateJob, DecisionsChanged, PastScore
 from app.services import audit, matching, scoring
 
 
@@ -52,24 +61,43 @@ def remove(db: Session, job: Job, candidate_id: uuid.UUID) -> bool:
     return removed is not None
 
 
-def decide(db: Session, job: Job, candidate_id: uuid.UUID, decision: Decision | None) -> None:
+def decide(
+    db: Session, job: Job, candidate_ids: set[uuid.UUID], decision: Decision | None
+) -> DecisionsChanged:
     """Save what the recruiter decided. The job is locked, so two clicks cannot collide."""
-    saved = db.scalar(
-        select(CandidateDecision).where(
-            CandidateDecision.job_id == job.id, CandidateDecision.candidate_id == candidate_id
+    # The lock stops a candidate from being deleted halfway through.
+    found = db.scalars(
+        select(Candidate.id)
+        .where(Candidate.id.in_(candidate_ids), Candidate.owner_id == job.owner_id)
+        .with_for_update(read=True, key_share=True)
+    ).all()
+    if len(found) != len(candidate_ids):
+        raise CandidateGoneError
+    saved = {
+        item.candidate_id: item
+        for item in db.scalars(
+            select(CandidateDecision).where(
+                CandidateDecision.job_id == job.id, CandidateDecision.candidate_id.in_(found)
+            )
         )
-    )
-    if decision == (saved.decision if saved else None):
-        db.commit()
-        return
-    if decision is None:
-        db.delete(saved)
-    elif saved:
-        saved.decision = decision
-    else:
-        db.add(CandidateDecision(job_id=job.id, candidate_id=candidate_id, decision=decision))
-    audit.record(db, job.owner_id, "job.decision_changed", job.id)
+    }
+    changed = off_the_shortlist = 0
+    for key in found:
+        old = saved.get(key)
+        before = old.decision if old else None
+        if before == decision:
+            continue
+        if decision is None:
+            db.delete(old)
+        elif old:
+            old.decision = decision
+        else:
+            db.add(CandidateDecision(job_id=job.id, candidate_id=key, decision=decision))
+        changed += 1
+        off_the_shortlist += before == Decision.SHORTLIST
+        audit.record(db, job.owner_id, "job.decision_changed", job.id)
     db.commit()
+    return DecisionsChanged(changed=changed, off_the_shortlist=off_the_shortlist)
 
 
 def history(db: Session, candidate: Candidate) -> list[CandidateJob]:
@@ -85,6 +113,13 @@ def history(db: Session, candidate: Candidate) -> list[CandidateJob]:
         db.execute(
             select(CandidateDecision.job_id, CandidateDecision.decision).where(
                 CandidateDecision.candidate_id == candidate.id
+            )
+        ).all()
+    )
+    stages = dict(
+        db.execute(
+            select(HiringProgress.job_id, HiringProgress.stage).where(
+                HiringProgress.candidate_id == candidate.id
             )
         ).all()
     )
@@ -112,6 +147,9 @@ def history(db: Session, candidate: Candidate) -> list[CandidateJob]:
             job_status=job.status,
             applied_on=applied[job.id].astimezone(UTC).date() if job.id in applied else None,
             decision=decided.get(job.id),
+            stage=stages.get(job.id, HiringStage.SHORTLISTED)
+            if decided.get(job.id) == Decision.SHORTLIST
+            else None,
             is_outdated=job.id in scores and not scores[job.id][0][1],
             scores=[
                 PastScore(

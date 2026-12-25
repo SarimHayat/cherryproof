@@ -219,6 +219,7 @@ All addresses start with `/api/v1`. Everything except `/health` and signing in n
 | `/jobs` | Add, change and delete jobs, and read their requirements |
 | `/jobs/{id}/matches` | Score and rank candidates |
 | `/jobs/{id}/decisions/{candidate_id}` | Put a candidate on Shortlist, Maybe or No, or take it back |
+| `/jobs/{id}/decisions` | The same decision for several candidates at once |
 | `/jobs/{id}/hiring` | Everyone on the shortlist, and the stage they are at |
 | `/jobs/{id}/hiring/{candidate_id}` | One person's contact details, stage, interview date and notes |
 | `/jobs/{id}/hiring/file` | The shortlist as a PDF or Excel file, with or without contact details and notes |

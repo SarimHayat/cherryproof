@@ -323,6 +323,26 @@ export interface paths {
         patch: operations["edit_candidate_api_v1_candidates__candidate_id__patch"];
         trace?: never;
     };
+    "/api/v1/candidates/{candidate_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Entry
+         * @description Say that a detail was read correctly, so that it is no longer marked to be checked.
+         */
+        post: operations["confirm_entry_api_v1_candidates__candidate_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -400,6 +420,26 @@ export interface paths {
          */
         put: operations["replace_requirements_api_v1_jobs__job_id__requirements_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/requirements/{requirement_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Requirement
+         * @description Say that a requirement was read correctly, so that it is no longer marked to be checked.
+         */
+        post: operations["confirm_requirement_api_v1_jobs__job_id__requirements__requirement_id__confirm_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -544,6 +584,26 @@ export interface paths {
          * @description Shortlist a candidate for a job, or say maybe or no. Scores do not change.
          */
         put: operations["decide_api_v1_jobs__job_id__decisions__candidate_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Decide Together
+         * @description The same decision for several candidates. Either all of them get it, or none.
+         */
+        put: operations["decide_together_api_v1_jobs__job_id__decisions_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -865,7 +925,7 @@ export interface components {
              * @description What the question was understood to ask for
              * @enum {string}
              */
-            intent: "find" | "check" | "compare" | "rank" | "summarize" | "missing" | "explain" | "common_skills" | "jobs" | "unknown";
+            intent: "find" | "check" | "compare" | "rank" | "summarize" | "missing" | "explain" | "common_skills" | "jobs" | "hiring" | "unknown";
             /** Text */
             text: string;
             /**
@@ -1007,6 +1067,8 @@ export interface components {
             applied_on: string | null;
             /** @description What you decided. Empty until you do */
             decision: components["schemas"]["Decision"] | null;
+            /** @description How far they are on the hiring board. Empty when they are not on it */
+            stage: components["schemas"]["HiringStage"] | null;
             /**
              * Is Outdated
              * @description True when something changed since the newest score
@@ -1234,6 +1296,29 @@ export interface components {
             /** No */
             no: number;
         };
+        /**
+         * DecisionsChange
+         * @description The same decision about several people.
+         */
+        DecisionsChange: {
+            /** @description Send null to take a decision back */
+            decision: components["schemas"]["Decision"] | null;
+            /** Candidate Ids */
+            candidate_ids: string[];
+        };
+        /** DecisionsChanged */
+        DecisionsChanged: {
+            /**
+             * Changed
+             * @description How many had another decision, or none, before
+             */
+            changed: number;
+            /**
+             * Off The Shortlist
+             * @description How many of them left the hiring board. Their stage and notes are kept
+             */
+            off_the_shortlist: number;
+        };
         /** EducationInput */
         EducationInput: {
             /**
@@ -1273,6 +1358,14 @@ export interface components {
             start: string | null;
             /** End */
             end: string | null;
+        };
+        /** EntryConfirm */
+        EntryConfirm: {
+            /**
+             * Entry
+             * @description The id of a skill, job or education entry, or the name of a contact detail
+             */
+            entry: string | ("full_name" | "email" | "phone" | "location");
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -1669,6 +1762,11 @@ export interface components {
             semantic: components["schemas"]["SemanticDetail"];
             experience: components["schemas"]["ExperienceDetail"];
             tfidf: components["schemas"]["TfidfDetail"];
+            /**
+             * Degrees
+             * @description From the profile as it is now. Only their words count, in `semantic`
+             */
+            degrees: string[];
             /**
              * Is Newest
              * @description False once this candidate was scored again for this job
@@ -3298,6 +3396,59 @@ export interface operations {
             };
         };
     };
+    confirm_entry_api_v1_candidates__candidate_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryConfirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_jobs_api_v1_jobs_get: {
         parameters: {
             query?: {
@@ -3593,6 +3744,56 @@ export interface operations {
                 "application/json": components["schemas"]["RequirementsUpdate"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_requirement_api_v1_jobs__job_id__requirements__requirement_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -4050,6 +4251,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_together_api_v1_jobs__job_id__decisions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionsChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionsChanged"];
+                };
             };
             /** @description Unauthorized */
             401: {

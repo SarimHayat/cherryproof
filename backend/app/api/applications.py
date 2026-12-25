@@ -5,12 +5,20 @@ from fastapi import APIRouter, HTTPException, status
 from app.api.candidates import own_candidate
 from app.api.deps import CurrentUser, DbSession
 from app.api.jobs import own_job
-from app.schemas.applications import ApplicantsAdd, ApplicantsAdded, CandidateJob, DecisionChange
+from app.schemas.applications import (
+    ApplicantsAdd,
+    ApplicantsAdded,
+    CandidateJob,
+    DecisionChange,
+    DecisionsChange,
+    DecisionsChanged,
+)
 from app.schemas.errors import ErrorResponse
 from app.services import applications
 
 router = APIRouter(tags=["applications"], responses={401: {"model": ErrorResponse}})
 NOT_FOUND = {404: {"model": ErrorResponse}}
+CANDIDATE_GONE = "A candidate was deleted since you opened this page. Reload and try again."
 
 
 @router.post("/jobs/{job_id}/applicants", responses=NOT_FOUND)
@@ -25,10 +33,7 @@ def add_applicants(
         )
     except applications.CandidateGoneError:
         db.rollback()
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND,
-            "A candidate was deleted since you opened this page. Reload and try again.",
-        ) from None
+        raise HTTPException(status.HTTP_404_NOT_FOUND, CANDIDATE_GONE) from None
     return ApplicantsAdded(added=added, already_there=len(wanted) - added)
 
 
@@ -59,7 +64,20 @@ def decide(
 ) -> None:
     """Shortlist a candidate for a job, or say maybe or no. Scores do not change."""
     job = own_job(db, user, job_id, change=True)
-    applications.decide(db, job, own_candidate(db, user, candidate_id).id, data.decision)
+    applications.decide(db, job, {own_candidate(db, user, candidate_id).id}, data.decision)
+
+
+@router.put("/jobs/{job_id}/decisions", responses=NOT_FOUND)
+def decide_together(
+    job_id: uuid.UUID, data: DecisionsChange, user: CurrentUser, db: DbSession
+) -> DecisionsChanged:
+    """The same decision for several candidates. Either all of them get it, or none."""
+    job = own_job(db, user, job_id, change=True)
+    try:
+        return applications.decide(db, job, set(data.candidate_ids), data.decision)
+    except applications.CandidateGoneError:
+        db.rollback()
+        raise HTTPException(status.HTTP_404_NOT_FOUND, CANDIDATE_GONE) from None
 
 
 @router.get("/candidates/{candidate_id}/matches", responses=NOT_FOUND)

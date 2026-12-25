@@ -121,6 +121,20 @@ function RecordView({ record }: { record: AnswerRecord }) {
 /** Where to continue in the rest of the application. */
 function NextStep({ answer }: { answer: Answer }) {
   const { intent, job_id: jobId, candidate_ids: people, search, records } = answer;
+  if (intent === "hiring") {
+    return (
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink to="/" variant="outline">
+          Open the dashboard
+        </ButtonLink>
+        {jobId && (
+          <ButtonLink to={`/jobs/${jobId}/hiring`} variant="outline">
+            Open the hiring board
+          </ButtonLink>
+        )}
+      </div>
+    );
+  }
   if (records.length === 0) return null;
   if (intent === "find" && search) {
     const filters = toAddress({

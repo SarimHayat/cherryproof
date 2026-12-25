@@ -131,3 +131,39 @@ def test_the_job_list_says_how_far_each_review_is(client, ana, job, people):
     decisions = {item["id"]: item["decisions"] for item in items}
     assert decisions[job["id"]] == {"none": 1, "shortlist": 1, "maybe": 0, "no": 0}
     assert decisions[other["id"]] == {"none": 0, "shortlist": 0, "maybe": 0, "no": 0}
+
+
+# Several people at once
+
+
+def decide_together(client, headers, job, people, decision, status=200):
+    response = client.put(
+        f"/api/v1/jobs/{job['id']}/decisions",
+        headers=headers,
+        json={"decision": decision, "candidate_ids": [str(person["id"]) for person in people]},
+    )
+    assert response.status_code == status, response.text
+    return response.json()
+
+
+def test_one_decision_for_several_people(client, db, ana, job, people):
+    run(client, ana, job)
+    both = [people["priya"], people["grace"]]
+    decide(client, ana, job, people["priya"], "shortlist")
+    result = decide_together(client, ana, job, both, "shortlist")
+    assert result == {"changed": 1, "off_the_shortlist": 0}
+    assert ranking(client, ana, job)["decisions"]["shortlist"] == 2
+    result = decide_together(client, ana, job, both, "no")
+    assert result == {"changed": 2, "off_the_shortlist": 2}
+    decide_together(client, ana, job, both, None)
+    assert count(db, CandidateDecision) == 0
+
+
+def test_together_means_everyone_or_nobody(client, db, ana, job, people):
+    ben = sign_in(client, "ben@example.com")
+    gone = [people["priya"], {"id": uuid.uuid4()}]
+    assert "Reload" in decide_together(client, ana, job, gone, "no", 404)["detail"]
+    decide_together(client, ben, job, [people["priya"]], "no", 404)
+    decide_together(client, ben, open_job(client, ben), [people["priya"]], "no", 404)
+    decide_together(client, ana, job, [], "no", 422)
+    assert count(db, CandidateDecision) == 0

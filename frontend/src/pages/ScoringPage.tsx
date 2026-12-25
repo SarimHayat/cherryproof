@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { TextField } from "@/components/TextField";
 import {
@@ -50,7 +51,10 @@ function WeightsForm({ weights, defaults }: { weights: Weights; defaults: Weight
   const { register, handleSubmit, reset, control, formState } = useForm<Form>({
     defaultValues: toForm(weights),
   });
-  const current = toWeights(useWatch({ control }) as Form);
+  const form = useWatch({ control }) as Form;
+  const current = toWeights(form);
+  // Not the "dirty" of the form: filling in the defaults changes what the form started with.
+  const unsaved = COMPONENT_NAMES.some((name) => form[name].trim() !== String(weights[name]));
   const total = current && COMPONENT_NAMES.reduce((sum, name) => sum + current[name], 0);
 
   const submit = handleSubmit((form) => {
@@ -71,6 +75,7 @@ function WeightsForm({ weights, defaults }: { weights: Weights; defaults: Weight
       noValidate
       className="sheet max-w-2xl space-y-6 p-5 sm:p-7"
     >
+      <LeaveGuard unsaved={unsaved && !change.isPending} />
       {COMPONENT_NAMES.map((name) => (
         <TextField
           key={name}

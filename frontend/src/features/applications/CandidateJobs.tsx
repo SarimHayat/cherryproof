@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
 import { formatDay } from "@/features/candidates/format";
+import { STAGES } from "@/features/hiring/stages";
 import { percent } from "@/features/matching/format";
 import { DecisionTag } from "@/features/matching/Decision";
 import { Meter } from "@/features/matching/Meter";
@@ -59,6 +60,17 @@ function JobEntry({ job, candidateId }: { job: CandidateJob; candidateId: string
         </Link>{" "}
         <DecisionTag decision={job.decision} />
       </h3>
+      {job.stage && (
+        <p>
+          On the hiring board:{" "}
+          <Link
+            to={`/jobs/${job.job_id}/hiring?person=${candidateId}`}
+            className="text-action underline"
+          >
+            {STAGES[job.stage]}
+          </Link>
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-x-4">
         <p className="text-muted">
           {job.applied_on ? `Applied on ${formatDay(job.applied_on)}` : "Did not apply"}

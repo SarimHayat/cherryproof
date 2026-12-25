@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@/api/client";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
+import { CheckingContext } from "@/components/checking";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CheckLabel, EvidenceNote, Quote } from "@/components/EvidenceNote";
@@ -12,7 +13,13 @@ import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
 import { StatTile, StatTiles } from "@/components/StatTile";
 import { CandidateJobs } from "@/features/applications/CandidateJobs";
-import { type Candidate, useCandidate, useDeleteCandidate } from "@/features/candidates/api";
+import { useCandidateJobs } from "@/features/applications/api";
+import {
+  type Candidate,
+  useCandidate,
+  useConfirmDetail,
+  useDeleteCandidate,
+} from "@/features/candidates/api";
 import { formatMonths, formatPeriod } from "@/features/candidates/format";
 import type { Resume } from "@/features/resumes/api";
 import { DownloadButton } from "@/features/resumes/DownloadButton";
@@ -51,6 +58,7 @@ export function CandidateMissing() {
 
 function Profile({ candidate }: { candidate: Candidate }) {
   const saved = Boolean(useLocation().state?.saved);
+  const confirm = useConfirmDetail(candidate.id);
   const name = candidate.full_name ?? "Name not found";
   const contactLine = sharedLine(candidate);
   const scanned = candidate.resumes.some((resume) => resume.used_ocr);
@@ -59,7 +67,9 @@ function Profile({ candidate }: { candidate: Candidate }) {
       ? "Unknown"
       : `${candidate.total_is_approximate ? "About " : ""}${formatMonths(candidate.total_months)}`;
   return (
-    <>
+    <CheckingContext
+      value={{ source: "resume", editTo: `/candidates/${candidate.id}/edit`, confirm }}
+    >
       <title>{`${name} | Cherryproof`}</title>
       {saved && (
         <p role="status" className="text-found font-medium">
@@ -74,6 +84,8 @@ function Profile({ candidate }: { candidate: Candidate }) {
             <EvidenceNote
               evidence={candidate.field_evidence.full_name}
               value={candidate.full_name}
+              entry="full_name"
+              what={name}
             />
             <p className="text-muted mt-1 wrap-anywhere">
               {candidate.work_experience[0]?.title ?? "No job title found"}
@@ -148,7 +160,11 @@ function Profile({ candidate }: { candidate: Candidate }) {
                   {job.description && (
                     <Lines text={job.description} className="mt-2 max-w-prose" />
                   )}
-                  <EvidenceNote evidence={job} />
+                  <EvidenceNote
+                    evidence={job}
+                    entry={job.id}
+                    what={[job.title, job.company].filter(Boolean).join(", ")}
+                  />
                 </li>
               ))}
             </ul>
@@ -168,7 +184,11 @@ function Profile({ candidate }: { candidate: Candidate }) {
                   </h3>
                   <p className="wrap-anywhere">{item.institution ?? "Institution not found"}</p>
                   <p className="text-muted">{formatPeriod(item.start, item.end)}</p>
-                  <EvidenceNote evidence={item} />
+                  <EvidenceNote
+                    evidence={item}
+                    entry={item.id}
+                    what={[item.degree, item.institution].filter(Boolean).join(", ")}
+                  />
                 </li>
               ))}
             </ul>
@@ -186,6 +206,8 @@ function Profile({ candidate }: { candidate: Candidate }) {
                       evidence={candidate.field_evidence[field]}
                       value={candidate[field]}
                       shownBelow={contactLine !== null}
+                      entry={field}
+                      what={candidate[field] ?? label}
                     />
                   </dd>
                 </div>
@@ -203,7 +225,8 @@ function Profile({ candidate }: { candidate: Candidate }) {
                         key={skill.id}
                         className="bg-panel rounded-full px-3 py-1 wrap-anywhere"
                       >
-                        {skill.name} <CheckLabel evidence={skill} />
+                        {skill.name}{" "}
+                        <CheckLabel evidence={skill} entry={skill.id} what={skill.name} />
                       </li>
                     ))}
                   </ul>
@@ -221,7 +244,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
           </Section>
         </div>
       </div>
-    </>
+    </CheckingContext>
   );
 }
 
@@ -262,6 +285,7 @@ function ResumeFile({ resume }: { resume: Resume }) {
 function DeleteCandidate({ id, name }: { id: string; name: string }) {
   const [open, setOpen] = useState(false);
   const remove = useDeleteCandidate(id);
+  const boards = useCandidateJobs(id).data?.filter((job) => job.stage) ?? [];
   const navigate = useNavigate();
   return (
     <>
@@ -277,7 +301,16 @@ function DeleteCandidate({ id, name }: { id: string; name: string }) {
           onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate("/candidates") })}
           onClose={() => setOpen(false)}
         >
-          <p>Their profile and uploaded files are removed permanently. This cannot be undone.</p>
+          <p>
+            This deletes their profile, uploaded files and scores, and what you decided about them.
+          </p>
+          {boards.length > 0 && (
+            <p>
+              They also leave the hiring board of {boards.map((job) => job.job_title).join(", ")},
+              with their stage, interview date and notes.
+            </p>
+          )}
+          <p>This cannot be undone.</p>
         </ConfirmDialog>
       )}
     </>

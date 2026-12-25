@@ -378,6 +378,15 @@ def latest_title(candidate: Candidate) -> str | None:
     return roles[0].title if roles else None
 
 
+def _degrees(candidate: Candidate) -> list[str]:
+    """Schools are left out: they are not used for matching."""
+    return [
+        ", ".join(filter(None, (item.degree, item.field_of_study)))
+        for item in candidates.newest_first(candidate.education)
+        if item.degree or item.field_of_study
+    ]
+
+
 def _summary(
     result: MatchResult,
     candidate: Candidate,
@@ -442,6 +451,7 @@ def _detail(
         confidence_reasons=result.confidence_reasons,
         weights=ScoringWeights.model_validate(result.weights),
         **{name.value: parts[name].explanation for name in ComponentName},
+        degrees=_degrees(candidate),
         is_newest=result.is_current,
         is_outdated=not is_fresh,
         created_at=result.created_at,
@@ -474,12 +484,7 @@ def compare(db: Session, job: Job, people: list[Candidate]) -> Comparison:
                 latest_title=about.latest_title,
                 total_months=about.total_months,
                 total_is_approximate=about.total_is_approximate,
-                # Schools are left out here too: they are not used for matching.
-                degrees=[
-                    ", ".join(filter(None, (item.degree, item.field_of_study)))
-                    for item in candidates.newest_first(person.education)
-                    if item.degree or item.field_of_study
-                ],
+                degrees=_degrees(person),
                 match=_detail(result[0], job, person, True, result[1]) if result else None,
             )
         )

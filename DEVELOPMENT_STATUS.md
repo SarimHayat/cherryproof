@@ -155,7 +155,8 @@ Last updated: 2026-12-25
 - When a resume has the job title and employer on one line, such as "Statistician, National Survey Office", the employer no longer stays in the title. On the two groups of public resumes used for practice, 8 more job titles and 2 more employers were right, and no kind of detail got worse. That is not a fair test, because rules were improved on these resumes. Resumes read before this change keep their details until they are read again.
 - The dashboard starts with what needs attention on the hiring boards of all jobs: interviews in the next seven days, and people to follow up with because the interview is over or nothing happened for more than five days. A name opens that person on their board. Looked at in a browser with invented people from 320 to 1440 pixels wide, in light and dark.
 - A polish of every page, without a new look: the menu shows where you are on a score or comparison, the list of people for a job is called the ranking everywhere, rows of tabs fade out where more follow, titles have one size, lists to choose from have their own arrow, bullets in job descriptions line up, and "Page not found" is easier to read. Looked at in a browser at 1440 and 390 pixels wide in light and dark, the changed pages also at 1024 and 768 and in high contrast, with invented people.
-- 1,220 automated tests in the project: 361 backend, 191 frontend and 668 NLP.
+- Fixes after a review of how it works in daily use. Reviewing: the name and the decision stay in view, keys decide and go to the next person, ticked people get one decision together, a degree the job asks for is shown, and a finished review leads to the hiring board. Not losing work: pages ask before unsaved changes are left, leaving the hiring board can be undone, a double click moves someone only one stage, and the delete questions say everything that goes. Finding the way: Job, Ranking and Hiring are next to every job title, a profile shows the person's stage, forms have the original text beside them, and the assistant says that it cannot see the hiring board. A "Check this" mark explains itself and can be confirmed as right. Changes are announced to screen readers. Tried in Chrome with a real mouse, keyboard and phone-sized touch screen, with invented people, and looked at from 390 to 1440 pixels wide, partly in dark.
+- 1,264 automated tests in the project: 370 backend, 209 frontend and 685 NLP.
 
 ## Outstanding
 
@@ -174,7 +175,7 @@ Last updated: 2026-12-25
 - Similarity between job titles is imperfect. "Data Analyst" is close to "Data Scientist", but "BI Developer" is not recognised as related. The reason for each decision is shown so the recruiter can disagree.
 - Unrelated texts still get a similarity of about 10 to 30%, so an unrelated resume scores around 10% and not zero.
 - "Not found in the resume" means the rules did not find the skill. The person may still have it.
-- Education requirements only affect the Meaning part. There is no separate check of degrees.
+- Education requirements only affect the Meaning part. The ranking shows the degrees in the resume next to them, but the recruiter has to judge whether they fit.
 - Names and similar details are left out of scoring, but hints can remain in free text, such as a language someone speaks.
 - "Match candidates" always scores every candidate, not only those who applied. The ranking can be narrowed to applicants afterwards.
 - Applications are recorded by the recruiter. There is no page where candidates apply themselves.
@@ -198,7 +199,6 @@ Last updated: 2026-12-25
 - Resumes that were already read keep the details found then. To use the improved rules and the trained model, delete the candidate and upload the resume again.
 - OCR is English only, and can misread letters. In the sample scan it reads `daniel.osei` as `daniel.ocsei`, so contact details from scans are always marked "Check this".
 - Word files that contain only pictures are not read with OCR.
-- A "Check this" mark stays until the value is changed. There is no way to confirm that a value is already right.
 - The background worker assumes one API process. Running several needs a different way to recover interrupted files.
 - Download managers such as Internet Download Manager take over PDF downloads in the browser. The app detects this and says so.
 - `uvicorn --reload` can stop at "Reloading..." on Windows. This also happens with an empty app, so it is not caused by Cherryproof.

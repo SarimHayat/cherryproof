@@ -90,7 +90,7 @@ def answer(
             question = reading
             result = _reply(replace(context, question=question))
             result.read_by_model = True
-    if question.ignored and question.intent != "unknown":
+    if question.ignored and question.intent not in ("unknown", "hiring"):
         result.notes.append(f"I did not use these words: {_quoted(question.ignored)}.")
     # What the conversation is about stays the same until an answer changes it.
     result.job_id = result.job_id or context.earlier_job
@@ -128,6 +128,8 @@ def _answer(context: _Context) -> Answer:
             "nationality, health or other personal characteristics. "
             "Ask about skills, experience or a job.",
         )
+    if question.intent == "hiring":
+        return _hiring(context)
     if question.without:
         skills = _listed(question.skills)
         return Answer(
@@ -152,7 +154,8 @@ def _answer(context: _Context) -> Answer:
         return Answer(
             intent="unknown",
             text="I did not understand that. I can find and compare candidates, summarize their "
-            "experience, explain scores and show which required skills are often not found.",
+            "experience, explain scores and show which required skills are often not found. "
+            "I cannot see the hiring board.",
         )
     return replies[question.intent](context)
 
@@ -703,6 +706,19 @@ def _how_scores_work(context: _Context) -> Answer:
             for name in ComponentName
             if getattr(weights, name.value)
         ],
+    )
+
+
+def _hiring(context: _Context) -> Answer:
+    """These are not looked up here. An answer from the scores would look like one, and mislead."""
+    jobs = context.question.jobs
+    return Answer(
+        intent="hiring",
+        text="I cannot see the hiring board: who you shortlisted, contacted or hired, "
+        "their interviews, or your notes. The dashboard shows the interviews of this week "
+        "and who to follow up with.",
+        notes=["To see whose resume overlaps most with a job, ask who fits best for it."],
+        job_id=uuid.UUID(jobs[0]) if len(jobs) == 1 else None,
     )
 
 

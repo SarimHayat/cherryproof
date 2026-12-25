@@ -13,6 +13,7 @@ from app.models import (
     Application,
     Candidate,
     CandidateSkill,
+    Confidence,
     DatePrecision,
     Education,
     MatchResult,
@@ -291,6 +292,28 @@ def edit(db: Session, candidate: Candidate, changes: CandidateUpdate) -> None:
     if sent & {"summary", "skills", "work_experience", "education", "full_name"}:
         stale.mark_scores(db, MatchResult.candidate_id == candidate.id)
     audit.record(db, candidate.owner_id, "candidate.edited", candidate.id)
+    db.commit()
+
+
+def confirm(db: Session, candidate: Candidate, entry: uuid.UUID | str) -> None:
+    """The recruiter compared a detail with the resume and says that it was read correctly."""
+    if isinstance(entry, str):
+        evidence = candidate.field_evidence.get(entry)
+        if evidence is None:
+            raise UnknownEntryError
+        candidate.field_evidence = candidate.field_evidence | {
+            entry: evidence | {"confidence": Confidence.HIGH}
+        }
+    else:
+        entries = [*candidate.skills, *candidate.work_experience, *candidate.education]
+        item = next((item for item in entries if item.id == entry), None)
+        if item is None:
+            raise UnknownEntryError
+        if item.confidence == Confidence.LOW:
+            item.confidence = Confidence.HIGH
+            # How sure a score is depends on how much of the resume was unclear.
+            stale.mark_scores(db, MatchResult.candidate_id == candidate.id)
+    audit.record(db, candidate.owner_id, "candidate.confirmed", candidate.id)
     db.commit()
 
 

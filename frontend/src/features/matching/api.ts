@@ -104,6 +104,16 @@ export function useDecide(jobId: string, candidateId: string) {
   });
 }
 
+/** The same decision for several people. Either everyone gets it, or nobody. */
+export function useDecideTogether(jobId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (change: components["schemas"]["DecisionsChange"]) =>
+      request<components["schemas"]["DecisionsChanged"]>("PUT", `/jobs/${jobId}/decisions`, change),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["matches"] }),
+  });
+}
+
 export function useRunMatching(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({

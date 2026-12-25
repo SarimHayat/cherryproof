@@ -44,6 +44,16 @@ export function useEditCandidate(id: string) {
   });
 }
 
+/** Says that a detail was read correctly: the id of an entry, or the name of a contact detail. */
+export function useConfirmDetail(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (entry: string) =>
+      request<Candidate>("POST", `/candidates/${id}/confirm`, { entry }),
+    onSuccess: (candidate) => queryClient.setQueryData(["candidates", "one", id], candidate),
+  });
+}
+
 export function useDeleteCandidate(id: string) {
   const queryClient = useQueryClient();
   return useMutation({

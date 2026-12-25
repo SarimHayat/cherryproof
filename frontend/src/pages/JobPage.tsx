@@ -3,21 +3,25 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
+import { CheckingContext } from "@/components/checking";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EvidenceNote } from "@/components/EvidenceNote";
 import { Lines } from "@/components/Lines";
 import { Section } from "@/components/Section";
 import { StatTile, StatTiles } from "@/components/StatTile";
+import { useBoard } from "@/features/hiring/api";
 import {
   type Job,
   type JobStatus,
   type Requirement,
   useAnalyzeJob,
+  useConfirmRequirement,
   useDeleteJob,
   useEditJob,
 } from "@/features/jobs/api";
 import { JobLoader } from "@/features/jobs/JobLoader";
+import { JobViews } from "@/features/jobs/JobViews";
 import { StatusLabel } from "@/features/jobs/StatusLabel";
 
 export function JobPage() {
@@ -25,7 +29,7 @@ export function JobPage() {
 }
 
 const NEXT_STATUS: Record<JobStatus, { status: JobStatus; label: string }> = {
-  draft: { status: "open", label: "Open job" },
+  draft: { status: "open", label: "Open for matching" },
   open: { status: "closed", label: "Close job" },
   closed: { status: "open", label: "Reopen job" },
 };
@@ -33,6 +37,7 @@ const NEXT_STATUS: Record<JobStatus, { status: JobStatus; label: string }> = {
 function JobView({ job }: { job: Job }) {
   const saved = Boolean(useLocation().state?.saved);
   const edit = useEditJob(job.id);
+  const confirm = useConfirmRequirement(job.id);
   const next = NEXT_STATUS[job.status];
   const of = (kind: Requirement["kind"], importance?: Requirement["importance"]) =>
     job.requirements.filter(
@@ -40,7 +45,9 @@ function JobView({ job }: { job: Job }) {
     );
   const years = Math.max(0, ...of("experience").map((item) => item.minimum_years ?? 0));
   return (
-    <>
+    <CheckingContext
+      value={{ source: "job description", editTo: `/jobs/${job.id}/requirements`, confirm }}
+    >
       <title>{`${job.title} | Cherryproof`}</title>
       {saved && (
         <p role="status" className="text-found font-medium">
@@ -49,7 +56,12 @@ function JobView({ job }: { job: Job }) {
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{job.title}</h1>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
+              {job.title}
+            </h1>
+            <JobViews jobId={job.id} />
+          </div>
           <p className="mt-1.5 flex flex-wrap items-center gap-3">
             <StatusLabel status={job.status} />
             {job.applicants === 0 ? (
@@ -79,7 +91,8 @@ function JobView({ job }: { job: Job }) {
       {edit.isError && <Alert>{edit.error.message}</Alert>}
       {job.status === "draft" && !job.requirements_outdated && (
         <p className="sheet p-4">
-          Check the requirements against the description and correct any mistakes, then open the job.
+          Check the requirements against the description and correct any mistakes. Then open the job
+          for matching, to compare candidates with it.
         </p>
       )}
       {job.requirements_outdated && <Outdated id={job.id} />}
@@ -133,7 +146,7 @@ function JobView({ job }: { job: Job }) {
           </Section>
         </div>
       </div>
-    </>
+    </CheckingContext>
   );
 }
 
@@ -166,7 +179,7 @@ function Group({ title, items, showImportance = false }: GroupProps) {
             {showImportance && item.importance === "preferred" && (
               <p className="text-muted text-sm">Preferred</p>
             )}
-            <EvidenceNote evidence={item} value={item.text} />
+            <EvidenceNote evidence={item} value={item.text} entry={item.id} what={item.text} />
           </li>
         ))}
       </ul>
@@ -203,25 +216,52 @@ function Outdated({ id }: { id: string }) {
 
 function DeleteJob({ job }: { job: Job }) {
   const [open, setOpen] = useState(false);
-  const remove = useDeleteJob(job.id);
-  const navigate = useNavigate();
   return (
     <>
       <Button variant="danger" onClick={() => setOpen(true)}>
         Delete
       </Button>
-      {open && (
-        <ConfirmDialog
-          title={`Delete ${job.title}?`}
-          confirmLabel="Delete job"
-          busy={remove.isPending}
-          error={remove.error?.message}
-          onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate("/jobs") })}
-          onClose={() => setOpen(false)}
-        >
-          <p>The job and its requirements are removed permanently. This cannot be undone.</p>
-        </ConfirmDialog>
-      )}
+      {open && <DeleteDialog job={job} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+function DeleteDialog({ job, onClose }: { job: Job; onClose: () => void }) {
+  const remove = useDeleteJob(job.id);
+  const close = useEditJob(job.id);
+  const navigate = useNavigate();
+  const people = useBoard(job.id).data?.people.length ?? 0;
+  return (
+    <ConfirmDialog
+      title={`Delete ${job.title}?`}
+      confirmLabel="Delete job"
+      busy={remove.isPending || close.isPending}
+      error={(remove.error ?? close.error)?.message}
+      onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate("/jobs") })}
+      onClose={onClose}
+      instead={
+        job.status === "open"
+          ? {
+              label: "Close it instead",
+              onClick: () => close.mutate({ status: "closed" }, { onSuccess: onClose }),
+            }
+          : undefined
+      }
+    >
+      <p>
+        This deletes the job with its requirements, all scores for it and your decisions. The
+        candidates themselves stay.
+      </p>
+      {people > 0 && (
+        <p>
+          Its hiring board goes too, with the stages, interview dates and notes of {people}{" "}
+          {people === 1 ? "person" : "people"}.
+        </p>
+      )}
+      <p>
+        This cannot be undone.
+        {job.status === "open" && " Closing the job stops the matching and keeps everything."}
+      </p>
+    </ConfirmDialog>
   );
 }

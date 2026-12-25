@@ -1374,6 +1374,85 @@
         }
       }
     },
+    "/api/v1/candidates/{candidate_id}/confirm": {
+      "post": {
+        "tags": [
+          "candidates"
+        ],
+        "summary": "Confirm Entry",
+        "description": "Say that a detail was read correctly, so that it is no longer marked to be checked.",
+        "operationId": "confirm_entry_api_v1_candidates__candidate_id__confirm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntryConfirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/jobs": {
       "get": {
         "tags": [
@@ -1808,6 +1887,85 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/requirements/{requirement_id}/confirm": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Confirm Requirement",
+        "description": "Say that a requirement was read correctly, so that it is no longer marked to be checked.",
+        "operationId": "confirm_requirement_api_v1_jobs__job_id__requirements__requirement_id__confirm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "requirement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Requirement Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2527,6 +2685,85 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/decisions": {
+      "put": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Decide Together",
+        "description": "The same decision for several candidates. Either all of them get it, or none.",
+        "operationId": "decide_together_api_v1_jobs__job_id__decisions_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionsChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionsChanged"
+                }
+              }
+            }
           },
           "401": {
             "content": {
@@ -3667,6 +3904,7 @@
               "explain",
               "common_skills",
               "jobs",
+              "hiring",
               "unknown"
             ],
             "title": "Intent",
@@ -4032,6 +4270,17 @@
             ],
             "description": "What you decided. Empty until you do"
           },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HiringStage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far they are on the hiring board. Empty when they are not on it"
+          },
           "is_outdated": {
             "type": "boolean",
             "title": "Is Outdated",
@@ -4053,6 +4302,7 @@
           "job_status",
           "applied_on",
           "decision",
+          "stage",
           "is_outdated",
           "scores"
         ],
@@ -4626,6 +4876,58 @@
         "title": "DecisionCounts",
         "description": "How many scored candidates are on each list. Search and list filters do not change these."
       },
+      "DecisionsChange": {
+        "properties": {
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Send null to take a decision back"
+          },
+          "candidate_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Candidate Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "candidate_ids"
+        ],
+        "title": "DecisionsChange",
+        "description": "The same decision about several people."
+      },
+      "DecisionsChanged": {
+        "properties": {
+          "changed": {
+            "type": "integer",
+            "title": "Changed",
+            "description": "How many had another decision, or none, before"
+          },
+          "off_the_shortlist": {
+            "type": "integer",
+            "title": "Off The Shortlist",
+            "description": "How many of them left the hiring board. Their stage and notes are kept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changed",
+          "off_the_shortlist"
+        ],
+        "title": "DecisionsChanged"
+      },
       "EducationInput": {
         "properties": {
           "id": {
@@ -4808,6 +5110,34 @@
           "end"
         ],
         "title": "EducationResponse"
+      },
+      "EntryConfirm": {
+        "properties": {
+          "entry": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "full_name",
+                  "email",
+                  "phone",
+                  "location"
+                ]
+              }
+            ],
+            "title": "Entry",
+            "description": "The id of a skill, job or education entry, or the name of a contact detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry"
+        ],
+        "title": "EntryConfirm"
       },
       "ErrorResponse": {
         "properties": {
@@ -5791,6 +6121,14 @@
           "tfidf": {
             "$ref": "#/components/schemas/TfidfDetail"
           },
+          "degrees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Degrees",
+            "description": "From the profile as it is now. Only their words count, in `semantic`"
+          },
           "is_newest": {
             "type": "boolean",
             "title": "Is Newest",
@@ -5825,6 +6163,7 @@
           "semantic",
           "experience",
           "tfidf",
+          "degrees",
           "is_newest",
           "is_outdated",
           "created_at"

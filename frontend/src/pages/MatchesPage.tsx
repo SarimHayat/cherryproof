@@ -3,6 +3,7 @@ import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { PAGE_SIZE } from "@/api/client";
 import { Alert } from "@/components/Alert";
+import { announce } from "@/components/Announcer";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Avatar } from "@/components/Avatar";
@@ -10,6 +11,7 @@ import { Checkbox } from "@/components/Checkbox";
 import { ListTabs } from "@/components/ListTabs";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Pages } from "@/components/Pages";
+import { useKeys } from "@/components/useKeys";
 import { SelectionBar } from "@/features/candidates/SelectionBar";
 import { useSelection } from "@/features/candidates/selection";
 import type { Job } from "@/features/jobs/api";
@@ -24,7 +26,9 @@ import {
   useRunMatching,
 } from "@/features/matching/api";
 import { DecisionTag } from "@/features/matching/Decision";
+import { DecideTogether } from "@/features/matching/DecideTogether";
 import { DECISIONS, nameOf, percent } from "@/features/matching/format";
+import { useKeysSetting } from "@/features/matching/keys";
 import { MatchPanel } from "@/features/matching/MatchPanel";
 import { Meter } from "@/features/matching/Meter";
 import { Pips } from "@/features/matching/Pips";
@@ -70,10 +74,7 @@ function Matches({ job }: { job: Job }) {
   const previous = people[index < 0 ? place - 1 : index - 1]?.id;
   const next = people[index < 0 ? place : index + 1]?.id;
   usePrepareMatch(next);
-
-  useEffect(() => {
-    if (panel.current) panel.current.scrollTop = 0;
-  }, [shown]);
+  const [keys, setKeys] = useKeysSetting();
 
   /** The address with some parts changed, so that "back" works and a list can be bookmarked. */
   function changed(parts: Record<string, string>) {
@@ -92,10 +93,19 @@ function Matches({ job }: { job: Job }) {
   function step(person: string) {
     open(person);
     document.getElementById(`person-${person}`)?.scrollIntoView?.({ block: "nearest" });
+    const at = people.findIndex((match) => match.id === person);
+    announce(`${nameOf(people[at]!)}, ${page * PAGE_SIZE + at + 1} of ${matches.data!.total}`);
   }
+  const goTo = (person?: string) => () => {
+    // On a phone the list hides the person, and then there is nobody to go on from.
+    const visible = panel.current?.checkVisibility?.() ?? true;
+    if (person && visible) step(person);
+  };
+  useKeys({ ArrowLeft: goTo(previous), ArrowRight: goTo(next) }, keys);
 
   const { data } = matches;
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
+  const allReviewed = everyone > 0 && filters.decision === "none" && !filters.text;
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_31rem]">
       <title>{`Ranking for ${job.title} | Cherryproof`}</title>
@@ -107,16 +117,11 @@ function Matches({ job }: { job: Job }) {
             </h1>
             <JobViews jobId={job.id} />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink to={`/jobs/${job.id}`} variant="outline">
-              See job
+          {data && data.candidates > 0 && (
+            <ButtonLink to="/resumes" variant="outline">
+              Upload resumes
             </ButtonLink>
-            {data && data.candidates > 0 && (
-              <ButtonLink to="/resumes" variant="outline">
-                Upload resumes
-              </ButtonLink>
-            )}
-          </div>
+          )}
         </div>
         {matches.isPending && <Loading what="the ranking" rows={8} />}
         {matches.isError && <LoadFailed error={matches.error} onRetry={matches.refetch} />}
@@ -164,7 +169,20 @@ function Matches({ job }: { job: Job }) {
                     onOpen={open}
                   />
                 )}
-                {data.total === 0 && (
+                {data.total === 0 && allReviewed && (
+                  <div className="border-line flex flex-wrap items-center justify-between gap-x-5 gap-y-4 border-t px-5 py-8">
+                    <p role="status">
+                      <span className="font-semibold">
+                        Everyone {filters.applicantsOnly ? "who applied " : ""}is reviewed:
+                      </span>{" "}
+                      {inWords(data.decisions)}.
+                    </p>
+                    {data.decisions.shortlist > 0 && (
+                      <ButtonLink to={`/jobs/${job.id}/hiring`}>Open the hiring board</ButtonLink>
+                    )}
+                  </div>
+                )}
+                {data.total === 0 && !allReviewed && (
                   <p role="status" className="text-muted border-line border-t px-5 py-8">
                     {everyone === 0
                       ? "None of the applicants have a score yet."
@@ -180,7 +198,13 @@ function Matches({ job }: { job: Job }) {
               total={data.total}
               onChange={(next) => setAddress(changed({ page: String(next + 1), person: "" }))}
             />
-            <SelectionBar selection={selection} jobId={job.id} />
+            <SelectionBar
+              selection={selection}
+              jobId={job.id}
+              actions={(done) => (
+                <DecideTogether jobId={job.id} candidateIds={selection.ids} onDone={done} />
+              )}
+            />
           </>
         )}
       </div>
@@ -189,7 +213,7 @@ function Matches({ job }: { job: Job }) {
           ref={panel}
           tabIndex={-1}
           aria-label="Chosen person"
-          className={`outline-none [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-control)_transparent] lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto ${chosen ? "" : "max-lg:hidden"}`}
+          className={`outline-none lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col lg:self-start ${chosen ? "" : "max-lg:hidden"}`}
         >
           <Link
             to={{ search: changed({ person: "" }).toString() }}
@@ -199,7 +223,7 @@ function Matches({ job }: { job: Job }) {
             Back to the list
           </Link>
           {(previous || next) && (
-            <div className="mb-4 flex min-h-11 items-center justify-between gap-2">
+            <div className="mb-4 flex min-h-11 shrink-0 items-center justify-between gap-2">
               <p className="text-muted text-sm tabular-nums">
                 {index >= 0 && data && `${page * PAGE_SIZE + index + 1} of ${data.total}`}
               </p>
@@ -222,6 +246,9 @@ function Matches({ job }: { job: Job }) {
           <MatchPanel
             key={shown}
             id={shown}
+            job={job}
+            keys={keys}
+            onKeys={setKeys}
             // A decision can move someone to another list. They stay open until you choose another.
             onDecided={() =>
               setAddress(changed({ person: shown }), { replace: true, preventScrollReset: true })
@@ -231,6 +258,19 @@ function Matches({ job }: { job: Job }) {
       )}
     </div>
   );
+}
+
+/** Such as "3 shortlisted, 4 maybe, 5 no". */
+function inWords(decisions: MatchList["decisions"]): string {
+  const parts = [
+    [decisions.shortlist, "shortlisted"],
+    [decisions.maybe, "maybe"],
+    [decisions.no, "no"],
+  ] as const;
+  return parts
+    .filter(([count]) => count > 0)
+    .map(([count, word]) => `${count} ${word}`)
+    .join(", ");
 }
 
 function SearchBox({ text, onSearch }: { text: string; onSearch: (text: string) => void }) {
@@ -290,7 +330,7 @@ function RunPanel({ job, list, first, onDone }: RunPanelProps) {
       <section className="sheet flex flex-wrap items-center justify-between gap-3 p-5">
         <p>
           {job.status === "draft"
-            ? "Check the requirements and open this job, then you can match candidates."
+            ? "Check the requirements and open this job for matching. Then you can match candidates."
             : `This job is closed. Reopen it to score ${people}.`}
         </p>
         <ButtonLink to={`/jobs/${job.id}`}>

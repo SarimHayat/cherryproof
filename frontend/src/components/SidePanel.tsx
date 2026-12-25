@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { Announcer } from "./Announcer";
 
 interface SidePanelProps {
   label: string;
@@ -42,6 +43,7 @@ export function SidePanel({ label, children, onClose }: SidePanelProps) {
           <X aria-hidden className="size-5" />
         </button>
         {children}
+        <Announcer />
       </div>
     </dialog>
   );

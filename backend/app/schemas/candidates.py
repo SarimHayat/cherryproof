@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -131,6 +131,12 @@ class WorkInput(_Period):
         if self.is_current and self.end:
             raise ValueError("A current job cannot have an end date.")
         return self
+
+
+class EntryConfirm(BaseModel):
+    entry: uuid.UUID | Literal["full_name", "email", "phone", "location"] = Field(
+        description="The id of a skill, job or education entry, or the name of a contact detail"
+    )
 
 
 class CandidateUpdate(BaseModel):

@@ -315,3 +315,41 @@ def test_ordinary_questions_are_not_personal(question):
 )
 def test_strange_questions_do_not_break_it(question):
     assert ask(question).intent in INTENTS
+
+
+# What happens after the scores is not looked up, so it must not look like another question
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Who has an interview this week?",
+        "When is Priya's interview?",
+        "Which candidates should I follow up with?",
+        "Who is on the shortlist for Data Analyst?",
+        "Compare the shortlisted candidates for Data Analyst",
+        "What stage is Priya in?",
+        "What is Priya's stage?",
+        "Who has been contacted?",
+        "Who did we hire or who was hired?",
+        "Who got an offer?",
+        "Show my notes about Daniel Osei",
+        "Who is the best on the shortlist?",
+    ],
+)
+def test_questions_about_the_hiring_board_are_noticed(question):
+    assert ask(question).intent == "hiring"
+
+
+@pytest.mark.parametrize(
+    ("question", "intent"),
+    [
+        ("Who are the best candidates to interview for Data Analyst?", "rank"),
+        ("Find candidates with interviewing experience", "find"),
+        ("Who has done user interviews?", "find"),
+        ("Find stage managers", "find"),
+        ("Tell me about Priya", "summarize"),
+    ],
+)
+def test_ordinary_questions_are_not_about_the_hiring_board(question, intent):
+    assert ask(question).intent == intent

@@ -91,6 +91,9 @@ class MatchDetail(BaseModel):
     semantic: SemanticDetail
     experience: ExperienceDetail
     tfidf: TfidfDetail
+    degrees: list[str] = Field(
+        description="From the profile as it is now. Only their words count, in `semantic`"
+    )
     is_newest: bool = Field(description="False once this candidate was scored again for this job")
     is_outdated: bool = Field(description="True when something changed since this was calculated")
     created_at: datetime

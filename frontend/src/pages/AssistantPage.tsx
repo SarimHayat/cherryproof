@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { TextField } from "@/components/TextField";
@@ -42,7 +43,11 @@ export function AssistantPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Assistant</h1>
           <p className="text-muted mt-1">
             Ask about your candidates and jobs. Every answer is looked up in your records and links
-            to them.
+            to them. It does not know the hiring board: for interviews and follow-ups, see the{" "}
+            <Link to="/" className="underline">
+              dashboard
+            </Link>
+            .
           </p>
         </div>
         {turns.length > 0 && (

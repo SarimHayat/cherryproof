@@ -225,3 +225,19 @@ def test_audit_log_never_contains_job_text(client, db, ana, job):
         "job.deleted",
         "job.requirements_edited",
     ]
+
+
+# "This is right"
+
+
+def test_an_unsure_requirement_can_be_confirmed(client, db, ana, job):
+    item = db.scalars(select(JobRequirement)).first()
+    item.confidence = "low"
+    db.commit()
+    url = f"/api/v1/jobs/{job['id']}/requirements/{item.id}/confirm"
+    assert client.post(url, headers=sign_in(client, "ben@example.com")).status_code == 404
+    after = client.post(url, headers=ana).json()
+    shown = next(r for r in after["requirements"] if r["id"] == str(item.id))
+    assert (shown["confidence"], shown["source"]) == ("high", "extracted")
+    gone = f"/api/v1/jobs/{job['id']}/requirements/{job['id']}/confirm"
+    assert "Reload" in client.post(gone, headers=ana).json()["detail"]

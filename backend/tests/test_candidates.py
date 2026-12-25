@@ -4,7 +4,7 @@ from app.schemas.dates import precision_of, to_date, to_partial
 from cherryproof_nlp import samples
 from sqlalchemy import func, select
 
-from .helpers import add_candidate
+from .helpers import add_candidate, sign_in
 
 
 @pytest.fixture
@@ -181,3 +181,37 @@ def test_deleting_a_candidate_removes_rows_and_files(client, db, ana, candidate,
     for model in (Candidate, Resume, CandidateSkill, Education, WorkExperience):
         assert db.scalar(select(func.count()).select_from(model)) == 0
     assert not [path for path in storage_dir.rglob("*") if path.is_file()]
+
+
+# "This is right"
+
+
+def confirm(client, headers, candidate, entry, status=200):
+    url = f"/api/v1/candidates/{candidate['id']}/confirm"
+    response = client.post(url, headers=headers, json={"entry": entry})
+    assert response.status_code == status, response.text
+    return response.json()
+
+
+def test_an_unsure_detail_can_be_confirmed(client, db, ana, candidate):
+    skill = db.scalars(select(CandidateSkill)).first()
+    skill.confidence = "low"
+    person = db.scalar(select(Candidate))
+    location = person.field_evidence["location"]
+    person.field_evidence = person.field_evidence | {"location": location | {"confidence": "low"}}
+    db.commit()
+    confirm(client, ana, candidate, str(skill.id))
+    after = confirm(client, ana, candidate, "location")
+    shown = next(item for item in after["skills"] if item["id"] == str(skill.id))
+    # It still comes from the resume, so its line stays.
+    assert (shown["confidence"], shown["source"]) == ("high", "extracted")
+    assert shown["evidence"]
+    assert after["field_evidence"]["location"] == location | {"confidence": "high"}
+
+
+def test_only_details_of_this_profile_can_be_confirmed(client, ana, candidate):
+    other = sign_in(client, "ben@example.com")
+    skill = candidate["skills"][0]["id"]
+    confirm(client, other, candidate, skill, 404)
+    confirm(client, ana, candidate, candidate["id"], 404)
+    confirm(client, ana, candidate, "summary", 422)

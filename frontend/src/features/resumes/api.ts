@@ -23,10 +23,12 @@ export function useResumes() {
   });
 }
 
-export const useResume = (id: string) =>
+/** Loads nothing while there is no id. */
+export const useResume = (id: string | undefined) =>
   useQuery({
     queryKey: ["resumes", id],
-    queryFn: () => request<ResumeDetail>("GET", `/resumes/${encodeURIComponent(id)}`),
+    queryFn: () => request<ResumeDetail>("GET", `/resumes/${encodeURIComponent(id!)}`),
+    enabled: id !== undefined,
   });
 
 export const usePagePicture = (id: string, page: number) =>

@@ -11,7 +11,9 @@ import { ApiError } from "@/api/client";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { SelectField } from "@/components/SelectField";
+import { BesideSource } from "@/components/SourceText";
 import { TextArea } from "@/components/TextArea";
 import { TextField } from "@/components/TextField";
 import { type Job, useEditRequirements } from "@/features/jobs/api";
@@ -36,7 +38,7 @@ function Editor({ job }: { job: Job }) {
   const { register, control, handleSubmit, setError, formState } = useForm<RequirementsForm>({
     defaultValues: initial,
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
 
   const submit = handleSubmit(async (form) => {
     setFailure(undefined);
@@ -60,47 +62,50 @@ function Editor({ job }: { job: Job }) {
       <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
         Requirements for {job.title}
       </h1>
-      <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-12 p-5 sm:p-7">
-        <section className="space-y-5">
-          <h2 className="text-lg font-semibold">Skills</h2>
-          <p className="text-muted">
-            Write one skill per line. When either of two is enough, write them together, such as
-            “React or Angular”.
-          </p>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <TextArea
-              label="Required skills"
-              rows={9}
-              error={errors.required_skills?.message}
-              {...register("required_skills")}
-            />
-            <TextArea
-              label="Preferred skills"
-              rows={9}
-              error={errors.preferred_skills?.message}
-              {...register("preferred_skills")}
-            />
+      <LeaveGuard unsaved={isDirty && !isSubmitting} />
+      <BesideSource title="Job description" text={job.description}>
+        <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-12 p-5 sm:p-7">
+          <section className="space-y-5">
+            <h2 className="text-lg font-semibold">Skills</h2>
+            <p className="text-muted">
+              Write one skill per line. When either of two is enough, write them together, such as
+              “React or Angular”.
+            </p>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <TextArea
+                label="Required skills"
+                rows={9}
+                error={errors.required_skills?.message}
+                {...register("required_skills")}
+              />
+              <TextArea
+                label="Preferred skills"
+                rows={9}
+                error={errors.preferred_skills?.message}
+                {...register("preferred_skills")}
+              />
+            </div>
+          </section>
+          {ROW_KINDS.map((kind) => (
+            <Rows key={kind} kind={kind} control={control} register={register} errors={errors} />
+          ))}
+          <TextArea
+            label="Responsibilities, one per line"
+            rows={8}
+            error={errors.responsibilities?.message}
+            {...register("responsibilities")}
+          />
+          {failure && <Alert>{failure}</Alert>}
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" busy={isSubmitting}>
+              Save changes
+            </Button>
+            <ButtonLink to={`/jobs/${job.id}`} variant="outline">
+              Cancel
+            </ButtonLink>
           </div>
-        </section>
-        {ROW_KINDS.map((kind) => (
-          <Rows key={kind} kind={kind} control={control} register={register} errors={errors} />
-        ))}
-        <TextArea
-          label="Responsibilities, one per line"
-          rows={8}
-          error={errors.responsibilities?.message}
-          {...register("responsibilities")}
-        />
-        {failure && <Alert>{failure}</Alert>}
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" busy={isSubmitting}>
-            Save changes
-          </Button>
-          <ButtonLink to={`/jobs/${job.id}`} variant="outline">
-            Cancel
-          </ButtonLink>
-        </div>
-      </form>
+        </form>
+      </BesideSource>
     </>
   );
 }

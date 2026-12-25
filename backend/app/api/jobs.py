@@ -13,6 +13,7 @@ from app.services import jobs
 
 router = APIRouter(prefix="/jobs", tags=["jobs"], responses={401: {"model": ErrorResponse}})
 NOT_FOUND = {404: {"model": ErrorResponse}}
+REQUIREMENT_GONE = "A requirement was removed since you opened this page. Reload and try again."
 
 
 def own_job(db: DbSession, user: CurrentUser, job_id: uuid.UUID, *, change: bool = False) -> Job:
@@ -84,8 +85,19 @@ def replace_requirements(
         jobs.replace_requirements(db, job, data.requirements)
     except jobs.UnknownRequirementError:
         db.rollback()
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND,
-            "A requirement was removed since you opened this page. Reload and try again.",
-        ) from None
+        raise HTTPException(status.HTTP_404_NOT_FOUND, REQUIREMENT_GONE) from None
+    return jobs.detail(db, job)
+
+
+@router.post("/{job_id}/requirements/{requirement_id}/confirm", responses=NOT_FOUND)
+def confirm_requirement(
+    job_id: uuid.UUID, requirement_id: uuid.UUID, user: CurrentUser, db: DbSession
+) -> JobDetail:
+    """Say that a requirement was read correctly, so that it is no longer marked to be checked."""
+    job = own_job(db, user, job_id, change=True)
+    try:
+        jobs.confirm_requirement(db, job, requirement_id)
+    except jobs.UnknownRequirementError:
+        db.rollback()
+        raise HTTPException(status.HTTP_404_NOT_FOUND, REQUIREMENT_GONE) from None
     return jobs.detail(db, job)

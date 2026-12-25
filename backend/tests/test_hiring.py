@@ -242,3 +242,16 @@ def test_interviews_come_in_the_order_of_their_dates(client, ana, job, people):
     for name in ("priya", "grace"):
         change(client, ana, job, people[name], stage="offer")
     assert board(client, ana, job)[0]["candidate_name"] == "Priya Nair"  # the higher score
+
+
+def test_the_profile_says_how_far_someone_is(client, ana, job, priya):
+    def stage():
+        url = f"/api/v1/candidates/{priya['id']}/matches"
+        [item] = client.get(url, headers=ana).json()
+        return item["stage"]
+
+    assert stage() == "shortlisted"
+    change(client, ana, job, priya, stage="interview")
+    assert stage() == "interview"
+    decide(client, ana, job, priya, "no")  # off the board, although the stage is kept
+    assert stage() is None

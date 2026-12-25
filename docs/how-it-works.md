@@ -25,15 +25,18 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 ## Reading job descriptions
 
 1. The recruiter pastes the description. Rules find the job title, skills, experience, education, responsibilities and other requirements, and keep the sentence each one came from.
-2. A skill is *required* only when the description asks for it. A skill that is only mentioned, for example in the duties, is listed as *preferred* and marked "Check this".
+2. A skill is *required* only when the description asks for it. A skill that is only mentioned, for example in the duties, is listed as *preferred* and marked "Check this". Press the mark to see the sentence, and say that it is right or correct it.
 3. "React or Angular" is kept as one requirement that either skill meets.
 4. Lines about personal characteristics such as age, gender or nationality are left out, and the recruiter is told which ones.
-5. Every job starts as a draft. The recruiter corrects the requirements, then opens the job.
+5. Every job starts as a draft. The recruiter corrects the requirements, with the description next to the form, then opens the job for matching.
 6. Changing the description later never changes the requirements silently. The app says they may be out of date and offers to read them again.
 
 ## Deciding who to talk to
 
 - In a job's **Ranking**, choose a person to see their evidence, then press **Shortlist**, **Maybe** or **No**. Press the same button again to take the decision back.
+- With a keyboard, press **S**, **M** or **N** to decide, and the arrow keys for the previous or next person. The keys never take a decision back, and they can be turned off under the buttons.
+- To decide about several people at once, tick them in the list and choose one of the three.
+- A degree that the job asks for is shown next to the degrees in the resume. Cherryproof does not judge it: a degree has no part of its own in the score.
 - The strip above the list shows where everyone stands between 0 and 100%, so you can see whether somebody is far ahead or many are close together. A filled green circle is on the shortlist, a yellow one is a Maybe, and an empty one is a No. Click a circle to open that person.
 - The tabs show everyone, the people still to review, and each of the three groups.
 - A decision belongs to one job. The same person can be on the shortlist for one job and a "No" for another.
@@ -41,14 +44,14 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 
 ## From the shortlist to the first day
 
-- Next to a job's title, switch from **Ranking** to **Hiring**. Everyone on the shortlist is there, in the column of their stage: Shortlisted, Contacted, Interview, Offer or Hired.
+- Next to a job's title, switch between **Job**, **Ranking** and **Hiring**. **Hiring** is the hiring board. Everyone on the shortlist is there, in the column of their stage: Shortlisted, Contacted, Interview, Offer or Hired.
 - Drag a card to another column, or open a person and press **Move to**. On a phone or a small screen, one column shows at a time, and you move people with the buttons.
 - Opening a person shows their email address, phone number, resume, interview date, your notes and every move so far. **Message** has a text ready (see below) and **Call** opens your own phone program.
 - A card says "Waiting" when nothing was noted or moved for more than five days. An interview that is over is marked too, so that you decide what comes next.
 - The dashboard brings this together for all your jobs. **Interviews** lists those of the next seven days. **Time to follow up** lists interviews that are over, and people for whom nothing happened for more than five days. Click a name to open that person on the board. When nobody needs attention, the lists are not there.
 - A note, a move or a new interview date takes someone off **Time to follow up**. So does closing the job, but its interviews that are still to come stay on the list.
 - **Not selected** takes someone off the board. Nothing is deleted, and they can be put back where they were.
-- Stages and notes belong to one job. If you take someone off the shortlist, they leave the board, and their stage and notes are kept for when they return. Deleting the candidate or the job deletes them.
+- Stages and notes belong to one job. If you take someone off the shortlist, they leave the board. The app says so and offers **Undo**, and their stage and notes are kept for when they return. Deleting the candidate or the job deletes them.
 - Only you move people. Stages and notes never change a score.
 
 ## Writing to someone
@@ -76,7 +79,7 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 - Tick two to four candidates, choose **Compare**, and pick a job. Each row is one thing the job asks for, with the resume line that shows it.
 - Only up-to-date scores are compared. If one is missing or out of date, the app asks you to update it first, so nobody is measured with older requirements or weights.
 - Schools are left out of the comparison, as they are in matching.
-- To record who applied, tick candidates and choose **Add to a job**. This does not change any score.
+- To record who applied, tick people under **Candidates** and choose **Add to a job**. This does not change any score.
 
 ## Analytics
 

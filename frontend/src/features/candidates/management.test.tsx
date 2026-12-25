@@ -178,6 +178,7 @@ describe("the jobs of a candidate", () => {
       job_status: "open",
       applied_on: "2026-11-02",
       decision: "shortlist",
+      stage: "contacted",
       is_outdated: true,
       scores: [past("m2", 0.8), past("m1", 0.6)],
     },
@@ -187,6 +188,7 @@ describe("the jobs of a candidate", () => {
       job_status: "draft",
       applied_on: null,
       decision: null,
+      stage: null,
       is_outdated: false,
       scores: [],
     },
@@ -206,6 +208,17 @@ describe("the jobs of a candidate", () => {
     expect(screen.getByText("Shortlist").closest("h3")).toHaveTextContent("Data Analyst");
     expect(screen.getByText("1 earlier score")).toBeVisible();
     expect(screen.getByText("No score, because this job is still a draft.")).toBeVisible();
+  });
+
+  it("leads to their place on the hiring board, and names it before deleting them", async () => {
+    fakeApi(shown);
+    const { user } = open("/candidates/c1");
+    expect(await screen.findByRole("link", { name: "Contacted" })).toHaveAttribute(
+      "href",
+      "/jobs/j1/hiring?person=c1",
+    );
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(/leave the hiring board of Data Analyst,/);
   });
 
   it("can undo an application", async () => {
@@ -260,6 +273,7 @@ describe("comparing", () => {
       semantic: { pairs: [] },
       experience: { checks: [] },
       tfidf: { terms: [] },
+      degrees: [],
       is_newest: true,
       is_outdated: false,
       created_at: "2026-12-23T00:00:00Z",

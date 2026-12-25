@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import { AddToJob } from "@/features/applications/AddToJob";
@@ -13,19 +13,37 @@ export function compareAddress(ids: string[], jobId = "") {
   return `/compare?${address}`;
 }
 
+interface SelectionBarProps {
+  selection: Selection;
+  jobId?: string;
+  /** Buttons in place of "Add to a job". They pass on what they did, in words. */
+  actions?: (done: (result: string) => void) => ReactNode;
+}
+
 /** What can be done with the chosen candidates. */
-export function SelectionBar({ selection, jobId }: { selection: Selection; jobId?: string }) {
+export function SelectionBar({ selection, jobId, actions }: SelectionBarProps) {
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState("");
+  const status = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
   const count = selection.ids.length;
+
+  function done(result: string) {
+    setMessage(result);
+    selection.clear();
+    // The bar with the button goes away, so the keyboard goes on from the message.
+    status.current?.focus();
+  }
+
   return (
     <>
       <p
+        ref={status}
+        tabIndex={-1}
         role="status"
         className={
           message && count === 0
-            ? "bg-canvas text-found shadow-lifted sticky bottom-4 z-20 rounded-xl p-4 font-medium"
+            ? "bg-canvas text-found shadow-lifted sticky bottom-4 z-20 rounded-xl p-4 font-medium outline-none"
             : "sr-only"
         }
       >
@@ -46,9 +64,13 @@ export function SelectionBar({ selection, jobId }: { selection: Selection; jobId
           <Button variant="quiet" onClick={selection.clear}>
             Clear
           </Button>
-          <Button variant="outline" onClick={() => setAdding(true)}>
-            Add to a job
-          </Button>
+          {actions ? (
+            actions(done)
+          ) : (
+            <Button variant="outline" onClick={() => setAdding(true)}>
+              Add to a job
+            </Button>
+          )}
           <Button
             disabled={count < 2 || count > MAX_COMPARED}
             onClick={() => navigate(compareAddress(selection.ids, jobId))}
@@ -63,8 +85,7 @@ export function SelectionBar({ selection, jobId }: { selection: Selection; jobId
           onClose={() => setAdding(false)}
           onDone={(result) => {
             setAdding(false);
-            setMessage(result);
-            selection.clear();
+            done(result);
           }}
         />
       )}

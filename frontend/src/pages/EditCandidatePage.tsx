@@ -12,7 +12,9 @@ import { ApiError } from "@/api/client";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { LoadFailed, Loading } from "@/components/Loading";
+import { BesideSource } from "@/components/SourceText";
 import { TextArea } from "@/components/TextArea";
 import { TextField } from "@/components/TextField";
 import {
@@ -21,6 +23,7 @@ import {
   useCandidate,
   useEditCandidate,
 } from "@/features/candidates/api";
+import { useResume } from "@/features/resumes/api";
 import { CandidateMissing } from "./CandidatePage";
 
 interface WorkForm {
@@ -140,12 +143,13 @@ function Editor({ candidate }: { candidate: Candidate }) {
   const navigate = useNavigate();
   const save = useEditCandidate(candidate.id);
   const [failure, setFailure] = useState<string>();
+  const resume = useResume(candidate.resumes.at(-1)?.id);
   // Read once: a background refresh must not overwrite what is being typed.
   const [initial] = useState(() => toForm(candidate));
   const { register, control, handleSubmit, setError, formState } = useForm<ProfileForm>({
     defaultValues: initial,
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
 
   const submit = handleSubmit(async (form) => {
     setFailure(undefined);
@@ -170,38 +174,49 @@ function Editor({ candidate }: { candidate: Candidate }) {
       <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
         Edit {candidate.full_name ?? "candidate"}
       </h1>
-      <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-12 p-5 sm:p-7">
-        <fieldset className="grid gap-5 sm:grid-cols-2">
-          <legend className="mb-4 text-lg font-semibold">Contact</legend>
-          <TextField label="Full name" error={errors.full_name?.message} {...register("full_name")} />
-          <TextField
-            label="Email"
-            type="email"
-            error={errors.email?.message}
-            {...register("email")}
+      <LeaveGuard unsaved={isDirty && !isSubmitting} />
+      <BesideSource title="Text of the resume" text={resume.data?.extracted_text}>
+        <form onSubmit={submit} noValidate className="sheet max-w-3xl space-y-12 p-5 sm:p-7">
+          <fieldset className="grid gap-5 sm:grid-cols-2">
+            <legend className="mb-4 text-lg font-semibold">Contact</legend>
+            <TextField
+              label="Full name"
+              error={errors.full_name?.message}
+              {...register("full_name")}
+            />
+            <TextField
+              label="Email"
+              type="email"
+              error={errors.email?.message}
+              {...register("email")}
+            />
+            <TextField label="Phone" error={errors.phone?.message} {...register("phone")} />
+            <TextField
+              label="Location"
+              error={errors.location?.message}
+              {...register("location")}
+            />
+          </fieldset>
+          <TextArea label="Summary" error={errors.summary?.message} {...register("summary")} />
+          <TextArea
+            label="Skills, one per line"
+            rows={8}
+            error={errors.skills?.message}
+            {...register("skills")}
           />
-          <TextField label="Phone" error={errors.phone?.message} {...register("phone")} />
-          <TextField label="Location" error={errors.location?.message} {...register("location")} />
-        </fieldset>
-        <TextArea label="Summary" error={errors.summary?.message} {...register("summary")} />
-        <TextArea
-          label="Skills, one per line"
-          rows={8}
-          error={errors.skills?.message}
-          {...register("skills")}
-        />
-        <WorkFields control={control} register={register} errors={errors} />
-        <EducationFields control={control} register={register} errors={errors} />
-        {failure && <Alert>{failure}</Alert>}
-        <div className="flex gap-3">
-          <Button type="submit" busy={isSubmitting}>
-            Save changes
-          </Button>
-          <ButtonLink to={`/candidates/${candidate.id}`} variant="outline">
-            Cancel
-          </ButtonLink>
-        </div>
-      </form>
+          <WorkFields control={control} register={register} errors={errors} />
+          <EducationFields control={control} register={register} errors={errors} />
+          {failure && <Alert>{failure}</Alert>}
+          <div className="flex gap-3">
+            <Button type="submit" busy={isSubmitting}>
+              Save changes
+            </Button>
+            <ButtonLink to={`/candidates/${candidate.id}`} variant="outline">
+              Cancel
+            </ButtonLink>
+          </div>
+        </form>
+      </BesideSource>
     </>
   );
 }

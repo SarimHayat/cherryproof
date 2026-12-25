@@ -160,6 +160,24 @@ it("links a comparison and a ranking to their pages", async () => {
   );
 });
 
+it("leads a question about interviews to where the answer is", async () => {
+  const { user } = start({
+    ...nothing,
+    intent: "hiring",
+    text: "I cannot see the hiring board.",
+    job_id: "j1",
+  });
+  await user.type(await screen.findByRole("textbox"), "Who has an interview?{Enter}");
+  expect(await screen.findByRole("link", { name: "Open the dashboard" })).toHaveAttribute(
+    "href",
+    "/",
+  );
+  expect(screen.getByRole("link", { name: "Open the hiring board" })).toHaveAttribute(
+    "href",
+    "/jobs/j1/hiring",
+  );
+});
+
 it("says when a language model helped", async () => {
   const { user } = start({ ...found, read_by_model: true });
   await user.type(await screen.findByLabelText("Your question"), "Hm{Enter}");

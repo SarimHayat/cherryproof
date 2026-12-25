@@ -89,6 +89,23 @@ describe("the profile", () => {
     expect(screen.getAllByText("Check this")).toHaveLength(2);
   });
 
+  it("takes a mark away when the detail is right", async () => {
+    const calls = fakeApi({
+      ...shown,
+      "POST /candidates/c1/confirm": () =>
+        Response.json({ ...candidate, field_evidence: { email: { ...origin } } }),
+    });
+    const { user } = open("/candidates/c1");
+    await user.click(
+      await screen.findByRole("button", { name: "Check this: priya@example.com" }),
+    );
+    await user.click(screen.getByRole("button", { name: "This is right" }));
+    expect(await screen.findByText("Checked")).toBeVisible();
+    expect(calls.find((call) => call.endpoint.endsWith("/confirm"))?.body).toEqual({
+      entry: "email",
+    });
+  });
+
   it("says when a candidate does not exist", async () => {
     fakeApi({ ...signedIn, "GET /candidates/nope": () => failure(404, "Candidate not found.") });
     open("/candidates/nope");
@@ -162,6 +179,18 @@ describe("downloading the original", () => {
 });
 
 describe("editing", () => {
+  it("shows the text of the resume next to the form", async () => {
+    const resume = { id: "r1", filename: "priya.pdf", created_at: "2026-12-23T00:00:00Z" };
+    fakeApi({
+      ...shown,
+      "GET /candidates/c1": () => Response.json({ ...candidate, resumes: [resume] }),
+      "GET /resumes/r1": () => Response.json({ ...resume, extracted_text: "Priya Nair, analyst" }),
+    });
+    open("/candidates/c1/edit");
+    const text = await screen.findByRole("region", { name: "Text of the resume", hidden: true });
+    expect(text).toHaveTextContent("Priya Nair, analyst");
+  });
+
   it("sends the corrected profile and confirms it was saved", async () => {
     const calls = fakeApi({
       ...shown,
