@@ -12,7 +12,7 @@ interface PersonCardProps {
 /** One person on the board: who they are, the newest note, and what they are waiting for. */
 export function PersonCard({ person, to }: PersonCardProps) {
   return (
-    <article className="bg-canvas border-line hover:border-action/60 relative rounded-2xl border p-3 transition-colors">
+    <article className="tile border-card-line hover:border-action/60 relative rounded-2xl border p-3 transition-colors">
       <div className="flex items-center gap-2.5">
         <Avatar name={person.candidate_name} />
         <div className="min-w-0 grow">

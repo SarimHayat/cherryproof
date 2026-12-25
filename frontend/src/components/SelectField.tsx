@@ -13,7 +13,7 @@ export function SelectField({ label, children, ...select }: SelectFieldProps) {
       </label>
       <select
         id={id}
-        className="bg-canvas border-control tap picker w-full rounded-xl border pl-3"
+        className="bg-field border-field-line tap picker w-full rounded-xl border pl-3"
         {...select}
       >
         {children}

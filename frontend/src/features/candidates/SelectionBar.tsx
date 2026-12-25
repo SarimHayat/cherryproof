@@ -43,7 +43,7 @@ export function SelectionBar({ selection, jobId, actions }: SelectionBarProps) {
         role="status"
         className={
           message && count === 0
-            ? "bg-canvas text-found shadow-lifted sticky bottom-4 z-20 rounded-xl p-4 font-medium outline-none"
+            ? "overlay text-found shadow-lifted sticky bottom-4 z-20 rounded-xl p-4 font-medium outline-none"
             : "sr-only"
         }
       >
@@ -52,7 +52,7 @@ export function SelectionBar({ selection, jobId, actions }: SelectionBarProps) {
       {count > 0 && (
         <section
           aria-label="Chosen candidates"
-          className="settle bg-canvas shadow-lifted sticky bottom-4 z-20 order-last flex flex-wrap items-center gap-3 rounded-xl p-3 pl-5"
+          className="settle overlay shadow-lifted sticky bottom-4 z-20 order-last flex flex-wrap items-center gap-3 rounded-xl p-3 pl-5"
         >
           <p className="mr-auto">
             <span className="font-semibold">{count} selected.</span>{" "}

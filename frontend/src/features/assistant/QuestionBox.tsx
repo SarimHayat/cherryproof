@@ -21,7 +21,7 @@ export function QuestionBox({ ref, busy, onAsk }: QuestionBoxProps) {
   return (
     <form
       onSubmit={submit}
-      className="border-control bg-canvas has-[input:focus-visible]:outline-action flex items-center gap-2 rounded-full border p-1.5 pl-5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2"
+      className="border-field-line bg-field has-[input:focus-visible]:outline-action flex items-center gap-2 rounded-full border p-1.5 pl-5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2"
     >
       <input
         ref={ref}
@@ -40,7 +40,7 @@ export function QuestionBox({ ref, busy, onAsk }: QuestionBoxProps) {
         title="Ask"
         disabled={busy}
         aria-busy={busy || undefined}
-        className="round-button bg-action text-on-action enabled:hover:bg-action-hover disabled:opacity-60"
+        className="round-button polished bg-action text-on-action enabled:hover:bg-action-hover disabled:opacity-60"
       >
         {busy ? (
           <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />

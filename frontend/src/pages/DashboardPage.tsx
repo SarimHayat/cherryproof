@@ -182,7 +182,7 @@ function Scores({ job, open, onPick }: ScoresProps) {
               aria-label="Job to show"
               value={job.id}
               onChange={(event) => onPick(event.target.value)}
-              className="border-control/45 hover:border-action bg-canvas picker h-11 max-w-52 min-w-0 rounded-full border pl-4 text-sm"
+              className="border-button-line hover:border-action bg-field picker h-11 max-w-52 min-w-0 rounded-full border pl-4 text-sm"
             >
               {open.map(({ id, title }) => (
                 <option key={id} value={id}>

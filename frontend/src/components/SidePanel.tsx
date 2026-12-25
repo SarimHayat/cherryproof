@@ -31,7 +31,7 @@ export function SidePanel({ label, children, onClose }: SidePanelProps) {
         // The content fills the panel, so a click on the panel itself is a click beside it.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="slide-in bg-canvas text-ink backdrop:bg-backdrop my-0 mr-0 ml-auto h-dvh max-h-none w-[27rem] max-w-full overflow-y-auto overscroll-contain lg:my-5 lg:mr-5 lg:h-[calc(100dvh-2.5rem)] lg:rounded-r-[2rem]"
+      className="slide-in overlay text-ink backdrop:bg-backdrop my-0 mr-0 ml-auto h-dvh max-h-none w-[27rem] max-w-full overflow-y-auto overscroll-contain lg:my-5 lg:mr-5 lg:h-[calc(100dvh-2.5rem)] lg:rounded-r-[2rem]"
     >
       <div className="relative min-h-full p-5 sm:p-7">
         <button

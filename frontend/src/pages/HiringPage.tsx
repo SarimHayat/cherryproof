@@ -198,7 +198,7 @@ function Board({ people, to, onMove }: BoardProps) {
               }
             }}
             onDrop={(event) => drop(event, column)}
-            className={`xl:bg-panel min-w-0 xl:rounded-[1.25rem] xl:p-2.5 ${shown === column ? "" : "max-xl:hidden"} ${over === column && dragged?.stage !== column ? "outline-action outline-2 outline-dashed" : ""}`}
+            className={`xl:lane min-w-0 xl:rounded-[1.25rem] xl:p-2.5 ${shown === column ? "" : "max-xl:hidden"} ${over === column && dragged?.stage !== column ? "outline-action outline-2 outline-dashed" : ""}`}
           >
             <h2
               id={`stage-${column}`}

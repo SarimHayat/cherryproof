@@ -19,7 +19,7 @@ const pages = [
   { to: "/assistant", label: "Assistant" },
 ];
 
-const round = "round-button bg-panel hover:bg-raised aria-[current=page]:bg-chosen aria-[current=page]:text-action";
+const round = "round-button rimmed bg-panel hover:bg-raised aria-[current=page]:bg-chosen aria-[current=page]:text-action";
 
 function isIn(address: string, { to, also }: { to: string; also?: string }): boolean {
   if (to === "/") return address === to;
@@ -54,7 +54,7 @@ export function AppShell() {
           <nav
             id="menu"
             aria-label="Main"
-            className={`bg-panel gap-1 rounded-3xl p-1.5 max-lg:order-last max-lg:w-full max-lg:flex-col lg:flex lg:rounded-full compact:p-1 ${menuOpen ? "flex" : "max-lg:hidden"}`}
+            className={`rimmed bg-panel gap-1 rounded-3xl p-1.5 max-lg:order-last max-lg:w-full max-lg:flex-col lg:flex lg:rounded-full compact:p-1 ${menuOpen ? "flex" : "max-lg:hidden"}`}
           >
             {pages.map((page) => (
               <Link
@@ -62,7 +62,7 @@ export function AppShell() {
                 to={page.to}
                 aria-current={isIn(pathname, page) ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="hover:bg-raised aria-[current=page]:bg-action aria-[current=page]:text-on-action flex min-h-11 items-center rounded-full px-4 transition-colors aria-[current=page]:font-medium lg:px-3 xl:px-5 compact:pointer-fine:min-h-9.5"
+                className="hover:bg-raised aria-[current=page]:picked flex min-h-11 items-center rounded-full px-4 transition-colors aria-[current=page]:font-medium lg:px-3 xl:px-5 compact:pointer-fine:min-h-9.5"
               >
                 {page.label}
               </Link>
@@ -222,12 +222,12 @@ function Dropdown({ open, onChange, label, button, children }: DropdownProps) {
         aria-label={label}
         aria-expanded={open}
         onClick={() => onChange(!open)}
-        className="bg-panel hover:bg-raised flex h-11 items-center gap-1.5 rounded-full p-0.5 transition-colors"
+        className="rimmed bg-panel hover:bg-raised flex h-11 items-center gap-1.5 rounded-full p-0.5 transition-colors"
       >
         {button}
       </button>
       {open && (
-        <div className="settle bg-canvas shadow-lifted absolute top-full right-0 z-30 mt-2 w-68 space-y-3 rounded-2xl p-3">
+        <div className="settle overlay shadow-lifted absolute top-full right-0 z-30 mt-2 w-68 space-y-3 rounded-2xl p-3">
           {children}
         </div>
       )}

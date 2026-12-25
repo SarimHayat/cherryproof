@@ -9,57 +9,84 @@
     found               = the resume shows it, or something went well
     spark (marigold)    = maybe, and the check mark in the logo
   Most have two values: the first for light, the second for dark. A colour written straight into
-  a component would stay the same in the dark, so components only use the names below.
+  a component would stay the same in the dark, so components only use the names below. The dark one
+  is nearly black with a green light behind the menu. There, white marks what is chosen.
 */
 @theme {
   --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.55;
 
-  --color-ground: light-dark(#dcdfd7, #0b0d09);
-  --color-canvas: light-dark(#ffffff, #171a14);
-  --color-panel: light-dark(#f5f6f3, #20241c);
-  --color-raised: light-dark(#e9ece4, #2b3026);
-  --color-line: light-dark(#e6e9e1, #2c3127);
-  --color-control: light-dark(#82887c, #868d7f);
-  --color-ink: light-dark(#161a12, #ebeee6);
-  --color-muted: light-dark(#5f6558, #a9b0a1);
+  --color-ground: light-dark(#dcdfd7, #060807);
+  --color-canvas: light-dark(#ffffff, #060807);
+  --color-panel: light-dark(#f5f6f3, rgb(255 255 255 / 0.05));
+  --color-raised: light-dark(#e9ece4, rgb(255 255 255 / 0.1));
+  --color-line: light-dark(#e6e9e1, rgb(255 255 255 / 0.075));
+  --color-control: light-dark(#82887c, #7e8682);
+  --color-ink: light-dark(#161a12, #f1f4f2);
+  --color-muted: light-dark(#5f6558, #9ba39f);
   /* The two layers that lie under the window. */
-  --color-under: light-dark(#eef1ea, #12150f);
-  --color-under-deep: light-dark(#e5e9e0, #0f110c);
+  --color-under: light-dark(#eef1ea, transparent);
+  --color-under-deep: light-dark(#e5e9e0, transparent);
 
-  --color-deep: #3a5520;
+  --color-deep: light-dark(#3a5520, #17492f);
   --color-on-deep: #ffffff;
 
-  --color-action: light-dark(#557a2b, #a5cd72);
-  --color-action-hover: light-dark(#426120, #bfe092);
-  --color-chosen: light-dark(#eef4e5, #283318);
-  --color-found: light-dark(#41701f, #a5cd72);
-  --color-spark: #f3b43f;
-  --color-on-action: light-dark(#ffffff, #18220c);
+  --color-action: light-dark(#557a2b, #35cf78);
+  --color-action-hover: light-dark(#426120, #5bdd93);
+  --color-chosen: light-dark(#eef4e5, #17261e);
+  --color-found: light-dark(#41701f, #5bdd93);
+  --color-spark: light-dark(#f3b43f, #eab54e);
+  --color-on-action: light-dark(#ffffff, #04160b);
   --color-on-spark: #1b1f16;
-  --color-badge: light-dark(#e4ecd8, #34421f);
-  --color-good: light-dark(#e0edcf, #2f4218);
-  --color-good-ink: light-dark(#365413, #cde8a8);
-  --color-caution: light-dark(#fdf0d0, #413213);
-  --color-caution-ink: light-dark(#6b4700, #fbdb92);
-  --color-danger-soft: light-dark(#fdeceb, #3f1f1c);
+  --color-badge: light-dark(#e4ecd8, #262b29);
+  --color-good: light-dark(#e0edcf, #11301f);
+  --color-good-ink: light-dark(#365413, #82e3ac);
+  --color-caution: light-dark(#fdf0d0, #352a10);
+  --color-caution-ink: light-dark(#6b4700, #f0cd86);
+  --color-danger-soft: light-dark(#fdeceb, #3a1c1a);
+  /* Initials in a circle: nobody has decided yet, on the shortlist, and maybe. */
+  --color-on-badge: light-dark(#426120, #dbe2de);
+  --color-shortlist: light-dark(#557a2b, #143f2a);
+  --color-on-shortlist: light-dark(#ffffff, #8debb5);
+  --color-shortlist-ring: light-dark(transparent, rgb(91 221 147 / 0.45));
+  --color-maybe: light-dark(#f3b43f, #41320f);
+  --color-on-maybe: light-dark(#1b1f16, #f5d48e);
+  --color-maybe-ring: light-dark(transparent, rgb(234 181 78 / 0.45));
+  /*
+    Surfaces. On light they are all white with a line around them. In the dark, what lies higher is
+    lighter: the window, a card, a card on a card, and what floats over the page.
+  */
+  --color-card: light-dark(#ffffff, #141716);
+  --color-tile: light-dark(#ffffff, #1e2220);
+  --color-float: light-dark(#ffffff, #1b1f1d);
+  --color-card-line: light-dark(#e6e9e1, rgb(255 255 255 / 0.055));
+  --color-field-line: light-dark(#82887c, rgb(255 255 255 / 0.16));
+  --color-button-line: light-dark(rgb(130 136 124 / 0.45), rgb(255 255 255 / 0.1));
+  --color-shine: light-dark(transparent, rgb(255 255 255 / 0.06));
+  --color-shade: light-dark(transparent, rgb(0 0 0 / 0.85));
+  /* The page, list or option that is chosen. */
+  --color-picked: light-dark(#557a2b, #f3f6f4);
+  --color-on-picked: light-dark(#ffffff, #0b120e);
+  /* The light behind the menu. */
+  --color-glow: light-dark(transparent, rgb(44 150 92 / 0.55));
+  --color-glow-edge: light-dark(transparent, rgb(26 92 57 / 0.25));
   /* Bars: the ones that are not picked out, and the slanted stripes over all of them. */
-  --color-bar: light-dark(#dde2d4, #3a4132);
-  --color-stripe: light-dark(rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.17));
-  --color-stripe-pale: light-dark(rgb(255 255 255 / 0.6), rgb(0 0 0 / 0.2));
+  --color-bar: light-dark(#dde2d4, #333936);
+  --color-stripe: light-dark(rgb(255 255 255 / 0.16), transparent);
+  --color-stripe-pale: light-dark(rgb(255 255 255 / 0.6), transparent);
   /* The sign-in form, see pieces.css. An edge is the side of a piece, seen from the front. */
-  --color-paper-edge: light-dark(#c3c9ba, #050604);
-  --color-piece: light-dark(#557a2b, #48691f);
-  --color-piece-edge: light-dark(#3a5520, #2d4313);
-  --color-field: light-dark(#ffffff, #282d22);
-  --color-field-edge: light-dark(#838b78, #7b8470);
+  --color-paper-edge: light-dark(#c3c9ba, #020303);
+  --color-piece: light-dark(#557a2b, #1b6a43);
+  --color-piece-edge: light-dark(#3a5520, #0e3f27);
+  --color-field: light-dark(#ffffff, #1d211f);
+  --color-field-edge: light-dark(#838b78, #6f7873);
   --color-spark-hover: #f8c25c;
   --color-spark-edge: #b87d10;
 
   --color-backdrop: light-dark(rgb(28 34 21 / 0.45), rgb(0 0 0 / 0.65));
   --color-danger: light-dark(#b3261e, #ff9d93);
-  --color-warning: light-dark(#8a5300, #ecb95f);
+  --color-warning: light-dark(#8a5300, #eab54e);
 
   --shadow-lifted:
     0 0 0 1px light-dark(rgb(28 34 21 / 0.07), rgb(255 255 255 / 0.1)),
@@ -86,30 +113,75 @@
 
 /* The window that holds the whole app. On a small screen it fills the screen. */
 @utility window {
-  background: var(--color-canvas);
+  /* In the dark the window has no edge, and the light on the page shines through. */
+  background: light-dark(#ffffff, transparent);
   @media (width >= 64rem) {
     border-radius: 2rem;
     box-shadow:
       0 10px 0 -3px var(--color-under),
       0 20px 0 -8px var(--color-under-deep),
-      0 44px 60px -30px light-dark(rgb(28 34 21 / 0.35), rgb(0 0 0 / 0.8));
+      0 44px 60px -30px light-dark(rgb(28 34 21 / 0.35), transparent);
   }
 }
 
 /* A card in the window. */
 @utility sheet {
-  background: var(--color-canvas);
-  border: 1px solid var(--color-line);
+  --color-canvas: var(--color-card);
+  background: var(--color-card);
+  border: 1px solid var(--color-card-line);
   border-radius: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 var(--color-shine),
+    0 14px 28px -20px var(--color-shade);
 }
 
-/* Slanted stripes over a filled bar. */
-@utility hatched {
-  background-image: repeating-linear-gradient(
-    160deg,
-    transparent 0 5px,
-    var(--color-stripe) 5px 9px
+/* A small card on a lane, and the lane under it. */
+@utility tile {
+  --color-canvas: var(--color-tile);
+  background: var(--color-tile);
+  box-shadow:
+    inset 0 1px 0 var(--color-shine),
+    0 6px 14px -10px var(--color-shade);
+}
+@utility lane {
+  background: light-dark(#f5f6f3, #111413);
+  box-shadow: inset 0 0 0 1px var(--color-shine);
+}
+
+/* Something that floats over the page: a menu, a dialog, a panel. */
+@utility overlay {
+  --color-canvas: var(--color-float);
+  background: var(--color-float);
+}
+
+/* The one that is chosen. */
+@utility picked {
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
+  box-shadow: 0 4px 14px -6px var(--color-shade);
+}
+
+/* In the dark, a fine light edge around something to press and a soft shine on the main button. */
+@utility rimmed {
+  box-shadow:
+    inset 0 1px 0 var(--color-shine),
+    inset 0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.03));
+}
+@utility polished {
+  background-image: linear-gradient(
+    light-dark(transparent, rgb(255 255 255 / 0.14)),
+    light-dark(transparent, rgb(0 0 0 / 0.08))
   );
+  box-shadow:
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.3)),
+    0 6px 18px -8px light-dark(transparent, rgb(53 207 120 / 0.5));
+}
+
+/* A filled bar: slanted stripes over it, or in the dark a run from deep to bright. */
+@utility hatched {
+  background-image:
+    repeating-linear-gradient(160deg, transparent 0 5px, var(--color-stripe) 5px 9px),
+    linear-gradient(90deg, light-dark(transparent, rgb(0 0 0 / 0.3)), transparent);
 }
 
 /* A round button with only a picture in it. It always needs a name for screen readers. */
@@ -244,6 +316,14 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
   }
+  /* For people who ask their device for more contrast, the fine edges are easy to see again. */
+  @media (prefers-contrast: more) {
+    :root {
+      --color-field-line: var(--color-control);
+      --color-button-line: var(--color-control);
+      --color-card-line: var(--color-control);
+    }
+  }
   /* Paper is white, and printers leave backgrounds out. */
   @media print {
     :root {
@@ -252,6 +332,13 @@
   }
   body {
     @apply bg-ground text-ink font-sans text-base antialiased;
+    background-image: radial-gradient(
+      68rem 26rem at 50% -7rem,
+      var(--color-glow),
+      var(--color-glow-edge) 46%,
+      transparent 76%
+    );
+    background-repeat: no-repeat;
   }
   :focus-visible {
     @apply outline-action outline-2 outline-offset-2;

@@ -79,7 +79,7 @@ function Header({ person }: { person: HiringDetail }) {
 }
 
 const CONTACT =
-  "tap border-control/45 hover:border-action hover:text-action inline-flex grow basis-24 items-center justify-center gap-2 rounded-xl border px-3 font-semibold transition-colors";
+  "tap rimmed bg-field border-button-line hover:border-action hover:text-action inline-flex grow basis-24 items-center justify-center gap-2 rounded-xl border px-3 font-semibold transition-colors";
 
 function Contact({ job, person }: { job: Job; person: HiringDetail }) {
   const [writing, setWriting] = useState(false);
@@ -151,7 +151,7 @@ function Progress({ jobId, person }: { jobId: string; person: HiringDetail }) {
           id={id}
           value={stage}
           onChange={(event) => move(event.target.value as Stage)}
-          className="bg-canvas border-control tap picker rounded-xl border pl-3"
+          className="bg-field border-field-line tap picker rounded-xl border pl-3"
         >
           {Object.entries(STAGES).map(([value, label]) => (
             <option key={value} value={value}>
@@ -228,7 +228,7 @@ function Interview({ at, onChange }: InterviewProps) {
           min="2000-01-01T00:00"
           max="2099-12-31T23:59"
           defaultValue={at ? fieldValue(at) : ""}
-          className="bg-canvas border-control tap mt-1.5 w-full rounded-xl border px-3 font-normal"
+          className="bg-field border-field-line tap mt-1.5 w-full rounded-xl border px-3 font-normal"
         />
       </label>
       <div className="flex flex-wrap gap-2">
@@ -288,7 +288,7 @@ function Notes({ jobId, person, draft, onDraft }: NotesProps) {
           value={draft}
           readOnly={add.isPending}
           onChange={(event) => onDraft(event.target.value)}
-          className="border-control bg-canvas block w-full rounded-xl border px-3 py-2"
+          className="border-field-line bg-field block w-full rounded-xl border px-3 py-2"
         />
         {add.isError && (
           <div className="mt-2.5">

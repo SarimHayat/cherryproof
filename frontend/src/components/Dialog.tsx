@@ -30,7 +30,7 @@ export function Dialog({ title, children, busy = false, wide = false, onClose }:
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className={`settle bg-canvas text-ink shadow-lifted m-auto rounded-2xl p-6 backdrop:bg-backdrop ${wide ? "w-[min(37rem,calc(100vw-1.5rem))] max-sm:p-5" : "w-[min(28rem,calc(100vw-2rem))]"}`}
+      className={`settle overlay text-ink shadow-lifted m-auto rounded-2xl p-6 backdrop:bg-backdrop ${wide ? "w-[min(37rem,calc(100vw-1.5rem))] max-sm:p-5" : "w-[min(28rem,calc(100vw-2rem))]"}`}
     >
       <div className="flex items-start justify-between gap-3">
         <h2

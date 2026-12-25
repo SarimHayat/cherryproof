@@ -324,7 +324,7 @@ function SearchBox({ text, onSearch }: { text: string; onSearch: (text: string) 
           // The cross in the field clears the search at once.
           if (event.target.value === "" && text) onSearch("");
         }}
-        className="border-control bg-canvas tap placeholder:text-muted w-full rounded-xl border pr-3 pl-9 compact:pr-1 compact:pl-8 compact:placeholder:text-sm"
+        className="border-field-line bg-field tap placeholder:text-muted w-full rounded-xl border pr-3 pl-9 compact:pr-1 compact:pl-8 compact:placeholder:text-sm"
       />
     </form>
   );

@@ -55,7 +55,7 @@
   clip-path: polygon(0 0, 100% 0, 100% 13.25rem, 63% 15.25rem, 35% 11.75rem, 0 14rem);
 }
 .half-paper > div {
-  background: var(--color-canvas);
+  background: var(--color-card);
   clip-path: polygon(
     0 calc(14rem + var(--split)),
     35% calc(11.75rem + var(--split)),
@@ -70,7 +70,7 @@
 }
 .pieces-words {
   /* The cherry of the logo is green, and so is what it lies on. */
-  --color-action: #cfe6ae;
+  --color-action: light-dark(#cfe6ae, #b5efcf);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;

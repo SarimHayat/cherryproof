@@ -22,7 +22,7 @@ export function ListTabs({ label, tabs, chosen, replace, className = "" }: ListT
     <nav
       ref={row}
       aria-label={label}
-      className={`bg-panel edge-fade relative flex gap-1 overflow-x-auto rounded-full p-1 compact:p-[0.2rem] [scrollbar-width:none] max-sm:text-sm ${className}`}
+      className={`rimmed bg-panel edge-fade relative flex gap-1 overflow-x-auto rounded-full p-1 compact:p-[0.2rem] [scrollbar-width:none] max-sm:text-sm ${className}`}
     >
       {tabs.map((tab) => (
         <Link
@@ -31,7 +31,7 @@ export function ListTabs({ label, tabs, chosen, replace, className = "" }: ListT
           replace={replace}
           preventScrollReset
           aria-current={tab.name === chosen}
-          className="hover:bg-raised aria-[current=true]:bg-action aria-[current=true]:text-on-action tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 compact:px-[0.6rem] compact:pointer-fine:min-h-8 transition-colors focus-visible:-outline-offset-2 aria-[current=true]:font-medium aria-[current=true]:focus-visible:-outline-offset-4 aria-[current=true]:focus-visible:outline-on-action"
+          className="hover:bg-raised aria-[current=true]:picked tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 compact:px-[0.6rem] compact:pointer-fine:min-h-8 transition-colors focus-visible:-outline-offset-2 aria-[current=true]:font-medium aria-[current=true]:focus-visible:-outline-offset-4 aria-[current=true]:focus-visible:outline-on-picked"
         >
           {tab.label}{" "}
           {/* Paler, but not on the chosen one: its colours have no contrast to spare. */}
