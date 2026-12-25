@@ -26,7 +26,7 @@ export function PersonCard({ person, to }: PersonCardProps) {
               {nameOf(person)}
             </Link>
           </h3>
-          <p className="text-muted truncate text-sm">
+          <p className="text-muted line-clamp-2 text-sm wrap-anywhere">
             {person.latest_title ?? "No job title found"}
           </p>
         </div>

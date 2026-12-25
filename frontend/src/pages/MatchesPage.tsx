@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Avatar } from "@/components/Avatar";
 import { Checkbox } from "@/components/Checkbox";
+import { ListTabs } from "@/components/ListTabs";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Pages } from "@/components/Pages";
 import { SelectionBar } from "@/features/candidates/SelectionBar";
@@ -97,12 +98,12 @@ function Matches({ job }: { job: Job }) {
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_31rem]">
-      <title>{`Matches for ${job.title} | Cherryproof`}</title>
+      <title>{`Ranking for ${job.title} | Cherryproof`}</title>
       <div ref={list} className={`min-w-0 space-y-4 ${chosen ? "max-lg:hidden" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
             <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
-              <span className="sr-only">Matches for</span> {job.title}
+              <span className="sr-only">Ranking for</span> {job.title}
             </h1>
             <JobViews jobId={job.id} />
           </div>
@@ -117,7 +118,7 @@ function Matches({ job }: { job: Job }) {
             )}
           </div>
         </div>
-        {matches.isPending && <Loading what="matches" rows={8} />}
+        {matches.isPending && <Loading what="the ranking" rows={8} />}
         {matches.isError && <LoadFailed error={matches.error} onRetry={matches.refetch} />}
         {data && (
           <>
@@ -129,22 +130,17 @@ function Matches({ job }: { job: Job }) {
             />
             {(everyone > 0 || filters.applicantsOnly) && (
               <div className="sheet overflow-hidden">
-                <nav
-                  aria-label="Lists"
-                  className="bg-panel m-3 flex gap-1 overflow-x-auto rounded-full p-1 max-sm:text-sm [scrollbar-width:none] sm:m-4"
-                >
-                  {(Object.keys(TABS) as Tab[]).map((name) => (
-                    <Link
-                      key={name}
-                      to={{ search: changed({ list: name, page: "", person: "" }).toString() }}
-                      preventScrollReset
-                      aria-current={filters.decision === name}
-                      className="hover:bg-raised aria-[current=true]:bg-action aria-[current=true]:text-on-action tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 transition-colors aria-[current=true]:font-medium focus-visible:-outline-offset-2"
-                    >
-                      {TABS[name]} <span className="opacity-80">{name === "" ? everyone : data.decisions[name]}</span>
-                    </Link>
-                  ))}
-                </nav>
+                <ListTabs
+                  label="Lists"
+                  className="m-3 sm:m-4"
+                  chosen={filters.decision}
+                  tabs={(Object.keys(TABS) as Tab[]).map((name) => ({
+                    name,
+                    label: TABS[name],
+                    count: name === "" ? everyone : data.decisions[name],
+                    search: changed({ list: name, page: "", person: "" }).toString(),
+                  }))}
+                />
                 {data.total > 1 && (
                   <Standing items={data.items} total={data.total} shown={shown} onOpen={open} />
                 )}
@@ -203,7 +199,7 @@ function Matches({ job }: { job: Job }) {
             Back to the list
           </Link>
           {(previous || next) && (
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-4 flex min-h-11 items-center justify-between gap-2">
               <p className="text-muted text-sm tabular-nums">
                 {index >= 0 && data && `${page * PAGE_SIZE + index + 1} of ${data.total}`}
               </p>

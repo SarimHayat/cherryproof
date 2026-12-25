@@ -43,7 +43,7 @@ export function DashboardPage() {
   return (
     <>
       <title>Dashboard | Cherryproof</title>
-      <h1 className="text-xl font-semibold tracking-tight wrap-anywhere">
+      <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
         {greeting()}, {state.user.full_name}
       </h1>
       {failed?.error && <LoadFailed error={failed.error} onRetry={failed.refetch} />}
@@ -169,7 +169,7 @@ function Scores({ job, open, onPick }: ScoresProps) {
     <section aria-labelledby="scores" className="sheet p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="scores" className="text-base font-semibold wrap-anywhere">
+          <h2 id="scores" className="text-lg font-semibold wrap-anywhere">
             <Link to={`/jobs/${job.id}/matches`} className="hover:text-action">
               {job.title}
             </Link>
@@ -182,7 +182,7 @@ function Scores({ job, open, onPick }: ScoresProps) {
               aria-label="Job to show"
               value={job.id}
               onChange={(event) => onPick(event.target.value)}
-              className="border-control/45 hover:border-action bg-canvas h-11 max-w-52 min-w-0 rounded-full border px-4 text-sm"
+              className="border-control/45 hover:border-action bg-canvas picker h-11 max-w-52 min-w-0 rounded-full border pl-4 text-sm"
             >
               {open.map(({ id, title }) => (
                 <option key={id} value={id}>
@@ -219,7 +219,7 @@ function Scores({ job, open, onPick }: ScoresProps) {
           {/* The space is kept while it loads, so that the rest of the page does not jump. */}
           <div className={`mt-4 min-h-65 ${matching.isPlaceholderData ? "opacity-60" : ""}`}>
             {data && (
-              <Suspense>
+              <Suspense fallback={<Loading what="chart" />}>
                 <ScoreColumns data={data} />
               </Suspense>
             )}
@@ -305,7 +305,7 @@ function ProgressOf({ list, address }: { list: MatchList; address: string }) {
         variant="outline"
         className="mt-auto w-full"
       >
-        {none > 0 ? `Review ${none} ${none === 1 ? "person" : "people"}` : "See matches"}
+        {none > 0 ? `Review ${none} ${none === 1 ? "person" : "people"}` : "Open the ranking"}
       </ButtonLink>
     </>
   );
@@ -371,7 +371,7 @@ function NextPeople({ job }: { job: JobSummary }) {
   if (people.length === 0) return null;
   return (
     <section aria-labelledby="next" className="px-1 pt-2">
-      <h2 id="next" className="mb-1 px-3 text-base font-semibold">
+      <h2 id="next" className="mb-1 px-3 text-lg font-semibold">
         Next to review
       </h2>
       <ul>

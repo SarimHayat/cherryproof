@@ -114,7 +114,7 @@ function Matching() {
       {data && data.outdated > 0 && (
         <p className="notice p-4">
           {data.outdated} of {data.scores} scores {data.outdated === 1 ? "is" : "are"} out of date.
-          Update them on the matches page of the job.
+          Update them in the ranking of the job.
         </p>
       )}
       {data && (

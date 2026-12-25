@@ -11,7 +11,7 @@ export function FullPageMessage({ title, busy, action }: FullPageMessageProps) {
   return (
     <main className="grid min-h-dvh place-content-center justify-items-center gap-5 p-6 text-center">
       {busy && <LoaderCircle aria-hidden className="text-action size-7 motion-safe:animate-spin" />}
-      <p role="status" className="text-muted max-w-md">
+      <p role="status" className="max-w-md">
         {title}
       </p>
       {action && <Button onClick={action.onClick}>{action.label}</Button>}

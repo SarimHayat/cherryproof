@@ -1,8 +1,9 @@
 import { type DragEvent, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { ListTabs } from "@/components/ListTabs";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { SidePanel } from "@/components/SidePanel";
 import { type HiringPerson, type Stage, useBoard, useChangeProgress } from "@/features/hiring/api";
@@ -160,23 +161,18 @@ function Board({ people, to, onMove }: BoardProps) {
   }
   return (
     <div>
-      <nav
-        aria-label="Stages"
-        className="bg-panel mb-4 flex gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none] max-sm:text-sm xl:hidden"
-      >
-        {COLUMNS.map((column) => (
-          <Link
-            key={column}
-            to={{ search: tab(column) }}
-            replace
-            preventScrollReset
-            aria-current={shown === column}
-            className="hover:bg-raised aria-[current=true]:bg-action aria-[current=true]:text-on-action tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 transition-colors focus-visible:-outline-offset-2 aria-[current=true]:font-medium"
-          >
-            {STAGES[column]} <span className="opacity-80">{inColumn(column).length}</span>
-          </Link>
-        ))}
-      </nav>
+      <ListTabs
+        label="Stages"
+        className="mb-4 xl:hidden"
+        chosen={shown}
+        replace
+        tabs={COLUMNS.map((column) => ({
+          name: column,
+          label: STAGES[column],
+          count: inColumn(column).length,
+          search: tab(column),
+        }))}
+      />
       <div className="grid gap-3 xl:min-h-[calc(100dvh-18rem)] xl:grid-cols-5">
         {COLUMNS.map((column) => (
           <section

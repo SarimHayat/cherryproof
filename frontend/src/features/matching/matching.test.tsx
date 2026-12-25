@@ -387,8 +387,8 @@ describe("the ranking", () => {
   it("can be opened from the job", async () => {
     fakeApi(shown);
     const { user } = open("/jobs/j1");
-    await user.click(await screen.findByRole("link", { name: "Matches" }));
-    expect(await screen.findByRole("heading", { name: "Matches for Data Analyst" })).toBeVisible();
+    await user.click(await screen.findByRole("link", { name: "Open the ranking" }));
+    expect(await screen.findByRole("heading", { name: "Ranking for Data Analyst" })).toBeVisible();
   });
 });
 
@@ -396,6 +396,7 @@ describe("one match", () => {
   it("shows how the total is made up", async () => {
     fakeApi(shown);
     open("/matches/m1");
+    expect(await screen.findByRole("link", { name: "Jobs" })).toHaveAttribute("aria-current", "page");
     const row = (name: string) =>
       within(table.getByRole("rowheader", { name }).closest("tr")!)
         .getAllByRole("cell")

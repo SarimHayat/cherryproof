@@ -1,6 +1,6 @@
 import { ChevronDown, LogOut, Menu, Search, Settings, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useSession } from "@/features/auth/session";
 import { Alert } from "./Alert";
 import { Avatar } from "./Avatar";
@@ -10,8 +10,9 @@ import { ThemeChoice } from "./ThemeChoice";
 
 const pages = [
   { to: "/", label: "Dashboard" },
-  { to: "/jobs", label: "Jobs" },
-  { to: "/candidates", label: "Candidates" },
+  // "also" are pages that belong to a part of the menu but have another address.
+  { to: "/jobs", label: "Jobs", also: "/matches" },
+  { to: "/candidates", label: "Candidates", also: "/compare" },
   { to: "/resumes", label: "Resumes" },
   { to: "/analytics", label: "Analytics" },
   { to: "/assistant", label: "Assistant" },
@@ -19,9 +20,15 @@ const pages = [
 
 const round = "round-button bg-panel hover:bg-raised aria-[current=page]:bg-chosen aria-[current=page]:text-action";
 
+function isIn(address: string, { to, also }: { to: string; also?: string }): boolean {
+  if (to === "/") return address === to;
+  return [to, also].some((start) => start && `${address}/`.startsWith(`${start}/`));
+}
+
 /** The window with the menu along the top. Every page is shown inside it. */
 export function AppShell() {
   const { state } = useSession();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [failure, setFailure] = useState<string>();
   if (state.status !== "signed-in") return null;
@@ -48,16 +55,16 @@ export function AppShell() {
             aria-label="Main"
             className={`bg-panel gap-1 rounded-3xl p-1.5 max-lg:order-last max-lg:w-full max-lg:flex-col lg:flex lg:rounded-full ${menuOpen ? "flex" : "max-lg:hidden"}`}
           >
-            {pages.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/"}
+            {pages.map((page) => (
+              <Link
+                key={page.to}
+                to={page.to}
+                aria-current={isIn(pathname, page) ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
                 className="hover:bg-raised aria-[current=page]:bg-action aria-[current=page]:text-on-action flex min-h-11 items-center rounded-full px-4 transition-colors aria-[current=page]:font-medium lg:px-3 xl:px-5"
               >
-                {label}
-              </NavLink>
+                {page.label}
+              </Link>
             ))}
           </nav>
           <div className="flex items-center gap-2 lg:justify-end xl:min-w-44">

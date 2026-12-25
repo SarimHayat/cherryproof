@@ -80,7 +80,7 @@ export function CandidatesPage() {
       {data && data.items.length > 0 && (
         <div>
           <Checkbox
-            className="px-5"
+            className="mx-px px-5"
             checked={data.items.every((item) => selection.has(item.id))}
             onChange={() => selection.toggleAll(data.items.map((item) => item.id))}
           >
@@ -117,12 +117,12 @@ function CandidateRow({ candidate, selected, onSelect }: CandidateRowProps) {
   return (
     <li className="hover:bg-panel relative flex items-center gap-3 px-5 py-3.5 transition-colors">
       <Checkbox
-        className="relative z-10 max-md:self-start"
+        className="relative z-10 max-lg:self-start"
         aria-label={`Select ${name}`}
         checked={selected}
         onChange={onSelect}
       />
-      <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[3fr_3fr_12.5rem] md:items-center">
+      <div className="grid min-w-0 flex-1 gap-x-6 gap-y-2 lg:grid-cols-[3fr_3fr_12.5rem] lg:items-center">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar name={candidate.full_name} />
           <div className="min-w-0">
@@ -139,7 +139,7 @@ function CandidateRow({ candidate, selected, onSelect }: CandidateRowProps) {
           {candidate.skills.slice(0, SHOWN_SKILLS).join(", ") || "No skills found"}
           {more > 0 && ` and ${more} more`}
         </p>
-        <p className="md:text-right">{formatExperience(candidate)}</p>
+        <p className="lg:text-right">{formatExperience(candidate)}</p>
       </div>
       <ChevronRight aria-hidden className="text-muted size-4.5 shrink-0" />
     </li>

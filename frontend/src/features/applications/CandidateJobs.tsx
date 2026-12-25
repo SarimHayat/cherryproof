@@ -113,7 +113,7 @@ function JobEntry({ job, candidateId }: { job: CandidateJob; candidateId: string
             <>
               No score yet.{" "}
               <Link to={`/jobs/${job.job_id}/matches`} className="text-ink underline">
-                Open the matches
+                Open the ranking
               </Link>
             </>
           )}

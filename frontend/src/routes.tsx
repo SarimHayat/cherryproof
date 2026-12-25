@@ -1,5 +1,6 @@
 import type { RouteObject } from "react-router";
 import { AppShell } from "@/components/AppShell";
+import { FullPage } from "@/components/FullPage";
 import { FullPageMessage } from "@/components/FullPageMessage";
 import { AuthLayout } from "@/features/auth/AuthLayout";
 import { RequireSession, RequireSignedOut } from "@/features/auth/guards";
@@ -29,7 +30,11 @@ import { SettingsPage } from "@/pages/SettingsPage";
 export const routes: RouteObject[] = [
   {
     element: <RequireSession />,
-    errorElement: <BrokenPage />,
+    errorElement: (
+      <FullPage>
+        <BrokenPage />
+      </FullPage>
+    ),
     hydrateFallbackElement: <FullPageMessage title="Loading" busy />,
     children: [
       {

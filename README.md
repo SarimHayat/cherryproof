@@ -233,7 +233,7 @@ All addresses start with `/api/v1`. Everything except `/health` and signing in n
 
 ## How matching works
 
-Open a job, choose **Matches**, then **Match candidates**. Each score is made up of four parts, and every part is shown with its evidence:
+Open a job, choose **Open the ranking**, then **Match candidates**. Each score is made up of four parts, and every part is shown with its evidence:
 
 | Part | Default weight | How it is calculated |
 |---|---|---|

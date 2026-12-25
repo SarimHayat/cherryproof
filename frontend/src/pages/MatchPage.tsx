@@ -62,7 +62,7 @@ function MatchView({ match }: { match: MatchDetail }) {
         </div>
         <div className="flex flex-wrap gap-3">
           <ButtonLink to={`/jobs/${match.job_id}/matches`} variant="outline">
-            All matches
+            Open the ranking
           </ButtonLink>
           <ButtonLink to={`/candidates/${match.candidate_id}`} variant="outline">
             See profile
@@ -77,8 +77,11 @@ function MatchView({ match }: { match: MatchDetail }) {
       )}
       {match.is_newest && match.is_outdated && (
         <p className="notice p-4">
-          Something has changed since this score was calculated. Update the scores on the matches
-          page.
+          Something has changed since this score was calculated. Update the scores in the{" "}
+          <Link to={`/jobs/${match.job_id}/matches`} className="underline">
+            ranking
+          </Link>
+          .
         </p>
       )}
       <div className="max-w-sm">
@@ -93,10 +96,10 @@ function MatchView({ match }: { match: MatchDetail }) {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <Skills match={match} />
-          <Meaning match={match} />
+          <Experience match={match} />
         </div>
         <div className="min-w-0 space-y-4">
-          <Experience match={match} />
+          <Meaning match={match} />
           <SharedWords match={match} />
         </div>
       </div>
@@ -108,7 +111,7 @@ function Total({ match }: { match: MatchDetail }) {
   return (
     <section className="sheet grid gap-x-12 gap-y-8 p-5 sm:p-7 lg:grid-cols-[17rem_1fr]">
       <div>
-        <h2 className="font-medium">Relevance to this job</h2>
+        <h2 className="text-lg font-semibold">Relevance to this job</h2>
         <div className="my-5">
           <Gauge share={match.score}>
             <p className="text-4xl font-medium tracking-tight">{percent(match.score)}</p>
@@ -123,7 +126,7 @@ function Total({ match }: { match: MatchDetail }) {
       </div>
       <div className="min-w-0">
         <table className="w-full">
-          <caption className="mb-3 text-left font-medium">How the score is made up</caption>
+          <caption className="mb-3 text-left text-lg font-semibold">How the score is made up</caption>
           <thead className="text-muted text-left text-sm">
             <tr>
               <th scope="col" className="pb-2 font-normal">
@@ -166,7 +169,7 @@ function PartRow({ match, name }: { match: MatchDetail; name: ComponentName }) {
     <tr className="border-line border-t align-top tabular-nums">
       <th scope="row" className="py-3 pr-4 text-left font-medium">
         {COMPONENTS[name].label}
-        <div className="mt-2 max-w-xs">{score !== null && <Meter share={score} />}</div>
+        <div className="mt-2">{score !== null && <Meter share={score} />}</div>
       </th>
       <td className="py-3 text-right">{score === null ? "None" : percent(score)}</td>
       <td className="py-3 text-right">{percent(weight)}</td>
@@ -288,11 +291,11 @@ function Experience({ match }: { match: MatchDetail }) {
             <ul className="mt-4 space-y-3">
               {check.roles.map((role, position) => (
                 <li key={position}>
-                  <div className="flex flex-wrap justify-between gap-x-4">
-                    <span className="font-medium wrap-anywhere">
+                  <div className="flex justify-between gap-4">
+                    <span className="min-w-0 font-medium wrap-anywhere">
                       {[role.title, role.company].filter(Boolean).join(", ")}
                     </span>
-                    <span className={role.counts ? "text-found" : "text-muted"}>
+                    <span className={`shrink-0 ${role.counts ? "text-found" : "text-muted"}`}>
                       {role.months ? formatMonths(role.months) : "No usable dates"}
                     </span>
                   </div>

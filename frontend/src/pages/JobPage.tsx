@@ -6,6 +6,7 @@ import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EvidenceNote } from "@/components/EvidenceNote";
+import { Lines } from "@/components/Lines";
 import { Section } from "@/components/Section";
 import { StatTile, StatTiles } from "@/components/StatTile";
 import {
@@ -61,7 +62,7 @@ function JobView({ job }: { job: Job }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {job.status !== "draft" && <ButtonLink to="matches">Matches</ButtonLink>}
+          {job.status !== "draft" && <ButtonLink to="matches">Open the ranking</ButtonLink>}
           <Button
             variant={job.status === "draft" ? "primary" : "outline"}
             busy={edit.isPending}
@@ -112,9 +113,9 @@ function JobView({ job }: { job: Job }) {
         <StatTile icon={Users} value={job.applicants} label="People who applied" />
       </StatTiles>
       <div className="grid items-start gap-4 lg:grid-cols-[5fr_4fr]">
-        <div className="sheet min-w-0 space-y-10 p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold tracking-tight">What this job asks for</h2>
+        <div className="sheet min-w-0 space-y-7 p-5 sm:p-7">
+          <div className="-mt-1 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">What this job asks for</h2>
             <ButtonLink to="requirements" variant="outline">
               Edit requirements
             </ButtonLink>
@@ -128,7 +129,7 @@ function JobView({ job }: { job: Job }) {
         </div>
         <div className="sheet min-w-0 p-5 sm:p-7">
           <Section title="Job description">
-            <p className="text-muted whitespace-pre-line wrap-anywhere">{job.description}</p>
+            <Lines text={job.description} className="text-muted" />
           </Section>
         </div>
       </div>
@@ -144,11 +145,13 @@ interface GroupProps {
 
 function Group({ title, items, showImportance = false }: GroupProps) {
   return (
-    <Section title={title} empty={items.length === 0 && "None found."}>
-      <ul className="space-y-4">
+    <section>
+      <h3 className="mb-2 font-semibold">{title}</h3>
+      {items.length === 0 && <p className="text-muted">None found.</p>}
+      <ul className="space-y-3">
         {items.map((item) => (
           <li key={item.id}>
-            <p className="font-medium wrap-anywhere">{item.text}</p>
+            <p className="wrap-anywhere">{item.text}</p>
             {item.kind === "experience" && (
               <p className="text-muted text-sm">
                 {[
@@ -167,7 +170,7 @@ function Group({ title, items, showImportance = false }: GroupProps) {
           </li>
         ))}
       </ul>
-    </Section>
+    </section>
   );
 }
 

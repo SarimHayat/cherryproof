@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CheckLabel, EvidenceNote, Quote } from "@/components/EvidenceNote";
+import { Lines } from "@/components/Lines";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
 import { StatTile, StatTiles } from "@/components/StatTile";
@@ -128,7 +129,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
         <div className="min-w-0 space-y-4">
           <CandidateJobs id={candidate.id} />
           <Section card title="Summary" empty={!candidate.summary && "No summary found."}>
-            <p className="max-w-prose whitespace-pre-line wrap-anywhere">{candidate.summary}</p>
+            <Lines text={candidate.summary ?? ""} className="max-w-prose" />
           </Section>
           <Section
             card
@@ -145,9 +146,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
                     {job.months != null && ` (${formatMonths(job.months)})`}
                   </p>
                   {job.description && (
-                    <p className="mt-2 max-w-prose whitespace-pre-line wrap-anywhere">
-                      {job.description}
-                    </p>
+                    <Lines text={job.description} className="mt-2 max-w-prose" />
                   )}
                   <EvidenceNote evidence={job} />
                 </li>

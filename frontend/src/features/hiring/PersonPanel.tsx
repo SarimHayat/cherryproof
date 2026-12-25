@@ -142,7 +142,7 @@ function Progress({ jobId, person }: { jobId: string; person: HiringDetail }) {
           id={id}
           value={stage}
           onChange={(event) => move(event.target.value as Stage)}
-          className="bg-canvas border-control tap rounded-xl border px-3"
+          className="bg-canvas border-control tap picker rounded-xl border pl-3"
         >
           {Object.entries(STAGES).map(([value, label]) => (
             <option key={value} value={value}>
@@ -353,7 +353,7 @@ function Note({ jobId, candidateId, entry }: NoteProps) {
         type="button"
         aria-label={`Delete the note “${entry.note!.slice(0, 40)}”`}
         onClick={() => setAsking(true)}
-        className="text-muted hover:text-danger text-sm underline pointer-coarse:min-h-11 pointer-coarse:px-2"
+        className="text-muted hover:text-danger text-sm underline pointer-coarse:-my-2.5 pointer-coarse:min-h-11 pointer-coarse:px-2"
       >
         Delete
       </button>

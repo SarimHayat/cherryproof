@@ -136,9 +136,9 @@ Last updated: 2026-12-25
 - `Start Cherryproof.bat` starts the whole app on Windows with a double-click and opens the browser. Tested by hand: normal start and stop, opening it twice, a busy port, a missing installation, and closing the window with the X. There is no automated test for it.
 - The project is now called Cherryproof. It was TalentMatch first, and then Symbolon for a day. The settings, the Docker names and the sign-in cookie were renamed too, so everyone has to sign in once more. Settings that start with `SYMBOLON_` must be renamed to `CHERRYPROOF_` in `.env`.
 - A new design for every page: white sheets on a soft green ground, a deep green side panel, the ranking on the left and the chosen person's evidence on the right. Looked at in a browser at laptop, tablet and phone width with invented people. Lighthouse gave the Matches page 100 for accessibility.
-- A picture of where everyone stands between 0 and 100% for a job, on the Matches page and on the dashboard. The dashboard starts with the open jobs and how many people still wait for a decision.
+- A picture of where everyone stands between 0 and 100% for a job, on the Ranking page and on the dashboard. The dashboard starts with the open jobs and how many people still wait for a decision.
 - Dark mode: Light, Dark or Same as my device, in the side panel and under Settings. The choice is remembered in that browser, and new visitors get what their device uses. All pages were checked in a browser at laptop and phone width, with text contrast of at least 4.5 to 1. Lighthouse gave the settings page in dark 100 for accessibility.
-- Shortlist, Maybe and No for each candidate of a job, with tabs and search on the Matches page (migration 0005). Decisions never change a score.
+- Shortlist, Maybe and No for each candidate of a job, with tabs and search on the Ranking page (migration 0005). Decisions never change a score.
 - Faster reviewing: Previous and Next beside the chosen person, also after a decision took them off the list. The Jobs page shows how many people of each job wait for a decision, with a button that starts there.
 - Calmer pages: a resume line that proves several details is shown once in a profile, lists keep their shape while they load, and large screens are used up to 1792 pixels of content.
 - New sign-in and create-account pages on one screen: every field is broken in two, and its halves slide together once it is filled in. The password can be shown while typing. Looked at in a browser from 320 to 1920 pixels wide, in light, dark and high contrast, with empty, filled, refused and incomplete forms.
@@ -154,7 +154,8 @@ Last updated: 2026-12-25
 - Notes, job descriptions and messages accept text pasted from websites and documents with hard spaces, joined emoji, and Persian or Arabic letters. These were refused before.
 - When a resume has the job title and employer on one line, such as "Statistician, National Survey Office", the employer no longer stays in the title. On the two groups of public resumes used for practice, 8 more job titles and 2 more employers were right, and no kind of detail got worse. That is not a fair test, because rules were improved on these resumes. Resumes read before this change keep their details until they are read again.
 - The dashboard starts with what needs attention on the hiring boards of all jobs: interviews in the next seven days, and people to follow up with because the interview is over or nothing happened for more than five days. A name opens that person on their board. Looked at in a browser with invented people from 320 to 1440 pixels wide, in light and dark.
-- 1,218 automated tests in the project: 361 backend, 189 frontend and 668 NLP.
+- A polish of every page, without a new look: the menu shows where you are on a score or comparison, the list of people for a job is called the ranking everywhere, rows of tabs fade out where more follow, titles have one size, lists to choose from have their own arrow, bullets in job descriptions line up, and "Page not found" is easier to read. Looked at in a browser at 1440 and 390 pixels wide in light and dark, the changed pages also at 1024 and 768 and in high contrast, with invented people.
+- 1,220 automated tests in the project: 361 backend, 191 frontend and 668 NLP.
 
 ## Outstanding
 

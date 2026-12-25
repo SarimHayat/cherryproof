@@ -159,6 +159,63 @@
   }
 }
 
+/* A list to choose from. Browsers draw its arrow against the edge, so it gets its own. */
+@utility picker {
+  appearance: none;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237f8679' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 8 4.5 4.5L14.5 8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.25rem;
+  @media (forced-colors: active) {
+    appearance: auto;
+    padding-right: 0.5rem;
+    background-image: none;
+  }
+}
+
+/* A row that scrolls sideways fades out at an edge while there is more behind it. Browsers that
+   cannot tie this to the scrolling show the row without it. */
+@utility edge-fade {
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: edge-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes edge-fade {
+  from {
+    --fade-start: 0px;
+    --fade-end: 3rem;
+  }
+  15%,
+  85% {
+    --fade-start: 3rem;
+    --fade-end: 3rem;
+  }
+  to {
+    --fade-start: 3rem;
+    --fade-end: 0px;
+  }
+}
+
 @layer base {
   /* Follows the device, unless someone chose light or dark (see src/theme.ts). */
   :root {

@@ -33,7 +33,7 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 
 ## Deciding who to talk to
 
-- On a job's **Matches** page, choose a person to see their evidence, then press **Shortlist**, **Maybe** or **No**. Press the same button again to take the decision back.
+- In a job's **Ranking**, choose a person to see their evidence, then press **Shortlist**, **Maybe** or **No**. Press the same button again to take the decision back.
 - The strip above the list shows where everyone stands between 0 and 100%, so you can see whether somebody is far ahead or many are close together. A filled green circle is on the shortlist, a yellow one is a Maybe, and an empty one is a No. Click a circle to open that person.
 - The tabs show everyone, the people still to review, and each of the three groups.
 - A decision belongs to one job. The same person can be on the shortlist for one job and a "No" for another.

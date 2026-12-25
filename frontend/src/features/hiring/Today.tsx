@@ -49,7 +49,7 @@ function People({ title, about, people, line }: PeopleProps) {
   const more = people.length - SHOWN;
   return (
     <section aria-labelledby={id} className="sheet @container min-w-0 p-5 sm:p-6">
-      <h2 id={id} className="text-base font-semibold">
+      <h2 id={id} className="text-lg font-semibold">
         {title}
       </h2>
       <p className="text-muted text-sm">{about}</p>
