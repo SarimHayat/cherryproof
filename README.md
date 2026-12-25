@@ -6,7 +6,7 @@ An explainable recruitment intelligence platform. Cherryproof turns resumes and 
 
 Made by [Sarim Hayat](https://github.com/SarimHayat).
 
-![The dashboard: totals, how well everyone fits one job, the review so far and who is next](docs/images/dashboard.png)
+![The dashboard: interviews this week, people to follow up with, totals and how well everyone fits one job](docs/images/dashboard.png)
 
 ![Candidates ranked for a job, with the chosen person's resume lines and the buttons Shortlist, Maybe and No](docs/images/ranking.png)
 
@@ -27,6 +27,7 @@ Cherryproof keeps the recruiter in charge. Every score is split into parts, and 
 - **Explains its scores:** four parts with adjustable weights. Names, contact details, location, employers and schools are not used.
 - **Shortlist:** sort people into Shortlist, Maybe or No for each job. Previous and Next take you from person to person, and the Jobs page shows how far each review is. Only you decide, and a decision never changes a score.
 - **Hiring board:** everyone on a shortlist moves from Contacted to Interview, Offer and Hired. Drag a card or press a button, set the interview date, and keep notes. People who have waited more than five days stand out.
+- **Your day on one page:** the dashboard lists the interviews of the next seven days and the people to follow up with, from all jobs together. One click opens the person on their board.
 - **Ready-made messages:** a first contact, interview invitation, offer or rejection with the name, job and interview time filled in. It opens in your own email or WhatsApp, and you press send. Each text can be changed in Settings.
 - **Share a shortlist:** one button makes a PDF to read or an Excel file to sort and comment on, for a hiring manager who does not use Cherryproof. Contact details and notes stay out unless you tick them.
 - **Search and comparison:** filters, two to four candidates side by side, and a record of who applied.
@@ -221,6 +222,7 @@ All addresses start with `/api/v1`. Everything except `/health` and signing in n
 | `/jobs/{id}/hiring` | Everyone on the shortlist, and the stage they are at |
 | `/jobs/{id}/hiring/{candidate_id}` | One person's contact details, stage, interview date and notes |
 | `/jobs/{id}/hiring/file` | The shortlist as a PDF or Excel file, with or without contact details and notes |
+| `/agenda` | From all jobs: interviews that are near or over, and people who have waited for days |
 | `/jobs/{id}/comparison` | Compare two to four candidates |
 | `/jobs/{id}/applicants` | Record who applied |
 | `/matches/{id}` | One score with all its evidence |

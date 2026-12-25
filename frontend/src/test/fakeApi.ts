@@ -29,4 +29,6 @@ export function fakeApi(handlers: Record<string, Handler>) {
   return calls;
 }
 
+export const quiet = () => Response.json({ people: [] });
+
 export const emptyList = () => Response.json({ items: [], total: 0 });

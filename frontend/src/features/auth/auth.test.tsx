@@ -1,11 +1,16 @@
 import { screen } from "@testing-library/react";
 import type userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { ana, emptyList, failure, fakeApi as fakeNetwork, session } from "@/test/fakeApi";
+import { ana, emptyList, failure, fakeApi as fakeNetwork, quiet, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
 
 const fakeApi: typeof fakeNetwork = (handlers) =>
-  fakeNetwork({ "GET /candidates": emptyList, "GET /jobs": emptyList, ...handlers });
+  fakeNetwork({
+    "GET /candidates": emptyList,
+    "GET /jobs": emptyList,
+    "GET /agenda": quiet,
+    ...handlers,
+  });
 
 const signedOut = { "POST /auth/refresh": () => failure(401, "Your session has ended.") };
 

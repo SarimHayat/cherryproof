@@ -10,6 +10,8 @@ import { StatTile, StatTiles } from "@/components/StatTile";
 import { HALF, useMatchingOverview, useOverview } from "@/features/analytics/api";
 import { useSession } from "@/features/auth/session";
 import { useCandidates } from "@/features/candidates/api";
+import { useAgenda } from "@/features/hiring/api";
+import { Today } from "@/features/hiring/Today";
 import { type JobSummary, useJobs } from "@/features/jobs/api";
 import { type MatchList, type MatchSummary, useMatches } from "@/features/matching/api";
 import { DECISIONS, nameOf, percent } from "@/features/matching/format";
@@ -27,6 +29,7 @@ export function DashboardPage() {
   const { state } = useSession();
   const jobs = useJobs();
   const candidates = useCandidates();
+  const agenda = useAgenda();
   const [picked, setPicked] = useState<string>();
   if (state.status !== "signed-in") return null;
 
@@ -44,32 +47,40 @@ export function DashboardPage() {
         {greeting()}, {state.user.full_name}
       </h1>
       {failed?.error && <LoadFailed error={failed.error} onRetry={failed.refetch} />}
-      <div
-        className={`grid gap-4 ${job ? "xl:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
-      >
-        <div className="min-w-0 space-y-4">
-          <Totals
-            candidates={candidates.data?.total}
-            jobs={jobs.data?.items}
-            more={(jobs.data?.total ?? 0) > (jobs.data?.items.length ?? 0)}
-          />
-          <GetStarted
-            noCandidates={candidates.data?.total === 0}
-            noOpenJob={jobs.isSuccess && !job}
-            hasJobs={(jobs.data?.total ?? 0) > 0}
-          />
-          {jobs.isPending && <Loading what="jobs" rows={5} />}
-          {job && <Scores job={job} open={open} onPick={setPicked} />}
-          {job && <NextPeople job={job} />}
-        </div>
-        {job && (
-          <div className="grid min-w-0 gap-4 md:max-xl:grid-cols-2 xl:grid-rows-[auto_1fr]">
-            <Progress job={job} />
-            <BestFit job={job} />
+      {/* Everything below the agenda waits for it, so that it does not push the page down. */}
+      {agenda.isFetched ? (
+        <>
+          <Today query={agenda} />
+          <div
+            className={`grid gap-4 ${job ? "xl:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
+          >
+            <div className="min-w-0 space-y-4">
+              <Totals
+                candidates={candidates.data?.total}
+                jobs={jobs.data?.items}
+                more={(jobs.data?.total ?? 0) > (jobs.data?.items.length ?? 0)}
+              />
+              <GetStarted
+                noCandidates={candidates.data?.total === 0}
+                noOpenJob={jobs.isSuccess && !job}
+                hasJobs={(jobs.data?.total ?? 0) > 0}
+              />
+              {jobs.isPending && <Loading what="jobs" rows={5} />}
+              {job && <Scores job={job} open={open} onPick={setPicked} />}
+              {job && <NextPeople job={job} />}
+            </div>
+            {job && (
+              <div className="grid min-w-0 gap-4 md:max-xl:grid-cols-2 xl:grid-rows-[auto_1fr]">
+                <Progress job={job} />
+                <BestFit job={job} />
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      <RecentApplications />
+          <RecentApplications />
+        </>
+      ) : (
+        <Loading what="your day" rows={5} />
+      )}
     </>
   );
 }

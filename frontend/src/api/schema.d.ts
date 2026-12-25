@@ -672,6 +672,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agenda
+         * @description Interviews that are near or over, and people who have waited for days, for all jobs.
+         */
+        get: operations["get_agenda_api_v1_agenda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/messages": {
         parameters: {
             query?: never;
@@ -780,6 +800,63 @@ export interface components {
         AccountDeletion: {
             /** Password */
             password: string;
+        };
+        /**
+         * Agenda
+         * @description What to look at today, from the boards of all jobs.
+         */
+        Agenda: {
+            /**
+             * People
+             * @description People with an interview that has been or is in the next eight days, and people for whom nothing was noted or moved for five days
+             */
+            people: components["schemas"]["AgendaPerson"][];
+        };
+        /** AgendaPerson */
+        AgendaPerson: {
+            /**
+             * Candidate Id
+             * Format: uuid
+             */
+            candidate_id: string;
+            /** Candidate Name */
+            candidate_name: string | null;
+            /** Latest Title */
+            latest_title: string | null;
+            /**
+             * Match Id
+             * @description Empty when there is no score for this job
+             */
+            match_id: string | null;
+            /**
+             * Score
+             * @description Relevance to the job description, from 0 to 1
+             */
+            score: number | null;
+            stage: components["schemas"]["HiringStage"];
+            /**
+             * Since
+             * Format: date-time
+             * @description When they came to this stage
+             */
+            since: string;
+            /**
+             * Last Activity
+             * Format: date-time
+             * @description The newest note or move
+             */
+            last_activity: string;
+            /** Interview At */
+            interview_at: string | null;
+            /** Latest Note */
+            latest_note: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Job Title */
+            job_title: string;
         };
         /** Answer */
         Answer: {
@@ -4395,6 +4472,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agenda_api_v1_agenda_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Agenda"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

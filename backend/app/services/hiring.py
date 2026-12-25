@@ -1,12 +1,12 @@
 """What happens after the shortlist: stages, interview dates and notes for one job."""
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Row, Select, and_, delete, select
+from sqlalchemy import Row, Select, and_, delete, func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, aliased, selectinload
 
 from app.models import (
     Candidate,
@@ -16,10 +16,12 @@ from app.models import (
     HiringProgress,
     HiringStage,
     Job,
+    JobStatus,
     MatchResult,
     Resume,
 )
 from app.schemas.hiring import (
+    AgendaPerson,
     HiringChange,
     HiringDetail,
     HiringEntryResponse,
@@ -32,25 +34,35 @@ class NotShortlistedError(Exception):
     """Only people on the shortlist have a stage and notes that can change."""
 
 
-def shortlisted(job: Job) -> Select:
-    """Everyone on the shortlist, with their stage and newest score if they have one."""
-    same = (HiringProgress.job_id == job.id, HiringProgress.candidate_id == Candidate.id)
-    scored = (MatchResult.job_id == job.id, MatchResult.candidate_id == Candidate.id)
+# A little more than the page shows. It knows the time zone of the reader, and so where a day ends.
+AGENDA_AHEAD = timedelta(days=8)
+AGENDA_QUIET = timedelta(days=5)
+
+
+def _on_a_shortlist(owner_id: uuid.UUID) -> Select:
+    """Everyone on a shortlist, with their stage and newest score if they have one."""
+    job_id = CandidateDecision.job_id
+    same = (HiringProgress.job_id == job_id, HiringProgress.candidate_id == Candidate.id)
+    scored = (MatchResult.job_id == job_id, MatchResult.candidate_id == Candidate.id)
     return (
         select(Candidate, CandidateDecision.updated_at, HiringProgress, MatchResult)
         .join(CandidateDecision, CandidateDecision.candidate_id == Candidate.id)
         .outerjoin(HiringProgress, and_(*same))
         .outerjoin(MatchResult, and_(*scored, MatchResult.is_current))
         .where(
-            CandidateDecision.job_id == job.id,
             CandidateDecision.decision == Decision.SHORTLIST,
-            Candidate.owner_id == job.owner_id,
+            Candidate.owner_id == owner_id,
         )
         .options(selectinload(Candidate.work_experience))
     )
 
 
-def _person(row: Row[Any], note: HiringEntry | None) -> HiringPerson:
+def shortlisted(job: Job) -> Select:
+    """Everyone on the shortlist for one job."""
+    return _on_a_shortlist(job.owner_id).where(CandidateDecision.job_id == job.id)
+
+
+def _person(row: Row[Any] | tuple[Any, ...], note: HiringEntry | None) -> HiringPerson:
     candidate, shortlisted_at, progress, match = row
     since = progress.since if progress else shortlisted_at
     return HiringPerson(
@@ -86,6 +98,52 @@ def board(db: Session, job: Job) -> list[HiringPerson]:
     notes = {entry.candidate_id: entry for entry in db.scalars(newest_notes)}
     rows = db.execute(shortlisted(job)).all()
     return sorted((_person(row, notes.get(row[0].id)) for row in rows), key=_order)
+
+
+def agenda(db: Session, owner_id: uuid.UUID) -> list[AgendaPerson]:
+    """Interviews that are near or over, and people who have waited for days, for all jobs.
+
+    A closed job only counts for interviews that still have to happen.
+    """
+    now = datetime.now(UTC)
+    about = (HiringEntry.job_id, HiringEntry.candidate_id)
+    newest_notes = (
+        select(HiringEntry)
+        .join(Job, Job.id == HiringEntry.job_id)
+        .where(Job.owner_id == owner_id, HiringEntry.note.is_not(None))
+        .ext(distinct_on(*about))
+        .order_by(*about, HiringEntry.created_at.desc())
+    )
+    note = aliased(HiringEntry, newest_notes.subquery())
+    stage = func.coalesce(HiringProgress.stage, HiringStage.SHORTLISTED)
+    since = func.coalesce(HiringProgress.since, CandidateDecision.updated_at)
+    dated = and_(stage == HiringStage.INTERVIEW, HiringProgress.interview_at.is_not(None))
+    not_closed = Job.status != JobStatus.CLOSED
+    rows = db.execute(
+        _on_a_shortlist(owner_id)
+        .join(Job, Job.id == CandidateDecision.job_id)
+        .outerjoin(note, and_(note.job_id == Job.id, note.candidate_id == Candidate.id))
+        .where(
+            Job.owner_id == owner_id,
+            stage.not_in([HiringStage.HIRED, HiringStage.NOT_SELECTED]),
+            or_(
+                and_(
+                    dated,
+                    HiringProgress.interview_at <= now + AGENDA_AHEAD,
+                    or_(not_closed, HiringProgress.interview_at >= now),
+                ),
+                # PostgreSQL leaves an empty date out of "greatest".
+                and_(
+                    ~dated, not_closed, func.greatest(since, note.created_at) <= now - AGENDA_QUIET
+                ),
+            ),
+        )
+        .add_columns(note, Job.id, Job.title)
+    )
+    return [
+        AgendaPerson(**_person(row[:4], row[4]).model_dump(), job_id=row[5], job_title=row[6])
+        for row in rows
+    ]
 
 
 def detail(db: Session, job: Job, candidate_id: uuid.UUID) -> HiringDetail | None:

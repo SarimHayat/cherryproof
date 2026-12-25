@@ -3187,6 +3187,43 @@
         }
       }
     },
+    "/api/v1/agenda": {
+      "get": {
+        "tags": [
+          "hiring"
+        ],
+        "summary": "Get Agenda",
+        "description": "Interviews that are near or over, and people who have waited for days, for all jobs.",
+        "operationId": "get_agenda_api_v1_agenda_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agenda"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/settings/messages": {
       "get": {
         "tags": [
@@ -3478,6 +3515,143 @@
           "password"
         ],
         "title": "AccountDeletion"
+      },
+      "Agenda": {
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/AgendaPerson"
+            },
+            "type": "array",
+            "title": "People",
+            "description": "People with an interview that has been or is in the next eight days, and people for whom nothing was noted or moved for five days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "people"
+        ],
+        "title": "Agenda",
+        "description": "What to look at today, from the boards of all jobs."
+      },
+      "AgendaPerson": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Candidate Id"
+          },
+          "candidate_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Name"
+          },
+          "latest_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Title"
+          },
+          "match_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Id",
+            "description": "Empty when there is no score for this job"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "Relevance to the job description, from 0 to 1"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/HiringStage"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since",
+            "description": "When they came to this stage"
+          },
+          "last_activity": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Activity",
+            "description": "The newest note or move"
+          },
+          "interview_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview At"
+          },
+          "latest_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Note"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "job_title": {
+            "type": "string",
+            "title": "Job Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "candidate_name",
+          "latest_title",
+          "match_id",
+          "score",
+          "stage",
+          "since",
+          "last_activity",
+          "interview_at",
+          "latest_note",
+          "job_id",
+          "job_title"
+        ],
+        "title": "AgendaPerson"
       },
       "Answer": {
         "properties": {

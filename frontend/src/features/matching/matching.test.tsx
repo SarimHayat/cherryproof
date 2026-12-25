@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { failure, fakeApi, session } from "@/test/fakeApi";
+import { failure, fakeApi, quiet, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
 import type { Decision, MatchDetail, MatchList, MatchSummary } from "./api";
 import { levelsFor } from "./Standing";
@@ -148,6 +148,7 @@ describe("the dashboard", () => {
   ];
   const home = {
     ...shown,
+    "GET /agenda": quiet,
     "GET /jobs": () => Response.json({ items: jobs, total: 2 }),
     "GET /candidates": () => Response.json({ items: [], total: 1, unknown_experience: 0 }),
     "GET /analytics": () => Response.json({ applications: 0 }),

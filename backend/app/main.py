@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api import (
+    agenda,
     analytics,
     applications,
     assistant,
@@ -105,6 +106,7 @@ def create_app() -> FastAPI:
     app.include_router(matching.router, prefix="/api/v1")
     app.include_router(applications.router, prefix="/api/v1")
     app.include_router(hiring.router, prefix="/api/v1")
+    app.include_router(agenda.router, prefix="/api/v1")
     app.include_router(messages.router, prefix="/api/v1")
     app.include_router(analytics.router, prefix="/api/v1")
     app.include_router(assistant.router, prefix="/api/v1")

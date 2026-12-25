@@ -6,6 +6,7 @@ import type { components } from "@/api/schema";
 type Board = components["schemas"]["HiringBoard"];
 type HiringChange = components["schemas"]["HiringChange"];
 export type HiringPerson = components["schemas"]["HiringPerson"];
+export type AgendaPerson = components["schemas"]["AgendaPerson"];
 export type HiringDetail = components["schemas"]["HiringDetail"];
 export type HiringEntry = components["schemas"]["HiringEntryResponse"];
 export type Stage = components["schemas"]["HiringStage"];
@@ -23,6 +24,14 @@ export const useBoard = (jobId: string) =>
   useQuery({
     queryKey: boardKey(jobId),
     queryFn: () => request<Board>("GET", path(jobId)),
+    staleTime: 0,
+  });
+
+/** The people on any board who need attention: an interview, or no news for days. */
+export const useAgenda = () =>
+  useQuery({
+    queryKey: ["matches", "agenda"],
+    queryFn: () => request<components["schemas"]["Agenda"]>("GET", "/agenda"),
     staleTime: 0,
   });
 

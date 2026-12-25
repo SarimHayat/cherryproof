@@ -273,7 +273,7 @@ describe("one person on the board", () => {
     server([{ ...priya, stage: "interview", interview_at: "2020-01-07T11:00:00" }]);
     open("/jobs/j1/hiring");
     const interview = await column("Interview");
-    expect(interview.getByText(/Interview was on/).closest("p")).toHaveTextContent("Tue 7 Jan, 11:00");
+    expect(interview.getByText("was Tue 7 Jan, 11:00")).toBeVisible();
   });
 
   it("keeps notes, shows the newest on the card and deletes one after asking", async () => {

@@ -151,7 +151,9 @@ Last updated: 2026-12-24
 - Job titles, employers and schools no longer keep the comma or dash that separated them from the next word in the resume.
 - Ready-made messages on the hiring board (migration 0007): a first contact, interview invitation, offer or rejection with the details filled in. It opens in the recruiter's own email or WhatsApp, or is copied, and the app itself never sends anything. Afterwards it asks whether the message was sent, writes a note and can move the person on. Each recruiter can change the texts in Settings. Clicked through in a browser with invented people, and looked at from 320 to 1440 pixels wide, in light and dark. The links were checked by their content; no real email or WhatsApp message was opened.
 - Notes, job descriptions and messages accept text pasted from websites and documents with hard spaces, joined emoji, and Persian or Arabic letters. These were refused before.
-- 1,196 automated tests in the project: 350 backend, 182 frontend and 664 NLP.
+- When a resume has the job title and employer on one line, such as "Statistician, National Survey Office", the employer no longer stays in the title. On the two groups of public resumes used for practice, 8 more job titles and 2 more employers were right, and no kind of detail got worse. That is not a fair test, because rules were improved on these resumes. Resumes read before this change keep their details until they are read again.
+- The dashboard starts with what needs attention on the hiring boards of all jobs: interviews in the next seven days, and people to follow up with because the interview is over or nothing happened for more than five days. A name opens that person on their board. Looked at in a browser with invented people from 320 to 1440 pixels wide, in light and dark.
+- 1,218 automated tests in the project: 361 backend, 189 frontend and 668 NLP.
 
 ## Outstanding
 

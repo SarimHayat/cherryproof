@@ -45,6 +45,8 @@ Resume text is only ever treated as data. The model runs on your own computer. I
 - Drag a card to another column, or open a person and press **Move to**. On a phone or a small screen, one column shows at a time, and you move people with the buttons.
 - Opening a person shows their email address, phone number, resume, interview date, your notes and every move so far. **Message** has a text ready (see below) and **Call** opens your own phone program.
 - A card says "Waiting" when nothing was noted or moved for more than five days. An interview that is over is marked too, so that you decide what comes next.
+- The dashboard brings this together for all your jobs. **Interviews** lists those of the next seven days. **Time to follow up** lists interviews that are over, and people for whom nothing happened for more than five days. Click a name to open that person on the board. When nobody needs attention, the lists are not there.
+- A note, a move or a new interview date takes someone off **Time to follow up**. So does closing the job, but its interviews that are still to come stay on the list.
 - **Not selected** takes someone off the board. Nothing is deleted, and they can be put back where they were.
 - Stages and notes belong to one job. If you take someone off the shortlist, they leave the board, and their stage and notes are kept for when they return. Deleting the candidate or the job deletes them.
 - Only you move people. Stages and notes never change a score.

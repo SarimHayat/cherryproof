@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { emptyList, failure, fakeApi, session } from "@/test/fakeApi";
+import { emptyList, failure, fakeApi, quiet, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
 import type { MatchingOverview, Overview } from "./api";
 
@@ -175,6 +175,7 @@ describe("the analytics page", () => {
 describe("the dashboard", () => {
   const start = {
     ...shown,
+    "GET /agenda": quiet,
     "GET /candidates": emptyList,
     "GET /jobs/j1/matches": () => Response.json({ items: [], total: 0, decisions: nobody }),
   };

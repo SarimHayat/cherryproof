@@ -29,6 +29,20 @@ class HiringBoard(BaseModel):
     )
 
 
+class AgendaPerson(HiringPerson):
+    job_id: uuid.UUID
+    job_title: str
+
+
+class Agenda(BaseModel):
+    """What to look at today, from the boards of all jobs."""
+
+    people: list[AgendaPerson] = Field(
+        description="People with an interview that has been or is in the next eight days, "
+        "and people for whom nothing was noted or moved for five days"
+    )
+
+
 class HiringEntryResponse(BaseModel):
     """A note, or a move to another stage."""
 
