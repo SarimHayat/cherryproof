@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 | Phase | Status |
 |---|---|
@@ -12,7 +12,7 @@ Last updated: 2026-12-24
 | 6. Candidate management | Built; CI passed on 2026-12-23 |
 | 7. Dashboard and analytics | Built; CI passed on 2026-12-23 |
 | 8. Assistant | Built; CI passed on 2026-12-23 |
-| 9. Evaluation and security review | Built; CI passed on 2026-12-23. The ranking results are missing: they wait for 200 labels by hand |
+| 9. Evaluation and security review | Built; CI passed on 2026-12-23. Ranking measured on 2026-12-25 with 200 labels made by hand |
 | 10. Docker, deployment and documentation | Built; CI passed on 2026-12-23 |
 
 ## Completed in Phase 1
@@ -110,6 +110,7 @@ Last updated: 2026-12-24
 - Document reading was measured. On the first run it read 100% of the words, 79% of job titles, 58% of employers and 76% of resume skills correctly, and 3 of 10 jobs had their required skills marked as preferred. After the rules were improved, the same documents give 100%, 100% and 95%. The second set of numbers is too optimistic for new documents. See the [report](evaluation/report.md).
 - Ranking measures (Precision@K, Recall@K, MRR, NDCG@K) with 95% intervals, a comparison of five strategies with a random order, and charts. They were tested on cases calculated by hand, and with 749 random labellings to check that no strategy gains from the method.
 - A page for labelling the 200 pairs, without names, contact details or scores. Every answer is saved at once.
+- Ranking was measured after the project owner had judged all 200 pairs. NDCG@5: shared words 0.96, meaning 0.96, skills 0.94, combined score 0.91, experience 0.56, random order 0.19. The combined score had every suitable person in the top five for all 10 jobs, but did not beat simple word matching. Of 20 pairs judged twice, 19 got the same label. See the [report](evaluation/report.md).
 - A [security review](docs/security.md) with six problems fixed.
 - A settings page: change your name or password, and delete the account with all its data.
 - 833 automated tests in the project: 277 backend, 105 frontend and 451 NLP.
@@ -157,7 +158,7 @@ Last updated: 2026-12-24
 
 ## Outstanding
 
-- **The project owner needs to label the 200 pairs** (`uv run python evaluation/label.py`), without looking at any scores. Until then the ranking results are missing.
+- **The experience part can push a better match down.** For the machine learning job, the only suitable person came third, behind two people with more years and fewer matching skills. A change needs new labelled jobs and resumes for a fair test, because the results on the current ones are known.
 - The Docker setup has only run in GitHub Actions. Getting an HTTPS certificate for a real domain has not been tried.
 - There is no password reset or email verification. Both need an email service.
 
@@ -167,7 +168,7 @@ Last updated: 2026-12-24
 - Registration reveals whether an email already has an account. It is limited to 20 attempts per hour from one address. Fixing it completely needs email verification.
 - With a different web server than the included one, the API must be told to trust it, or all visitors will share one address for sign-in limits.
 - The database does not check that a job and candidate in one match belong to the same recruiter. The matching service only ever loads the recruiter's own, and tests cover this.
-- **Matching accuracy has not been measured.** The sample resumes and jobs rank as expected, but they were written for this project. The comparison on hand-labelled pairs is ready and waits for the labels.
+- **Matching was only measured on a small, invented benchmark:** 10 jobs, 20 resumes and one person's judgement, with reading rules that had been improved on the same documents. The combined score did not rank better than simple word matching there.
 - The default weights, the 75/25 split between required and preferred skills, and the similarity limits for relevant experience are starting points without scientific support.
 - Similarity between job titles is imperfect. "Data Analyst" is close to "Data Scientist", but "BI Developer" is not recognised as related. The reason for each decision is shown so the recruiter can disagree.
 - Unrelated texts still get a similarity of about 10 to 30%, so an unrelated resume scores around 10% and not zero.

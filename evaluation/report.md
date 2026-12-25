@@ -97,4 +97,63 @@ Compared without spaces, punctuation and capital letters.
 
 ## 2. Ranking candidates
 
-**Not measured yet.** This needs a person's judgement of all 200 pairs of a job and a resume. So far 0 are labelled. No result is shown before all of them are, because knowing the outcome could influence the labels.
+Labels by hand: 147 × 0, 36 × 1, 7 × 2, 10 × 3. Jobs without a relevant resume: none.
+
+![NDCG@5 for each strategy](charts/strategies.svg)
+
+Averages over the jobs, with 95% intervals. Higher is better.
+
+| Strategy | NDCG@5 | NDCG@3 | Precision@3 | Precision@5 |
+| --- | --- | --- | --- | --- |
+| Shared words (TF-IDF) | 0.96 (0.93 to 0.98) | 0.96 (0.94 to 0.99) | 0.53 (0.43 to 0.63) | 0.34 (0.26 to 0.42) |
+| Meaning | 0.96 (0.93 to 0.98) | 0.96 (0.92 to 0.99) | 0.50 (0.40 to 0.60) | 0.34 (0.26 to 0.42) |
+| Skills | 0.94 (0.92 to 0.97) | 0.94 (0.91 to 0.97) | 0.52 (0.42 to 0.62) | 0.32 (0.26 to 0.38) |
+| Combined score | 0.91 (0.84 to 0.98) | 0.89 (0.81 to 0.95) | 0.50 (0.40 to 0.60) | 0.34 (0.26 to 0.42) |
+| Experience | 0.56 (0.41 to 0.69) | 0.48 (0.34 to 0.63) | 0.30 (0.19 to 0.40) | 0.23 (0.16 to 0.32) |
+| Random order | 0.19 (0.17 to 0.22) | 0.15 (0.13 to 0.17) | 0.08 (0.06 to 0.11) | 0.08 (0.06 to 0.10) |
+
+| Strategy | Recall@3 | Recall@5 | MRR |
+| --- | --- | --- | --- |
+| Shared words (TF-IDF) | 0.97 (0.90 to 1.00) | 1.00 (1.00 to 1.00) | 1.00 (1.00 to 1.00) |
+| Meaning | 0.92 (0.80 to 1.00) | 1.00 (1.00 to 1.00) | 1.00 (1.00 to 1.00) |
+| Skills | 0.94 (0.86 to 1.00) | 0.97 (0.90 to 1.00) | 1.00 (1.00 to 1.00) |
+| Combined score | 0.92 (0.80 to 1.00) | 1.00 (1.00 to 1.00) | 0.93 (0.80 to 1.00) |
+| Experience | 0.54 (0.35 to 0.73) | 0.69 (0.48 to 0.88) | 0.58 (0.43 to 0.74) |
+| Random order | 0.15 (0.14 to 0.16) | 0.24 (0.23 to 0.25) | 0.24 (0.20 to 0.28) |
+
+### Is the combined score better?
+
+The difference in NDCG@5, job by job. When the interval includes 0, this benchmark cannot tell the two apart. With only 10 jobs the intervals are too narrow: in a check with 749 random labellings, 11% of them missed the true value instead of 5%. Read a small difference as a hint.
+
+| Combined score compared with | Difference | Conclusion |
+| --- | --- | --- |
+| Shared words (TF-IDF) | -0.05 (-0.10 to -0.00) | Combined is worse |
+| Meaning | -0.05 (-0.12 to 0.01) | No clear difference |
+| Skills | -0.03 (-0.11 to 0.03) | No clear difference |
+| Experience | 0.36 (0.25 to 0.47) | Combined is better |
+| Random order | 0.72 (0.65 to 0.78) | Combined is better |
+
+### NDCG@5 for each job
+
+| Job | Relevant resumes | Shared words (TF-IDF) | Meaning | Skills | Combined score | Experience | Random order |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 01 | 3 | 0.96 | 0.96 | 0.85 | 0.98 | 0.70 | 0.27 |
+| 02 | 2 | 0.96 | 0.96 | 0.95 | 1.00 | 0.50 | 0.22 |
+| 03 | 1 | 0.84 | 0.96 | 0.93 | 0.66 | 0.24 | 0.17 |
+| 04 | 1 | 0.99 | 1.00 | 0.99 | 0.99 | 0.88 | 0.16 |
+| 05 | 2 | 0.94 | 0.96 | 0.95 | 0.77 | 0.27 | 0.20 |
+| 06 | 2 | 0.97 | 0.96 | 0.92 | 0.97 | 0.29 | 0.23 |
+| 07 | 1 | 1.00 | 1.00 | 1.00 | 1.00 | 0.64 | 0.13 |
+| 08 | 2 | 0.96 | 0.94 | 0.91 | 0.90 | 0.57 | 0.20 |
+| 09 | 2 | 1.00 | 1.00 | 1.00 | 1.00 | 0.92 | 0.17 |
+| 10 | 1 | 0.99 | 0.86 | 0.94 | 0.86 | 0.55 | 0.17 |
+
+### Scores and labels
+
+Each point is one resume compared with one job.
+
+![Combined scores for each label](charts/scores-by-label.svg)
+
+### How consistent are the labels?
+
+20 pairs were judged twice. 19 got the same label, and 20 the same or a neighbouring one. Weighted kappa: 0.97 (1 is perfect, 0 is chance).

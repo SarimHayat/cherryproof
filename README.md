@@ -298,13 +298,28 @@ It also did better than the rules when the same details were written in layouts 
 
 The words, the dates and the order of the details are real. The page layouts are not: the documents were rebuilt from web pages of one website. The website had removed names and employers, so names, emails and phone numbers are not measured, and employers were filled in with invented names. [How this was done](evaluation/README.md#measuring-with-public-resumes)
 
-**Ranking candidates: not measured yet.** A person first judges all 200 pairs of a job and a resume. Then five ways of ranking are compared with a random order.
+**Ranking candidates.** Sarim Hayat judged all 200 pairs of 10 invented jobs and 20 invented resumes by hand, before seeing any result. Five ways of ranking were then compared with a random order.
+
+| Way of ranking | NDCG@5 (1 is the best possible order) | 95% interval |
+|---|---|---|
+| Shared words (TF-IDF) | 0.96 | 0.93 to 0.98 |
+| Meaning | 0.96 | 0.93 to 0.98 |
+| Skills | 0.94 | 0.92 to 0.97 |
+| **Combined score, used in the app** | **0.91** | 0.84 to 0.98 |
+| Experience | 0.56 | 0.41 to 0.69 |
+| Random order | 0.19 | 0.17 to 0.22 |
+
+- With the combined score, every suitable person was in the top five for all 10 jobs, and a suitable person came first for 9 of them.
+- The combined score did **not** beat simple word matching here. It was slightly lower. Its value is that it shows a reason for every score, not a better order.
+- The likely cause is the experience part: someone with enough years can pass a better match who has fewer. The weights were not changed afterwards, because 10 jobs are too few to tune on and then test on.
+- 20 pairs were judged twice, and 19 got the same label.
 
 [Full report](evaluation/report.md) · [Method and limits](evaluation/README.md)
 
 ## Limitations
 
-- How well the ranking works is unknown until the labels exist. The default weights are a starting point, not validated hiring criteria.
+- The ranking was only tested with 10 invented jobs, 20 invented resumes and the judgement of one person who is not a recruiter. The rules for reading had already been improved on these documents. Real resumes will probably give worse results.
+- The default weights are a starting point, not validated hiring criteria. On this test, the combined score did not rank better than simple word matching.
 - With the trained model, about one in fifteen job titles and one in eight degrees in the public resumes is misread or missed. With only the rules it is about one in ten and one in five. Checking the extracted details is a necessary step.
 - The trained model is not included in the repository or the Docker setup. The rules are used there.
 - Real page layouts, such as columns and tables, have only been tested with invented resumes.
@@ -318,7 +333,7 @@ The [status page](DEVELOPMENT_STATUS.md) has the complete list.
 
 ## Possible improvements
 
-- Label the 200 pairs and publish the ranking results, ideally with several people labelling.
+- Let years of experience count less when few skills match, and test that on new jobs and resumes, ideally judged by several people.
 - Measure original PDF and Word files from people who agreed, to test real layouts. The [form and the measuring script](evaluation/README.md#testing-with-real-resumes) are ready.
 - Train the reading model on resumes from more than one source.
 - Test for indirect bias.
