@@ -45,3 +45,18 @@ function subscribe(listener: () => void) {
 export function useTheme(): Theme {
   return useSyncExternalStore(subscribe, current);
 }
+
+const deviceIsDark = () => window.matchMedia?.("(prefers-color-scheme: dark)");
+
+function subscribeToDevice(listener: () => void) {
+  const query = deviceIsDark();
+  query?.addEventListener("change", listener);
+  return () => query?.removeEventListener("change", listener);
+}
+
+/** What is on the screen now, whoever chose it. */
+export function useIsDark(): boolean {
+  const theme = useTheme();
+  const device = useSyncExternalStore(subscribeToDevice, () => deviceIsDark()?.matches ?? false);
+  return theme === "device" ? device : theme === "dark";
+}

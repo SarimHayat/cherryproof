@@ -404,6 +404,7 @@ def _rank(context: _Context) -> Answer:
             Record(
                 title=item.candidate_name or "Name not found",
                 detail=f"{_percent(item.score)} relevant" + (", out of date" * item.is_outdated),
+                share=item.score,
                 facts=[
                     Fact(
                         text=f"{item.required_skills_found} of {item.required_skills} "
@@ -580,6 +581,7 @@ def _missing(context: _Context) -> Answer:
                 title=item.requirement,
                 detail=f"Not found for {item.candidates - item.found} of "
                 f"{_count(item.candidates, 'scored candidate')}",
+                share=1 - item.found / item.candidates,
             )
             for item in coverage[:TOP]
         ],
@@ -683,6 +685,7 @@ def _score_parts(match: MatchDetail) -> list[Record]:
             Record(
                 title=label,
                 detail=f"{points:.1f} of {most:.0f} points",
+                share=part.score,
                 facts=facts,
                 match_id=match.id,
             )
@@ -701,6 +704,7 @@ def _how_scores_work(context: _Context) -> Answer:
             Record(
                 title=PARTS[name][0],
                 detail=f"{getattr(weights, name.value)}% of the score",
+                share=getattr(weights, name.value) / 100,
                 facts=[Fact(text=PARTS[name][1])],
             )
             for name in ComponentName
@@ -821,6 +825,7 @@ def _scored(match: MatchDetail, facts: list[Fact]) -> Record:
     return Record(
         title=match.candidate_name or "Name not found",
         detail=f"{_percent(match.score)} relevant to {match.job_title}",
+        share=match.score,
         facts=facts,
         candidate_id=match.candidate_id,
         match_id=match.id,

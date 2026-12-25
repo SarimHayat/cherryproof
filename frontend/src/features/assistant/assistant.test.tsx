@@ -2,7 +2,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { failure, fakeApi, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
-import type { Answer } from "./api";
+import type { Answer, Turn } from "./api";
+import { nextQuestions } from "./next";
 
 const nothing: Answer = {
   intent: "unknown",
@@ -38,6 +39,20 @@ const found: Answer = {
 function start(...answers: (Answer | Response)[]) {
   const calls = fakeApi({
     "POST /auth/refresh": () => session(),
+    "GET /candidates/skills": () =>
+      Response.json([
+        { name: "dbt", candidates: 1 },
+        { name: "SQL", candidates: 3 },
+        { name: "Excel", candidates: 5 },
+      ]),
+    "GET /jobs": () =>
+      Response.json({
+        items: [
+          { id: "j0", title: "Nurse", status: "closed", decisions: { none: 4 } },
+          { id: "j1", title: "Data Analyst", status: "open", decisions: { none: 2 } },
+        ],
+        total: 2,
+      }),
     "POST /assistant/query": () => {
       const next = answers.shift()!;
       return next instanceof Response ? next : Response.json(next);
@@ -73,13 +88,16 @@ it("answers with records, quotes and links", async () => {
   expect(screen.getByLabelText("Your question")).toHaveValue("");
 });
 
-it("starts from an example, and sends along what the conversation is about", async () => {
+it("starts from a ready question about the recruiter's own jobs, and sends along what the conversation is about", async () => {
   const { user, asked } = start(found, nothing);
   await user.click(
-    await screen.findByRole("button", { name: "Find candidates with Python and SQL" }),
+    await screen.findByRole("button", { name: "Find people Who knows Excel and SQL?" }),
   );
   await screen.findByText("1 candidate with SQL.");
-  expect(screen.queryByText("Try one of these")).not.toBeInTheDocument();
+  expect(asked()[0]!.body).toMatchObject({ question: "Who knows Excel and SQL?" });
+  expect(screen.queryByRole("button", { name: /^Best fit/ })).not.toBeInTheDocument();
+  // The pressed button is gone, so the keyboard goes on from what it asked.
+  expect(screen.getByRole("heading", { name: /^You asked/ }).closest("li")).toHaveFocus();
   await user.type(screen.getByLabelText("Your question"), "Compare them{Enter}");
   await screen.findByText("I did not understand that.");
   expect(asked()[1]!.body).toEqual({
@@ -203,11 +221,54 @@ it("keeps the conversation while looking at another page, until it is started ag
   expect(await screen.findByText("1 candidate with SQL.")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Start again" }));
   expect(screen.queryByText("1 candidate with SQL.")).not.toBeInTheDocument();
-  expect(screen.getByText("Try one of these")).toBeInTheDocument();
+  expect(
+    await screen.findByRole("button", { name: "Best fit Who fits best for Data Analyst?" }),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("Your question")).toHaveFocus();
 });
 
 it("does not send an empty question", async () => {
   const { user, asked } = start();
   await user.type(await screen.findByLabelText("Your question"), "   {Enter}");
   expect(asked()).toHaveLength(0);
+});
+
+it("suggests what to ask next, and asks it with one press", async () => {
+  const { user, asked } = start(found, nothing);
+  await user.type(await screen.findByLabelText("Your question"), "Who knows SQL?{Enter}");
+  await user.click(await screen.findByRole("button", { name: "Summarize Priya Nair" }));
+  await waitFor(() => expect(asked()).toHaveLength(2));
+  expect(asked()[1]!.body).toEqual({
+    question: "Summarize Priya Nair",
+    job_id: "j1",
+    candidate_ids: ["c1"],
+  });
+});
+
+it("suggests only what fits the answer and was not asked before", () => {
+  const turn = (question: string, answer?: Partial<Answer>): Turn => ({
+    id: 1,
+    question,
+    about: { job_id: null, candidate_ids: [] },
+    chosen: [],
+    answer: answer && { ...nothing, ...answer },
+  });
+  const known = { skills: ["Excel", "SQL"], job: "Nurse" };
+  const several = { ...found, candidate_ids: ["c1", "c2"] };
+  expect(nextQuestions([turn("Who?", { ...several, job_id: null })], known)[0]).toBe(
+    "Compare them for Nurse",
+  );
+  expect(nextQuestions([turn("Who knows Excel?", several)], known)).toEqual([
+    "Compare them",
+    "Which of them know SQL?",
+    "Summarize Priya Nair",
+  ]);
+  expect(
+    nextQuestions([turn("compare them", several), turn("Who knows Excel?", several)], known),
+  ).not.toContain("Compare them");
+  expect(nextQuestions([turn("Hm", {})], known)[0]).toBe("Who fits best for Nurse?");
+  // While it asks who is meant, or has no answer, there is nothing to go on from.
+  expect(nextQuestions([turn("Sam?", { choices: [{ label: "Sam" }] })], known)).toEqual([]);
+  expect(nextQuestions([turn("Who?")], known)).toEqual([]);
+  expect(nextQuestions([], known)).toEqual([]);
 });

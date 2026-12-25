@@ -164,6 +164,7 @@ def test_ranking(ask, scored):
     top = scored["ranking"]["items"]
     assert [record["match_id"] for record in answer["records"]] == [item["id"] for item in top]
     assert answer["records"][0]["detail"] == f"{assistant._percent(top[0]['score'])} relevant"
+    assert [record["share"] for record in answer["records"]] == [item["score"] for item in top]
     assert assistant.NOT_ADVICE in answer["notes"]
 
 
@@ -199,6 +200,7 @@ def test_explains_scoring_in_general_with_the_current_weights(ask, client, ana):
         "35% of the score",
         "25% of the score",
     ]
+    assert [r["share"] for r in answer["records"]] == [0.4, 0.35, 0.25]
     assert ask("How do you calculate those scores?")["records"] == answer["records"]
 
 
@@ -208,6 +210,7 @@ def test_missing_skills_agree_with_the_analytics_page(ask, scored, client, ana):
     assert answer["records"][0]["title"] == first["requirement"]
     missing = first["candidates"] - first["found"]
     assert answer["records"][0]["detail"] == f"Not found for {missing} of 2 scored candidates"
+    assert answer["records"][0]["share"] == missing / 2
     one = ask("How often is SQL missing for the Data Analyst job?")
     assert titles(one) == ["SQL"]
 

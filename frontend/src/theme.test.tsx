@@ -48,6 +48,15 @@ it("follows the device until someone chooses, and can go back to that", async ()
   expect(localStorage.getItem("theme")).toBeNull();
 });
 
+it("switches between light and dark with the button in the menu", async () => {
+  const { user, inMenu } = await openSettings();
+  await user.click(inMenu.getByRole("button", { name: "Switch to dark" }));
+  expect(root).toHaveAttribute("data-theme", "dark");
+  await user.click(inMenu.getByRole("button", { name: "Switch to light" }));
+  expect(root).toHaveAttribute("data-theme", "light");
+  expect(localStorage.getItem("theme")).toBe("light");
+});
+
 it("follows a choice made in another tab", async () => {
   const { inPage } = await openSettings();
   const other = (newValue: string | null) =>

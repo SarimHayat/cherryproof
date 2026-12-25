@@ -25,6 +25,9 @@ class Record(BaseModel):
 
     title: str
     detail: str | None = None
+    share: float | None = Field(
+        default=None, ge=0, le=1, description="The share that the detail gives in words, to draw"
+    )
     facts: list[Fact] = []
     candidate_id: uuid.UUID | None = None
     match_id: uuid.UUID | None = None

@@ -6638,6 +6638,20 @@
             ],
             "title": "Detail"
           },
+          "share": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share",
+            "description": "The share that the detail gives in words, to draw"
+          },
           "facts": {
             "items": {
               "$ref": "#/components/schemas/Fact"

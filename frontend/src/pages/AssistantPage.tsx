@@ -1,22 +1,20 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
-import { TextField } from "@/components/TextField";
 import { AnswerView } from "@/features/assistant/AnswerView";
 import { type Choice, type Turn, useConversation } from "@/features/assistant/api";
-
-const EXAMPLES = [
-  "Find candidates with Python and SQL",
-  "Who fits best for a job?",
-  "Compare candidates for a job",
-  "Which required skills are commonly missing?",
-  "How are scores calculated?",
-];
+import { nextQuestions } from "@/features/assistant/next";
+import { QuestionBox } from "@/features/assistant/QuestionBox";
+import { Starters } from "@/features/assistant/Starters";
+import { useCandidateSkills } from "@/features/candidates/api";
+import { type JobSummary, useJobOptions } from "@/features/jobs/api";
 
 export function AssistantPage() {
   const { turns, ask, choose, busy, startAgain } = useConversation();
-  const [question, setQuestion] = useState("");
+  const skills = useCandidateSkills();
+  const jobs = useJobOptions();
+  const field = useRef<HTMLInputElement>(null);
   const newest = useRef<HTMLLIElement>(null);
   const last = turns.at(-1);
   const stage = last && `${last.id} ${last.answer || last.error ? "answered" : "asked"}`;
@@ -24,88 +22,108 @@ export function AssistantPage() {
 
   useEffect(() => {
     // After a question and after its answer, but not when coming back to an older conversation.
-    if (stage && stage !== shown.current) newest.current?.scrollIntoView?.({ block: "start" });
+    if (stage && stage !== shown.current) {
+      newest.current?.scrollIntoView?.({ block: "start" });
+      // A pressed ready question is gone now, so the keyboard goes on from what it asked.
+      if (document.activeElement === document.body) newest.current?.focus({ preventScroll: true });
+    }
     shown.current = stage;
   }, [stage]);
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!question.trim() || busy) return;
-    ask(question.trim());
-    setQuestion("");
-  }
-
+  const loaded = !skills.isPending && !jobs.isPending;
+  const known = {
+    skills: [...(skills.data ?? [])]
+      .sort((a, b) => b.candidates - a.candidates)
+      .map((skill) => skill.name),
+    job: jobToAskAbout(jobs.data?.items ?? [])?.title,
+  };
+  const next = busy ? [] : nextQuestions(turns, known);
+  const started = turns.length > 0;
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div
+      data-tall
+      className={`mx-auto flex w-full grow flex-col ${started ? "max-w-232" : "max-w-208 lg:pt-[8dvh]"}`}
+    >
       <title>Assistant | Cherryproof</title>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1 basis-80">
+      {started ? (
+        <div className="mb-3 flex items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight">Assistant</h1>
-          <p className="text-muted mt-1">
-            Ask about your candidates and jobs. Every answer is looked up in your records and links
-            to them. It does not know the hiring board: for interviews and follow-ups, see the{" "}
-            <Link to="/" className="underline">
-              dashboard
-            </Link>
-            .
-          </p>
-        </div>
-        {turns.length > 0 && (
-          <Button variant="outline" disabled={busy} onClick={startAgain}>
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              startAgain();
+              field.current?.focus();
+            }}
+          >
             Start again
           </Button>
-        )}
-      </div>
-      {turns.length === 0 && (
-        <section aria-labelledby="examples">
-          <h2 id="examples" className="mb-3 font-medium">
-            Try one of these
-          </h2>
-          <ul className="flex flex-wrap gap-3">
-            {EXAMPLES.map((example) => (
-              <li key={example} className="max-w-full">
-                <Button variant="outline" className="py-2 text-left" onClick={() => ask(example)}>
-                  {example}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        </div>
+      ) : (
+        <div className="mb-5 sm:text-center">
+          <h1 className="text-3xl font-semibold tracking-tight">What do you want to know?</h1>
+          <p className="text-muted mt-1">
+            Every answer is looked up in your own candidates and jobs, with links to them.
+          </p>
+        </div>
       )}
       <div role="log" aria-label="Conversation">
-        <ol className="space-y-10">
+        <ol className="space-y-8 compact:space-y-6">
           {turns.map((turn, index) => (
             <li
               key={turn.id}
               ref={index === turns.length - 1 ? newest : undefined}
-              className="scroll-mt-6 space-y-4"
+              tabIndex={-1}
+              className="scroll-mt-4 space-y-3 outline-none"
             >
               <TurnView turn={turn} busy={busy} onAsk={ask} onChoose={choose} />
             </li>
           ))}
         </ol>
       </div>
-      <div className="bg-canvas sticky bottom-0 -mx-2 px-2 pb-4">
-        <form
-          onSubmit={submit}
-          className="bg-canvas shadow-lifted flex items-end gap-3 rounded-2xl p-4"
-        >
-          <div className="min-w-0 grow">
-            <TextField
-              label="Your question"
-              value={question}
-              maxLength={500}
-              autoComplete="off"
-              onChange={(event) => setQuestion(event.target.value)}
-            />
-          </div>
-          <Button type="submit" busy={busy}>
-            Ask
-          </Button>
-        </form>
+      {/* The same box at the start and in the conversation, so that typing goes on in it. */}
+      <div className={started ? "bg-canvas sticky bottom-0 z-10 -mx-1 mt-auto px-1 pt-3 pb-3" : "mb-4"}>
+        {next.length > 0 && (
+          <ul
+            aria-label="Questions to ask next"
+            className="edge-fade mb-3 flex gap-2 overflow-x-auto [scrollbar-width:none]"
+          >
+            {next.map((question) => (
+              <li key={question} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => ask(question)}
+                  className="bg-panel hover:bg-raised tap rounded-full px-4 text-sm transition-colors focus-visible:-outline-offset-2"
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <QuestionBox ref={field} busy={busy} onAsk={ask} />
       </div>
+      {!started && (
+        <>
+          <Starters skills={loaded ? known.skills : undefined} job={known.job} onAsk={ask} />
+          <p className="text-muted mt-5 text-sm sm:text-center">
+            Interviews and follow-ups are on the{" "}
+            <Link to="/" className="underline">
+              dashboard
+            </Link>
+            . The assistant cannot see the hiring board.
+          </p>
+        </>
+      )}
     </div>
   );
+}
+
+/** An open job where people have scores, or the best there is. */
+function jobToAskAbout(jobs: JobSummary[]): JobSummary | undefined {
+  const open = jobs.filter((job) => job.status === "open");
+  const scored = ({ decisions }: JobSummary) => Object.values(decisions).some((count) => count > 0);
+  return open.find(scored) ?? open[0] ?? jobs[0];
 }
 
 interface TurnViewProps {
@@ -118,7 +136,7 @@ interface TurnViewProps {
 function TurnView({ turn, busy, onAsk, onChoose }: TurnViewProps) {
   return (
     <>
-      <h2 className="bg-deep text-on-deep ml-auto w-fit max-w-full rounded-2xl rounded-br-md px-4 py-2.5 wrap-anywhere">
+      <h2 className="bg-deep text-on-deep ml-auto w-fit max-w-full rounded-2xl rounded-br-md px-4 py-2 wrap-anywhere">
         <span className="sr-only">You asked:</span> {turn.question}
       </h2>
       {turn.answer && (

@@ -1,9 +1,11 @@
-import { Check, Minus } from "lucide-react";
+import { Check, ChevronRight, Minus } from "lucide-react";
 import { Link } from "react-router";
+import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { toAddress } from "@/features/candidates/filters";
 import { compareAddress } from "@/features/candidates/SelectionBar";
+import { Meter } from "@/features/matching/Meter";
 import type { Answer, AnswerRecord, Choice } from "./api";
 
 interface AnswerViewProps {
@@ -12,13 +14,20 @@ interface AnswerViewProps {
   onChoose: (choice: Choice) => void;
 }
 
+/** What was found, one low row for each record, with the lines of the resume that show it. */
 export function AnswerView({ answer, busy, onChoose }: AnswerViewProps) {
+  const { records, choices, notes } = answer;
   return (
-    <div className="sheet settle space-y-4 rounded-tl-md p-5">
-      <p className="wrap-anywhere">{answer.text}</p>
-      {answer.choices.length > 0 && (
-        <ul className="flex flex-wrap gap-3">
-          {answer.choices.map((choice, index) => (
+    <div className="sheet settle @container space-y-3 rounded-tl-md px-5 py-4 compact:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+        <p className={`min-w-0 wrap-anywhere ${records.length > 0 ? "font-semibold" : ""}`}>
+          {answer.text}
+        </p>
+        <NextStep answer={answer} />
+      </div>
+      {choices.length > 0 && (
+        <ul className="flex flex-wrap gap-2.5">
+          {choices.map((choice, index) => (
             <li key={index} className="max-w-full">
               <Button
                 variant="outline"
@@ -37,19 +46,18 @@ export function AnswerView({ answer, busy, onChoose }: AnswerViewProps) {
           ))}
         </ul>
       )}
-      {answer.records.length > 0 && (
-        <ul className="border-line divide-line divide-y border-y">
-          {answer.records.map((record, index) => (
-            <li key={index} className="py-4">
-              <RecordView record={record} />
-            </li>
+      {records.length > 0 && (
+        <ul className="divide-line border-line -mx-5 divide-y border-t px-5">
+          {records.map((record, index) => (
+            <RecordRow key={index} record={record} />
           ))}
         </ul>
       )}
-      <NextStep answer={answer} />
-      {(answer.notes.length > 0 || answer.read_by_model) && (
-        <ul className="text-muted space-y-1 text-sm">
-          {answer.notes.map((note) => (
+      {(notes.length > 0 || answer.read_by_model) && (
+        <ul
+          className={`text-muted space-y-0.5 text-sm ${records.length > 0 ? "border-line -mx-5 border-t px-5 pt-3" : ""}`}
+        >
+          {notes.map((note) => (
             <li key={note} className="wrap-anywhere">
               {note}
             </li>
@@ -66,55 +74,97 @@ export function AnswerView({ answer, busy, onChoose }: AnswerViewProps) {
   );
 }
 
-const link = "underline decoration-control underline-offset-4 hover:decoration-ink";
-
-function RecordView({ record }: { record: AnswerRecord }) {
+/** Who or what it is on the left, and what shows it on the right. A narrow answer stacks them. */
+function RecordRow({ record }: { record: AnswerRecord }) {
+  const { title, detail, share, facts, candidate_id: person, match_id: match } = record;
   const address =
-    (record.candidate_id && `/candidates/${record.candidate_id}`) ||
-    (record.job_id && `/jobs/${record.job_id}`);
-  return (
+    (person && `/candidates/${person}`) || (record.job_id && `/jobs/${record.job_id}`);
+  const about = (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 className="font-semibold wrap-anywhere">
-          {address ? (
-            <Link to={address} className={link}>
-              {record.title}
-            </Link>
-          ) : (
-            record.title
+      {detail && <p className="text-muted text-sm wrap-anywhere">{detail}</p>}
+      {typeof share === "number" && (
+        <div className="mt-1.5 max-w-40">
+          <Meter share={share} />
+        </div>
+      )}
+    </>
+  );
+  // A name with one number needs no list of facts, so the number stands in its place.
+  const short = facts.length === 0 && !person;
+  return (
+    <li
+      className={`relative -mx-5 flex items-start gap-3 px-5 py-3 compact:py-2.5 ${address ? "hover:bg-panel transition-colors" : ""}`}
+    >
+      <div className="grid min-w-0 grow gap-x-5 gap-y-2 @2xl:grid-cols-[18rem_minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 gap-3">
+          {person && <Avatar name={title} />}
+          <div className="min-w-0 grow">
+            <h3 className="font-semibold wrap-anywhere">
+              {address ? (
+                <Link to={address} className="after:absolute after:inset-0">
+                  {title}
+                </Link>
+              ) : (
+                title
+              )}
+            </h3>
+            {!short && about}
+          </div>
+        </div>
+        <div className="min-w-0">
+          {short && about}
+          {facts.length > 0 && (
+            <ul className="space-y-1">
+              {facts.map((fact, index) => (
+                <FactLine key={index} fact={fact} />
+              ))}
+            </ul>
           )}
-        </h3>
-        {record.match_id && record.candidate_id && (
-          <Link to={`/matches/${record.match_id}`} className={`text-sm ${link}`}>
-            See the score <span className="sr-only">of {record.title}</span>
+        </div>
+        {match && person && (
+          <Link
+            to={`/matches/${match}`}
+            className="text-action relative z-10 inline-flex min-h-6 w-fit items-center self-start text-sm underline"
+          >
+            See the score <span className="sr-only">of {title}</span>
           </Link>
         )}
       </div>
-      {record.detail && <p className="text-muted mt-0.5 wrap-anywhere">{record.detail}</p>}
-      {record.facts.length > 0 && (
-        <ul className="mt-3 space-y-2.5">
-          {record.facts.map((fact, index) => (
-            <li key={index}>
-              <span
-                className={`flex gap-2 wrap-anywhere ${fact.found === false ? "text-muted" : ""}`}
-              >
-                {fact.found && <Check aria-hidden className="text-found mt-1 size-4 shrink-0" />}
-                {fact.found === false && <Minus aria-hidden className="mt-1 size-4 shrink-0" />}
-                <span className="min-w-0">
-                  {fact.text}
-                  {fact.found === false && ": not found"}
-                </span>
-              </span>
-              {fact.quote && (
-                <blockquote className="bg-panel mt-1.5 ml-6 rounded-lg px-3 py-2 text-sm whitespace-pre-line wrap-anywhere">
-                  {fact.quote}
-                </blockquote>
-              )}
-            </li>
-          ))}
-        </ul>
+      {address && <ChevronRight aria-hidden className="text-muted mt-1 size-4.5 shrink-0" />}
+    </li>
+  );
+}
+
+/** A skill stands on one line with its proof. Longer facts have the words of the resume below. */
+function FactLine({ fact }: { fact: AnswerRecord["facts"][number] }) {
+  const { text, quote, found } = fact;
+  if (typeof found !== "boolean") {
+    return (
+      <li className="wrap-anywhere">
+        {text}
+        {quote && (
+          <blockquote className="bg-panel mt-1 rounded-lg px-3 py-1.5 text-sm whitespace-pre-line">
+            {quote}
+          </blockquote>
+        )}
+      </li>
+    );
+  }
+  return (
+    <li className={`flex gap-2 ${found ? "" : "text-muted"}`}>
+      {found ? (
+        <Check aria-hidden className="text-found mt-1 size-4 shrink-0" />
+      ) : (
+        <Minus aria-hidden className="mt-1 size-4 shrink-0" />
       )}
-    </>
+      <div className="min-w-0 wrap-anywhere">
+        <span className={found ? "mr-2 font-medium" : ""}>
+          {text}
+          {!found && ": not found"}
+        </span>
+        {quote && <blockquote className="text-muted inline">{quote}</blockquote>}
+      </div>
+    </li>
   );
 }
 
@@ -123,7 +173,7 @@ function NextStep({ answer }: { answer: Answer }) {
   const { intent, job_id: jobId, candidate_ids: people, search, records } = answer;
   if (intent === "hiring") {
     return (
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2.5">
         <ButtonLink to="/" variant="outline">
           Open the dashboard
         </ButtonLink>

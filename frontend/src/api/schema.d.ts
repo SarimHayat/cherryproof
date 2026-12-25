@@ -2008,6 +2008,11 @@ export interface components {
             /** Detail */
             detail?: string | null;
             /**
+             * Share
+             * @description The share that the detail gives in words, to draw
+             */
+            share?: number | null;
+            /**
              * Facts
              * @default []
              */

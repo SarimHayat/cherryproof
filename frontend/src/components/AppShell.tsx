@@ -1,7 +1,8 @@
-import { ChevronDown, LogOut, Menu, Search, Settings, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Moon, Search, Settings, Sun, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useSession } from "@/features/auth/session";
+import { chooseTheme, useIsDark } from "@/theme";
 import { Alert } from "./Alert";
 import { Announcer } from "./Announcer";
 import { Avatar } from "./Avatar";
@@ -36,9 +37,9 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh lg:px-5 lg:pt-5 lg:pb-11 compact:px-3 compact:pt-2 compact:pb-[1.1rem]">
-      <div className="window mx-auto min-h-dvh max-w-[108rem] lg:min-h-[calc(100dvh-4rem)] compact:min-h-[calc(100dvh-1.6rem)] fill:has-data-fill:flex fill:has-data-fill:h-[calc(100dvh-1.6rem)] fill:has-data-fill:flex-col">
+      <div className="window mx-auto flex min-h-dvh max-w-[108rem] flex-col lg:min-h-[calc(100dvh-4rem)] compact:min-h-[calc(100dvh-1.6rem)] fill:has-data-fill:h-[calc(100dvh-1.6rem)]">
         <header className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:flex-nowrap lg:justify-between lg:px-8 lg:pt-6 lg:pb-2 compact:pt-2.5 compact:pb-0">
-          <Link to="/" aria-label="Cherryproof" className="mr-auto rounded-lg lg:mr-0 xl:min-w-44">
+          <Link to="/" aria-label="Cherryproof" className="mr-auto rounded-lg lg:mr-0 xl:min-w-58">
             <Logo />
           </Link>
           <Button
@@ -68,7 +69,7 @@ export function AppShell() {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2 lg:justify-end xl:min-w-44">
+          <div className="flex items-center gap-2 lg:justify-end xl:min-w-58">
             <Link
               to="/candidates"
               state={{ search: true }}
@@ -78,13 +79,14 @@ export function AppShell() {
             >
               <Search aria-hidden className="size-5" />
             </Link>
+            <ThemeButton />
             <NavLink to="/settings" aria-label="Settings" title="Settings" className={`${round} max-sm:hidden`}>
               <Settings aria-hidden className="size-5" />
             </NavLink>
             <Account onFailure={setFailure} />
           </div>
         </header>
-        <main className="space-y-6 px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:pb-10 compact:space-y-3 compact:pt-3 compact:pb-6 fill:has-data-fill:flex fill:has-data-fill:min-h-0 fill:has-data-fill:grow fill:has-data-fill:flex-col fill:has-data-fill:pb-2">
+        <main className="grow space-y-6 has-data-tall:flex has-data-tall:flex-col px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:pb-10 compact:space-y-3 compact:pt-3 compact:pb-6 compact:has-data-tall:pb-1 fill:has-data-fill:flex fill:has-data-fill:min-h-0 fill:has-data-fill:flex-col fill:has-data-fill:pb-2">
           {failure && <Alert>{failure}</Alert>}
           <Outlet />
         </main>
@@ -92,6 +94,23 @@ export function AppShell() {
       <Announcer />
       <ScrollRestoration />
     </div>
+  );
+}
+
+/** Light or dark in one press. A phone has it in the account menu, as does "Same as my device". */
+function ThemeButton() {
+  const dark = useIsDark();
+  const label = dark ? "Switch to light" : "Switch to dark";
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={() => chooseTheme(dark ? "light" : "dark")}
+      className={`${round} max-sm:hidden`}
+    >
+      {dark ? <Sun aria-hidden className="size-5" /> : <Moon aria-hidden className="size-5" />}
+    </button>
   );
 }
 
