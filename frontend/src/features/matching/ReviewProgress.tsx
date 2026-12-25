@@ -3,7 +3,7 @@ import type { components } from "@/api/schema";
 type Counts = components["schemas"]["DecisionCounts"];
 
 const PARTS = [
-  ["shortlist", "bg-action"],
+  ["shortlist", "bg-leaf"],
   ["maybe", "bg-spark"],
   ["no", "bg-control"],
 ] as const;

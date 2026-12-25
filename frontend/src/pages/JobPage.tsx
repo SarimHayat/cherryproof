@@ -67,7 +67,7 @@ function JobView({ job }: { job: Job }) {
             {job.applicants === 0 ? (
               <span className="text-muted">No applicants yet</span>
             ) : (
-              <Link to={`/candidates?job=${job.id}`} className="text-action underline">
+              <Link to={`/candidates?job=${job.id}`} className="text-link underline">
                 {job.applicants} {job.applicants === 1 ? "applicant" : "applicants"}
               </Link>
             )}

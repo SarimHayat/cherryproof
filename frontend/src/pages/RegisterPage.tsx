@@ -75,7 +75,7 @@ export function RegisterPage() {
       </form>
       <p className="text-muted mt-6">
         Already have an account?{" "}
-        <Link to="/login" state={location.state} className="text-action font-semibold underline">
+        <Link to="/login" state={location.state} className="text-link font-semibold underline">
           Sign in
         </Link>
       </p>

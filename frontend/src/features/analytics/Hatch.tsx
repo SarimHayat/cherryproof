@@ -36,7 +36,7 @@ export function HatchedBar({ id, bright, ...box }: HatchedBarProps) {
     <>
       <Rectangle
         {...box}
-        fill={bright ? "var(--color-action)" : "var(--color-bar)"}
+        fill={bright ? "var(--color-leaf)" : "var(--color-bar)"}
         className="transition-[fill] duration-150"
       />
       <Rectangle {...box} fill={`url(#${id}-${bright ? "bright" : "pale"})`} />

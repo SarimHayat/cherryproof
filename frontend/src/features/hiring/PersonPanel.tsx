@@ -58,7 +58,7 @@ function Header({ person }: { person: HiringDetail }) {
       <Avatar name={person.candidate_name} size="large" />
       <div className="min-w-0">
         <h2 className="text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
-          <Link to={`/candidates/${person.candidate_id}`} className="hover:text-action">
+          <Link to={`/candidates/${person.candidate_id}`} className="hover:text-link">
             {nameOf(person)}
           </Link>
         </h2>
@@ -67,7 +67,7 @@ function Header({ person }: { person: HiringDetail }) {
           {person.match_id && person.score !== null && (
             <>
               ,{" "}
-              <Link to={`/matches/${person.match_id}`} className="text-action underline">
+              <Link to={`/matches/${person.match_id}`} className="text-link underline">
                 {percent(person.score)} fit
               </Link>
             </>
@@ -79,7 +79,7 @@ function Header({ person }: { person: HiringDetail }) {
 }
 
 const CONTACT =
-  "tap rimmed bg-field border-button-line hover:border-action hover:text-action inline-flex grow basis-24 items-center justify-center gap-2 rounded-xl border px-3 font-semibold transition-colors";
+  "tap rimmed bg-field border-button-line hover:border-leaf hover:text-link inline-flex grow basis-24 items-center justify-center gap-2 rounded-xl border px-3 font-semibold transition-colors";
 
 function Contact({ job, person }: { job: Job; person: HiringDetail }) {
   const [writing, setWriting] = useState(false);
@@ -139,7 +139,7 @@ function Progress({ jobId, person }: { jobId: string; person: HiringDetail }) {
         {COLUMNS.map((column, index) => (
           <span
             key={column}
-            className={`h-2.5 rounded-full forced-colors:border ${index <= place ? "hatched bg-action forced-colors:bg-[Highlight]" : "bg-bar"}`}
+            className={`h-2.5 rounded-full forced-colors:border ${index <= place ? "hatched bg-leaf forced-colors:bg-[Highlight]" : "bg-bar"}`}
           />
         ))}
       </div>
@@ -334,7 +334,7 @@ function Entry({ at, move, children }: EntryProps) {
       />
       <span
         aria-hidden
-        className={`absolute top-1.5 left-[0.1875rem] size-2.5 rounded-full border-2 ${move ? "border-control" : "border-action bg-action"}`}
+        className={`absolute top-1.5 left-[0.1875rem] size-2.5 rounded-full border-2 ${move ? "border-control" : "border-leaf bg-leaf"}`}
       />
       {children}
       <p className="text-muted text-sm">

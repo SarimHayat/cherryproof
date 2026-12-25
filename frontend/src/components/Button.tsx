@@ -8,7 +8,7 @@ interface ButtonProps extends ComponentProps<"button"> {
 
 const variants = {
   primary: "polished bg-action text-on-action enabled:hover:bg-action-hover",
-  outline: "rimmed bg-field border border-button-line enabled:hover:border-action enabled:hover:text-action",
+  outline: "rimmed bg-field border border-button-line enabled:hover:border-leaf enabled:hover:text-link",
   danger: "bg-field border border-danger/50 text-danger enabled:hover:bg-danger/10",
   quiet: "text-muted enabled:hover:bg-raised enabled:hover:text-ink",
 };

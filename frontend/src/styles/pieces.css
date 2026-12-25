@@ -70,7 +70,7 @@
 }
 .pieces-words {
   /* The cherry of the logo is green, and so is what it lies on. */
-  --color-action: light-dark(#cfe6ae, #b5efcf);
+  --color-leaf: #cfe6ae;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -216,7 +216,7 @@
 }
 
 .piece-value:has(input:focus) {
-  --side: var(--color-action);
+  --side: var(--color-leaf);
 }
 .piece-value:has(input[aria-invalid="true"]) {
   --side: var(--color-danger);

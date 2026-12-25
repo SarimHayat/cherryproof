@@ -18,7 +18,7 @@ export function ThemeChoice() {
       {choices.map(({ theme, label, icon: Icon }) => (
         <label
           key={theme}
-          className="tap bg-canvas hover:text-action has-checked:picked has-focus-visible:outline-action relative flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-semibold shadow-xs transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+          className="tap bg-canvas hover:text-link has-checked:picked has-focus-visible:outline-leaf relative flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-semibold shadow-xs transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
         >
           <input
             type="radio"

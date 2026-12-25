@@ -102,7 +102,7 @@ function ResumeRow({ resume }: { resume: Resume }) {
       {resume.candidate_id && (
         <Link
           to={`/candidates/${resume.candidate_id}`}
-          className="text-action inline-flex tap items-center font-semibold underline"
+          className="text-link inline-flex tap items-center font-semibold underline"
         >
           Open profile
         </Link>
@@ -144,7 +144,7 @@ function ResumeRow({ resume }: { resume: Resume }) {
 
 function Status({ resume }: { resume: Resume }) {
   if (isWaiting(resume)) {
-    return <LoaderCircle aria-hidden className="text-action size-5 motion-safe:animate-spin" />;
+    return <LoaderCircle aria-hidden className="text-link size-5 motion-safe:animate-spin" />;
   }
   if (resume.status === "processed") {
     return <CircleCheck aria-hidden className="text-found size-5" />;

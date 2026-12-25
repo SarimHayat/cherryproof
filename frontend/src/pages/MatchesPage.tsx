@@ -239,7 +239,7 @@ function Matches({ job }: { job: Job }) {
         >
           <Link
             to={{ search: changed({ person: "" }).toString() }}
-            className="text-action tap mb-1 inline-flex items-center gap-1 lg:hidden"
+            className="text-link tap mb-1 inline-flex items-center gap-1 lg:hidden"
           >
             <ChevronLeft aria-hidden className="size-4.5" />
             Back to the list

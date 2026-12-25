@@ -218,7 +218,7 @@ function Help({ person, canMail, canWhatsApp }: HelpProps) {
       )}
       {(!canMail || !canWhatsApp) && (
         <p>
-          <Link to={`/candidates/${person.candidate_id}/edit`} className="text-action underline">
+          <Link to={`/candidates/${person.candidate_id}/edit`} className="text-link underline">
             Change the contact details
           </Link>
         </p>
@@ -227,7 +227,7 @@ function Help({ person, canMail, canWhatsApp }: HelpProps) {
         {canMail || canWhatsApp
           ? `You press send yourself, in your own ${[canMail && "email", canWhatsApp && "WhatsApp"].filter(Boolean).join(" or ")}. `
           : "Copy the text to send it in another way. "}
-        <Link to="/settings/messages" className="text-action underline">
+        <Link to="/settings/messages" className="text-link underline">
           Change the ready-made texts
         </Link>
       </p>

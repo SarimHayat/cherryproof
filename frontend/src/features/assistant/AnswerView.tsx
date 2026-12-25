@@ -124,7 +124,7 @@ function RecordRow({ record }: { record: AnswerRecord }) {
         {match && person && (
           <Link
             to={`/matches/${match}`}
-            className="text-action relative z-10 inline-flex min-h-6 w-fit items-center self-start text-sm underline"
+            className="text-link relative z-10 inline-flex min-h-6 w-fit items-center self-start text-sm underline"
           >
             See the score <span className="sr-only">of {title}</span>
           </Link>

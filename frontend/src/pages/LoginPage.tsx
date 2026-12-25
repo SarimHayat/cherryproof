@@ -58,7 +58,7 @@ export function LoginPage() {
       </form>
       <p className="text-muted mt-6">
         New to Cherryproof?{" "}
-        <Link to="/register" state={location.state} className="text-action font-semibold underline">
+        <Link to="/register" state={location.state} className="text-link font-semibold underline">
           Create an account
         </Link>
       </p>

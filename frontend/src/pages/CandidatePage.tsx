@@ -112,7 +112,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
           {candidate.same_email.map((other, index) => (
             <span key={other.id}>
               {index > 0 && ", "}
-              <Link to={`/candidates/${other.id}`} className="text-action underline">
+              <Link to={`/candidates/${other.id}`} className="text-link underline">
                 {other.full_name ?? "Name not found"}
               </Link>
             </span>

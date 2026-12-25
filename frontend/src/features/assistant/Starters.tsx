@@ -29,9 +29,9 @@ export function Starters({ skills, job, onAsk }: StartersProps) {
               type="button"
               disabled={!skills}
               onClick={() => onAsk(question)}
-              className="sheet hover:border-action/60 hover:bg-panel flex h-full w-full flex-col items-start p-5 text-left transition-colors max-sm:py-4 compact:px-4.5 compact:py-4"
+              className="sheet hover:border-leaf/60 hover:bg-panel flex h-full w-full flex-col items-start p-5 text-left transition-colors max-sm:py-4 compact:px-4.5 compact:py-4"
             >
-              <Icon aria-hidden strokeWidth={1.75} className="text-action mb-2.5 size-6.5" />
+              <Icon aria-hidden strokeWidth={1.75} className="text-link mb-2.5 size-6.5" />
               <span className="font-semibold">{title}</span>{" "}
               <span
                 className={`text-muted wrap-anywhere transition-opacity ${skills ? "" : "opacity-0"}`}

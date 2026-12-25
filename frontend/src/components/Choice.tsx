@@ -17,7 +17,7 @@ export function Choice<T extends string>({ label, options, value, onChange }: Ch
       {(Object.entries(options) as [T, string][]).map(([option, text]) => (
         <label
           key={option}
-          className="tap hover:bg-raised has-checked:picked has-focus-visible:outline-action relative flex cursor-pointer items-center justify-center rounded-full px-4 text-center font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 forced-colors:has-checked:outline-2 forced-colors:has-checked:-outline-offset-2"
+          className="tap hover:bg-raised has-checked:picked has-focus-visible:outline-leaf relative flex cursor-pointer items-center justify-center rounded-full px-4 text-center font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 forced-colors:has-checked:outline-2 forced-colors:has-checked:-outline-offset-2"
         >
           <input
             type="radio"

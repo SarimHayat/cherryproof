@@ -275,7 +275,7 @@ function rowsFor(people: Compared[]): { title: string; rows: Row[] }[] {
       values: matches.map((match) => percent(match.score)),
       cells: matches.map((match) => (
         <>
-          <p className="text-action mb-1.5 text-2xl font-semibold tracking-tight">
+          <p className="text-link mb-1.5 text-2xl font-semibold tracking-tight">
             {percent(match.score)}
           </p>
           <Meter share={match.score} />
@@ -283,7 +283,7 @@ function rowsFor(people: Compared[]): { title: string; rows: Row[] }[] {
           <Link
             to={`/matches/${match.id}`}
             aria-label={`Explain the score of ${match.candidate_name ?? "this candidate"}`}
-            className="text-action inline-flex tap items-center underline"
+            className="text-link inline-flex tap items-center underline"
           >
             Explain
           </Link>

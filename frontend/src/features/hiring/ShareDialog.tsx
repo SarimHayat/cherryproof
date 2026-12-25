@@ -44,7 +44,7 @@ export function ShareDialog({ job, count, leavesOut, onClose }: ShareDialogProps
           {KINDS.map((choice) => (
             <label
               key={choice.kind}
-              className="border-control has-checked:border-action has-checked:bg-chosen has-checked:outline-action has-focus-visible:outline-action cursor-pointer rounded-2xl border px-4 py-3 transition-colors has-checked:outline-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              className="border-control has-checked:border-leaf has-checked:bg-chosen has-checked:outline-leaf has-focus-visible:outline-leaf cursor-pointer rounded-2xl border px-4 py-3 transition-colors has-checked:outline-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             >
               <span className="flex items-center gap-2.5 font-semibold">
                 <input

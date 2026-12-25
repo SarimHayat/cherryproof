@@ -24,7 +24,7 @@ export function BesideSource({ title, text, children }: BesideSourceProps) {
       >
         <summary className="tap flex cursor-pointer items-center justify-between gap-3 px-5 py-3 text-lg font-semibold sm:px-6">
           {title}
-          <span className="text-action text-base font-medium underline">
+          <span className="text-link text-base font-medium underline">
             {open ? "Hide" : "Show"}
           </span>
         </summary>

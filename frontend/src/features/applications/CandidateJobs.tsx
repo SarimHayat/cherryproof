@@ -65,7 +65,7 @@ function JobEntry({ job, candidateId }: { job: CandidateJob; candidateId: string
           On the hiring board:{" "}
           <Link
             to={`/jobs/${job.job_id}/hiring?person=${candidateId}`}
-            className="text-action underline"
+            className="text-link underline"
           >
             {STAGES[job.stage]}
           </Link>
@@ -90,7 +90,7 @@ function JobEntry({ job, candidateId }: { job: CandidateJob; candidateId: string
       {newest ? (
         <div className="mt-1 max-w-md">
           <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-4">
-            <Link to={`/matches/${newest.id}`} className="text-action underline">
+            <Link to={`/matches/${newest.id}`} className="text-link underline">
               {percent(newest.score)} relevant
             </Link>
             <span className="text-muted text-sm">

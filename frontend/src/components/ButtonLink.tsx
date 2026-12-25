@@ -7,7 +7,7 @@ const look = (variant: Variant) =>
   `tap inline-flex items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-[background-color,color,transform] active:scale-[0.98] ${
     variant === "primary"
       ? "polished bg-action text-on-action hover:bg-action-hover"
-      : "rimmed bg-field border border-button-line hover:border-action hover:text-action"
+      : "rimmed bg-field border border-button-line hover:border-leaf hover:text-link"
   }`;
 
 export function ButtonLink({

@@ -24,7 +24,7 @@ export function Loading({ what, rows }: LoadingProps) {
   }
   return (
     <p role="status" className="text-muted flex items-center gap-3 py-8">
-      <LoaderCircle aria-hidden className="text-action size-5 motion-safe:animate-spin" />
+      <LoaderCircle aria-hidden className="text-link size-5 motion-safe:animate-spin" />
       Loading {what}
     </p>
   );

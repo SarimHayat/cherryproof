@@ -25,7 +25,7 @@ export function Gauge({ share, children, className = "" }: GaugeProps) {
             transform={`rotate(${(180 / (TICKS - 1)) * tick} 100 100.5)`}
             className={
               tick < filled
-                ? "fill-action forced-colors:fill-[Highlight]"
+                ? "fill-leaf forced-colors:fill-[Highlight]"
                 : "fill-bar forced-colors:fill-[GrayText]"
             }
           />

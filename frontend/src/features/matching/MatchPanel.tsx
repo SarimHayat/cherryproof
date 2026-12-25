@@ -65,7 +65,7 @@ function Person({ match, job, keys, onKeys, onDecided }: PersonProps) {
             type="button"
             onClick={() => onKeys(!keys)}
             aria-label={keys ? "Turn off the keys" : "Turn on the keys"}
-            className="text-action min-h-6 underline"
+            className="text-link min-h-6 underline"
           >
             {keys ? "Turn off" : "Turn on"}
           </button>
@@ -105,13 +105,13 @@ function Person({ match, job, keys, onKeys, onDecided }: PersonProps) {
         <p className="flex flex-wrap gap-x-5">
           <Link
             to={`/matches/${match.id}`}
-            className="text-action tap inline-flex items-center underline"
+            className="text-link tap inline-flex items-center underline"
           >
             Full explanation
           </Link>
           <Link
             to={`/candidates/${match.candidate_id}`}
-            className="text-action tap inline-flex items-center underline"
+            className="text-link tap inline-flex items-center underline"
           >
             Profile
           </Link>

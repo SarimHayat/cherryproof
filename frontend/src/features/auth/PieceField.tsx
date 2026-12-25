@@ -38,7 +38,7 @@ export function PieceField({ label, hint, error, type, ...input }: PieceFieldPro
                   type="button"
                   aria-label={shown ? "Hide password" : "Show password"}
                   onClick={() => setShown(!shown)}
-                  className="text-action px-4 font-semibold -outline-offset-4!"
+                  className="text-link px-4 font-semibold -outline-offset-4!"
                 >
                   {shown ? "Hide" : "Show"}
                 </button>

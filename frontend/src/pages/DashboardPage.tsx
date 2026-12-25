@@ -170,7 +170,7 @@ function Scores({ job, open, onPick }: ScoresProps) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="scores" className="text-lg font-semibold wrap-anywhere">
-            <Link to={`/jobs/${job.id}/matches`} className="hover:text-action">
+            <Link to={`/jobs/${job.id}/matches`} className="hover:text-link">
               {job.title}
             </Link>
           </h2>
@@ -182,7 +182,7 @@ function Scores({ job, open, onPick }: ScoresProps) {
               aria-label="Job to show"
               value={job.id}
               onChange={(event) => onPick(event.target.value)}
-              className="border-button-line hover:border-action bg-field picker h-11 max-w-52 min-w-0 rounded-full border pl-4 text-sm"
+              className="border-button-line hover:border-leaf bg-field picker h-11 max-w-52 min-w-0 rounded-full border pl-4 text-sm"
             >
               {open.map(({ id, title }) => (
                 <option key={id} value={id}>
@@ -288,7 +288,7 @@ function ProgressOf({ list, address }: { list: MatchList; address: string }) {
       <p className="text-sm">{done === 0 ? "Not started" : none === 0 ? "Finished" : "In progress"}</p>
       <div aria-hidden className="bg-raised mt-4 h-7 overflow-hidden rounded-lg forced-colors:border">
         <div
-          className="hatched bg-action h-full rounded-lg transition-[width] duration-500 ease-out motion-reduce:transition-none forced-colors:bg-[Highlight]"
+          className="hatched bg-leaf h-full rounded-lg transition-[width] duration-500 ease-out motion-reduce:transition-none forced-colors:bg-[Highlight]"
           style={{ width: percent(done / total) }}
         />
       </div>
@@ -334,7 +334,7 @@ function BestFit({ job }: { job: JobSummary }) {
         <p className="mt-5 text-center">
           <Link
             to={`/candidates/${best.candidate_id}`}
-            className="hover:text-action font-semibold wrap-anywhere"
+            className="hover:text-link font-semibold wrap-anywhere"
           >
             {nameOf(best)}
           </Link>

@@ -15,7 +15,7 @@ interface StatTileProps {
 export function StatTile({ icon: Icon, value, label, note, to }: StatTileProps) {
   return (
     <li
-      className={`sheet relative flex min-w-0 flex-col p-4 sm:p-5 compact:grid compact:grid-cols-[auto_minmax(0,1fr)] compact:content-center compact:items-center compact:gap-x-3.5 compact:px-4.5 compact:py-3 ${to ? "hover:border-action/60 hover:bg-panel transition-colors" : ""}`}
+      className={`sheet relative flex min-w-0 flex-col p-4 sm:p-5 compact:grid compact:grid-cols-[auto_minmax(0,1fr)] compact:content-center compact:items-center compact:gap-x-3.5 compact:px-4.5 compact:py-3 ${to ? "hover:border-leaf/60 hover:bg-panel transition-colors" : ""}`}
     >
       <Icon aria-hidden strokeWidth={1.75} className="mb-3 size-7 compact:mb-0" />
       <p className="flex grow flex-col">

@@ -19,7 +19,7 @@ const pages = [
   { to: "/assistant", label: "Assistant" },
 ];
 
-const round = "round-button rimmed bg-panel hover:bg-raised aria-[current=page]:bg-chosen aria-[current=page]:text-action";
+const round = "round-button rimmed bg-panel hover:bg-raised aria-[current=page]:bg-chosen aria-[current=page]:text-link";
 
 function isIn(address: string, { to, also }: { to: string; also?: string }): boolean {
   if (to === "/") return address === to;
@@ -163,7 +163,7 @@ function Account({ onFailure }: { onFailure: (message?: string) => void }) {
         <NavLink
           to="/settings"
           onClick={() => setOpen(false)}
-          className="hover:bg-panel aria-[current=page]:bg-chosen aria-[current=page]:text-action tap flex items-center gap-3 rounded-xl px-2.5"
+          className="hover:bg-panel aria-[current=page]:bg-chosen aria-[current=page]:text-link tap flex items-center gap-3 rounded-xl px-2.5"
         >
           <Settings aria-hidden className="size-4.5" />
           Settings

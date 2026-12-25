@@ -80,7 +80,7 @@ export function DecisionButtons(props: DecisionButtonsProps) {
             aria-disabled={decide.isPending || undefined}
             aria-keyshortcuts={keys ? KEYS[choice].toUpperCase() : undefined}
             onClick={() => save(chosen === choice ? null : choice)}
-            className={`tap bg-canvas not-aria-pressed:hover:text-action rounded-lg font-semibold shadow-xs transition-[background-color,color,transform] active:scale-[0.98] ${pressed[choice]}`}
+            className={`tap bg-canvas not-aria-pressed:hover:text-link rounded-lg font-semibold shadow-xs transition-[background-color,color,transform] active:scale-[0.98] ${pressed[choice]}`}
           >
             {DECISIONS[choice]}
           </button>
