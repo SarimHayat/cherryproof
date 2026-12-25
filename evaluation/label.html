@@ -33,7 +33,7 @@
   .text { overflow: auto; padding: 16px 20px; white-space: pre-wrap; margin: 0; flex: 1; font: inherit; }
   footer { display: grid; gap: 10px; }
   #question { margin: 0; }
-  #choices { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 10px; }
+  #choices { display: grid; grid-template-columns: auto repeat(4, 1fr) auto; gap: 10px; }
   button {
     font: inherit; text-align: left; color: var(--ink); background: var(--panel);
     border: 1px solid var(--control); border-radius: 10px; padding: 10px 14px; cursor: pointer;
@@ -56,7 +56,7 @@
     header { flex-wrap: wrap; }
     #pair { grid-template-columns: 1fr; padding: 0 16px; }
     #choices { grid-template-columns: 1fr 1fr; }
-    #back { grid-column: 1 / -1; }
+    #back, #next { order: -1; text-align: center; }
     footer { position: sticky; bottom: 0; background: var(--canvas); }
     button span { display: none; }
   }
@@ -73,13 +73,14 @@
   <section id="resume-side" aria-labelledby="resume-title"><h2 id="resume-title">The resume</h2><pre class="text" id="resume" tabindex="0"></pre></section>
 </main>
 <footer id="answers">
-  <p id="question">How well does this resume fit the job? Decide from the text alone. Press 0, 1, 2 or 3, or the left arrow to go back.</p>
+  <p id="question">How well does this resume fit the job? Decide from the text alone. Press 0, 1, 2 or 3, or use the left and right arrows to look around. Pairs you skip come back at the end.</p>
   <div id="choices">
     <button id="back">Back</button>
     <button data-label="0"><strong>0 Not suitable</strong><span>Does something else</span></button>
     <button data-label="1"><strong>1 Weak</strong><span>Some related skills, key requirements missing</span></button>
     <button data-label="2"><strong>2 Good</strong><span>Meets most requirements, worth an interview</span></button>
     <button data-label="3"><strong>3 Strong</strong><span>Meets nearly all requirements</span></button>
+    <button id="next">Next</button>
   </div>
   <p id="message" role="status"></p>
 </footer>
@@ -94,8 +95,13 @@
   const { order, labels, jobs, resumes } = JSON.parse(document.getElementById("data").textContent);
   const show = (id) => document.getElementById(id);
   const choices = [...document.querySelectorAll("[data-label]")];
-  const next = () => labels.indexOf(null);
-  let position = next() < 0 ? order.length : next();
+  // The first pair without an answer from here on, or else from the start, or else the end.
+  function unanswered(from) {
+    const later = labels.indexOf(null, from);
+    const found = later < 0 ? labels.indexOf(null) : later;
+    return found < 0 ? order.length : found;
+  }
+  let position = unanswered(0);
   let saving = false;
 
   function draw() {
@@ -135,10 +141,10 @@
         body: JSON.stringify({ position, label }),
       });
       if (!reply.ok) throw new Error();
+      const changed = labels[position] !== null;
       labels[position] = label;
-      position += 1;
-      if (position >= order.length && next() >= 0) position = next();
-      draw();
+      if (changed) forward();
+      else { position = unanswered(position); draw(); }
     } catch {
       show("message").textContent = "This answer was not saved. Check that the program is still running in the terminal, then try again.";
     } finally {
@@ -146,17 +152,28 @@
     }
   }
 
+  function forward() {
+    if (position >= order.length) return;
+    position += 1;
+    if (position === order.length) position = unanswered(0);
+    draw();
+  }
+
   function back() {
     if (position > 0) { position -= 1; draw(); }
   }
 
+  // An answer that is still being saved belongs to the pair on the screen.
+  const unlessSaving = (move) => () => { if (!saving) move(); };
   for (const button of choices) button.addEventListener("click", () => answer(Number(button.dataset.label)));
-  show("back").addEventListener("click", back);
-  show("review").addEventListener("click", back);
+  show("back").addEventListener("click", unlessSaving(back));
+  show("next").addEventListener("click", unlessSaving(forward));
+  show("review").addEventListener("click", unlessSaving(back));
   document.addEventListener("keydown", (event) => {
-    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (saving || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (/^[0-3]$/.test(event.key)) answer(Number(event.key));
     if (event.key === "ArrowLeft") back();
+    if (event.key === "ArrowRight") forward();
   });
   draw();
 </script>
