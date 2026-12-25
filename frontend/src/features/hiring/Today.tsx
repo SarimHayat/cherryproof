@@ -16,7 +16,7 @@ export function Today({ query }: { query: ReturnType<typeof useAgenda> }) {
   if (interviews.length + followUps.length === 0) return null;
   const both = interviews.length > 0 && followUps.length > 0;
   return (
-    <div className={`grid items-start gap-4 ${both ? "lg:grid-cols-2" : ""}`}>
+    <div className={`grid items-start gap-4 compact:gap-3 ${both ? "lg:grid-cols-2" : ""}`}>
       <People
         title="Interviews"
         about={`In the next ${AHEAD} days`}
@@ -48,7 +48,7 @@ function People({ title, about, people, line }: PeopleProps) {
   if (people.length === 0) return null;
   const more = people.length - SHOWN;
   return (
-    <section aria-labelledby={id} className="sheet @container min-w-0 p-5 sm:p-6">
+    <section aria-labelledby={id} className="sheet @container min-w-0 p-5 sm:p-6 compact:px-4.5 compact:py-4">
       <h2 id={id} className="text-lg font-semibold">
         {title}
       </h2>

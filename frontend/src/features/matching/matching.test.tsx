@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { failure, fakeApi, quiet, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
 import type { Decision, MatchDetail, MatchList, MatchSummary } from "./api";
@@ -317,6 +317,23 @@ describe("the ranking", () => {
       expect(screen.queryByText(/left the hiring board. Their stage/)).not.toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "Shortlist" })).toHaveFocus();
+  });
+
+  it("brings the chosen person into view where the list scrolls by itself", async () => {
+    // The browser of these tests has no layout, so the heights and the scrolling are made up here.
+    const height = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(900);
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function () {
+      seen.push(this.id);
+    };
+    try {
+      fakeApi(shown);
+      open("/jobs/j1/matches?person=m1");
+      await waitFor(() => expect(seen).toEqual(["person-m1"]));
+    } finally {
+      height.mockRestore();
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    }
   });
 
   it("shows a degree the job asks for next to the degrees in the resume", async () => {

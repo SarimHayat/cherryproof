@@ -35,9 +35,9 @@ export function AppShell() {
   if (state.status !== "signed-in") return null;
 
   return (
-    <div className="min-h-dvh lg:px-5 lg:pt-5 lg:pb-11">
-      <div className="window mx-auto min-h-dvh max-w-[108rem] lg:min-h-[calc(100dvh-4rem)]">
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:flex-nowrap lg:justify-between lg:px-8 lg:pt-6 lg:pb-2">
+    <div className="min-h-dvh lg:px-5 lg:pt-5 lg:pb-11 compact:px-3 compact:pt-2 compact:pb-[1.1rem]">
+      <div className="window mx-auto min-h-dvh max-w-[108rem] lg:min-h-[calc(100dvh-4rem)] compact:min-h-[calc(100dvh-1.6rem)] fill:has-data-fill:flex fill:has-data-fill:h-[calc(100dvh-1.6rem)] fill:has-data-fill:flex-col">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:flex-nowrap lg:justify-between lg:px-8 lg:pt-6 lg:pb-2 compact:pt-2.5 compact:pb-0">
           <Link to="/" aria-label="Cherryproof" className="mr-auto rounded-lg lg:mr-0 xl:min-w-44">
             <Logo />
           </Link>
@@ -54,7 +54,7 @@ export function AppShell() {
           <nav
             id="menu"
             aria-label="Main"
-            className={`bg-panel gap-1 rounded-3xl p-1.5 max-lg:order-last max-lg:w-full max-lg:flex-col lg:flex lg:rounded-full ${menuOpen ? "flex" : "max-lg:hidden"}`}
+            className={`bg-panel gap-1 rounded-3xl p-1.5 max-lg:order-last max-lg:w-full max-lg:flex-col lg:flex lg:rounded-full compact:p-1 ${menuOpen ? "flex" : "max-lg:hidden"}`}
           >
             {pages.map((page) => (
               <Link
@@ -62,7 +62,7 @@ export function AppShell() {
                 to={page.to}
                 aria-current={isIn(pathname, page) ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="hover:bg-raised aria-[current=page]:bg-action aria-[current=page]:text-on-action flex min-h-11 items-center rounded-full px-4 transition-colors aria-[current=page]:font-medium lg:px-3 xl:px-5"
+                className="hover:bg-raised aria-[current=page]:bg-action aria-[current=page]:text-on-action flex min-h-11 items-center rounded-full px-4 transition-colors aria-[current=page]:font-medium lg:px-3 xl:px-5 compact:pointer-fine:min-h-9.5"
               >
                 {page.label}
               </Link>
@@ -84,7 +84,7 @@ export function AppShell() {
             <Account onFailure={setFailure} />
           </div>
         </header>
-        <main className="space-y-6 px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:pb-10">
+        <main className="space-y-6 px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:pb-10 compact:space-y-3 compact:pt-3 compact:pb-6 fill:has-data-fill:flex fill:has-data-fill:min-h-0 fill:has-data-fill:grow fill:has-data-fill:flex-col fill:has-data-fill:pb-2">
           {failure && <Alert>{failure}</Alert>}
           <Outlet />
         </main>

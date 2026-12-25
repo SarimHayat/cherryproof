@@ -25,7 +25,7 @@ export function FilterBar({ filters, onChange, autoFocus }: FilterBarProps) {
   }
 
   return (
-    <section aria-label="Filters" className="sheet grid gap-4 p-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <section aria-label="Filters" className="sheet grid gap-4 p-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] compact:px-4.5 compact:py-4 compact:gap-3">
       <form role="search" onSubmit={search} className="flex items-end gap-3">
         <div className="min-w-0 flex-1">
           <TextField
@@ -40,7 +40,7 @@ export function FilterBar({ filters, onChange, autoFocus }: FilterBarProps) {
         </div>
         <Button type="submit" variant="outline">Search</Button>
       </form>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3 compact:gap-3">
         <SelectField
           label="Skills"
           value=""

@@ -32,7 +32,7 @@ export function MatchPage() {
   if (match.isError) {
     if (match.error instanceof ApiError && [404, 422].includes(match.error.status)) {
       return (
-        <div className="space-y-4">
+        <div className="space-y-4 compact:space-y-3">
           <title>Match not found | Cherryproof</title>
           <h1 className="text-2xl font-semibold tracking-tight">Match not found</h1>
           <p className="text-muted">The job or the candidate may have been deleted.</p>
@@ -93,12 +93,12 @@ function MatchView({ match }: { match: MatchDetail }) {
         />
       </div>
       <Total match={match} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-4 lg:grid-cols-2 compact:gap-3">
+        <div className="min-w-0 space-y-4 compact:space-y-3">
           <Skills match={match} />
           <Experience match={match} />
         </div>
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4 compact:space-y-3">
           <Meaning match={match} />
           <SharedWords match={match} />
         </div>
@@ -109,7 +109,7 @@ function MatchView({ match }: { match: MatchDetail }) {
 
 function Total({ match }: { match: MatchDetail }) {
   return (
-    <section className="sheet grid gap-x-12 gap-y-8 p-5 sm:p-7 lg:grid-cols-[17rem_1fr]">
+    <section className="sheet grid gap-x-12 gap-y-8 p-5 sm:p-7 lg:grid-cols-[17rem_1fr] compact:px-4.5 compact:py-4">
       <div>
         <h2 className="text-lg font-semibold">Relevance to this job</h2>
         <div className="my-5">
@@ -188,7 +188,7 @@ interface PartProps {
 function Part({ match, name, empty, children }: PartProps) {
   const { score, weight } = partOf(match, name);
   return (
-    <div className="sheet min-w-0 p-5 sm:p-7">
+    <div className="sheet min-w-0 p-5 sm:p-7 compact:px-4.5 compact:py-4">
       <Section title={COMPONENTS[name].label}>
         <p className="text-muted mb-5">
           {COMPONENTS[name].about}
@@ -220,7 +220,7 @@ function Skills({ match }: { match: MatchDetail }) {
       name="skills"
       empty={checks.length === 0 && "This job does not list any skills."}
     >
-      <div className="space-y-6">
+      <div className="space-y-6 compact:space-y-3">
         {groups.map(({ importance, title }) => {
           const items = checks.filter((check) => check.importance === importance);
           if (items.length === 0) return null;
@@ -325,7 +325,7 @@ function Meaning({ match }: { match: MatchDetail }) {
       <p className="text-muted mb-5 text-sm">
         Even very similar sentences rarely reach 80%, and unrelated ones often get 10 to 30%.
       </p>
-      <ul className="space-y-4">
+      <ul className="space-y-4 compact:space-y-3">
         {pairs.map((pair, index) => (
           <li key={index}>
             <div className="flex justify-between gap-4">

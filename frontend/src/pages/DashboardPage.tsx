@@ -52,9 +52,9 @@ export function DashboardPage() {
         <>
           <Today query={agenda} />
           <div
-            className={`grid gap-4 ${job ? "xl:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
+            className={`grid gap-4 compact:gap-3 ${job ? "xl:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
           >
-            <div className="min-w-0 space-y-4">
+            <div className="min-w-0 space-y-4 compact:space-y-3">
               <Totals
                 candidates={candidates.data?.total}
                 jobs={jobs.data?.items}
@@ -70,7 +70,7 @@ export function DashboardPage() {
               {job && <NextPeople job={job} />}
             </div>
             {job && (
-              <div className="grid min-w-0 gap-4 md:max-xl:grid-cols-2 xl:grid-rows-[auto_1fr]">
+              <div className="grid min-w-0 gap-4 md:max-xl:grid-cols-2 xl:grid-rows-[auto_1fr] compact:gap-3">
                 <Progress job={job} />
                 <BestFit job={job} />
               </div>
@@ -122,7 +122,7 @@ interface GetStartedProps {
 function GetStarted({ noCandidates, noOpenJob, hasJobs }: GetStartedProps) {
   if (!noCandidates && !noOpenJob) return null;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 compact:gap-3">
       {noCandidates && (
         <section className="sheet p-6">
           <h2 className="text-lg font-semibold">Add some resumes</h2>
@@ -166,7 +166,7 @@ function Scores({ job, open, onPick }: ScoresProps) {
     .filter((band) => band.from_percent >= HALF)
     .reduce((sum, band) => sum + band.scores, 0);
   return (
-    <section aria-labelledby="scores" className="sheet p-5 sm:p-6">
+    <section aria-labelledby="scores" className="sheet p-5 sm:p-6 compact:px-4.5 compact:py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="scores" className="text-lg font-semibold wrap-anywhere">
@@ -254,7 +254,7 @@ function Progress({ job }: { job: JobSummary }) {
   const { data } = matches;
   const address = `/jobs/${job.id}/matches`;
   return (
-    <section aria-labelledby="progress" className="sheet flex min-h-60 flex-col p-5 sm:p-6">
+    <section aria-labelledby="progress" className="sheet flex min-h-60 flex-col p-5 sm:p-6 compact:px-4.5 compact:py-4">
       <h2 id="progress" className="text-lg font-semibold">
         Review progress
       </h2>
@@ -316,7 +316,7 @@ function BestFit({ job }: { job: JobSummary }) {
   const best = useMatches(job.id, 0, EVERYONE).data?.items[0];
   if (!best) return null;
   return (
-    <section aria-labelledby="best" className="sheet flex flex-col p-5 sm:p-6">
+    <section aria-labelledby="best" className="sheet flex flex-col p-5 sm:p-6 compact:px-4.5 compact:py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="best" className="text-lg font-semibold">
@@ -413,7 +413,7 @@ function RecentApplications() {
   const overview = useOverview();
   if (!overview.data?.applications) return null;
   return (
-    <section aria-labelledby="applications" className="space-y-4 pt-4">
+    <section aria-labelledby="applications" className="space-y-4 pt-4 compact:space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="applications" className="text-lg font-semibold tracking-tight">
           Applications

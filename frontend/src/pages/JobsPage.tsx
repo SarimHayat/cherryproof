@@ -29,7 +29,7 @@ export function JobsPage() {
       )}
       {jobs.data && jobs.data.total > 0 && (
         <>
-          <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3 compact:gap-3">
             {jobs.data.items.map((job) => (
               <JobCard key={job.id} job={job} />
             ))}
@@ -45,7 +45,7 @@ function JobCard({ job }: { job: JobSummary }) {
   const more = job.required_skills.length - SHOWN_SKILLS;
   const waiting = job.status === "open" ? job.decisions.none : 0;
   return (
-    <li className="sheet hover:border-action/60 group relative flex min-w-0 flex-col p-5 transition-colors sm:p-6">
+    <li className="sheet hover:border-action/60 group relative flex min-w-0 flex-col p-5 transition-colors sm:p-6 compact:px-4.5 compact:py-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <Link

@@ -107,9 +107,16 @@ function Matches({ job }: { job: Job }) {
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
   const allReviewed = everyone > 0 && filters.decision === "none" && !filters.text;
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_31rem]">
+    <div
+      data-fill
+      className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_31rem] fill:min-h-0 fill:grow fill:grid-rows-[minmax(0,1fr)]"
+    >
       <title>{`Ranking for ${job.title} | Cherryproof`}</title>
-      <div ref={list} className={`min-w-0 space-y-4 ${chosen ? "max-lg:hidden" : ""}`}>
+      <div
+        ref={list}
+        // The small space on every side keeps the focus rings from being cut off.
+        className={`min-w-0 space-y-4 compact:space-y-3 fill:-m-1 fill:flex fill:min-h-0 fill:flex-col fill:gap-3 fill:space-y-0 fill:overflow-y-auto fill:p-1 ${chosen ? "max-lg:hidden" : ""}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
             <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
@@ -134,34 +141,49 @@ function Matches({ job }: { job: Job }) {
               onDone={() => setAddress({})}
             />
             {(everyone > 0 || filters.applicantsOnly) && (
-              <div className="sheet overflow-hidden">
-                <ListTabs
-                  label="Lists"
-                  className="m-3 sm:m-4"
-                  chosen={filters.decision}
-                  tabs={(Object.keys(TABS) as Tab[]).map((name) => ({
-                    name,
-                    label: TABS[name],
-                    count: name === "" ? everyone : data.decisions[name],
-                    search: changed({ list: name, page: "", person: "" }).toString(),
-                  }))}
-                />
-                {data.total > 1 && (
-                  <Standing items={data.items} total={data.total} shown={shown} onOpen={open} />
-                )}
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 pb-3">
-                  <SearchBox key={filters.text} text={filters.text} onSearch={(q) => show({ q })} />
-                  {data.applicants > 0 && (
-                    <Checkbox
-                      checked={filters.applicantsOnly}
-                      onChange={(event) => show({ applied: event.target.checked ? "yes" : "" })}
-                    >
-                      Only the {data.applicants} who applied
-                    </Checkbox>
-                  )}
+              <div
+                className="sheet flex flex-col overflow-hidden"
+                style={{ minHeight: leastHeight(data.items.length) }}
+              >
+                {/* The picture stands between the two, or below both where they share a row. */}
+                <div className="contents compact:flex compact:shrink-0 compact:flex-wrap compact:items-center">
+                  <ListTabs
+                    label="Lists"
+                    className="m-3 shrink-0 sm:m-4 compact:mt-3 compact:mr-0 compact:mb-2 compact:ml-3 compact:max-w-[calc(100%-1.5rem)]"
+                    chosen={filters.decision}
+                    tabs={(Object.keys(TABS) as Tab[]).map((name) => ({
+                      name,
+                      label: TABS[name],
+                      count: name === "" ? everyone : data.decisions[name],
+                      search: changed({ list: name, page: "", person: "" }).toString(),
+                    }))}
+                  />
+                  <div className="order-2 flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 pb-3 compact:grow compact:basis-96 compact:flex-nowrap compact:gap-x-2.5 compact:pr-3.5 compact:pb-2 compact:pl-3">
+                    <SearchBox
+                      key={filters.text}
+                      text={filters.text}
+                      onSearch={(q) => show({ q })}
+                    />
+                    {data.applicants > 0 && (
+                      <Checkbox
+                        className="compact:whitespace-nowrap"
+                        checked={filters.applicantsOnly}
+                        onChange={(event) => show({ applied: event.target.checked ? "yes" : "" })}
+                      >
+                        Only the {data.applicants} who applied
+                      </Checkbox>
+                    )}
+                  </div>
                 </div>
+                {data.total > 1 && data.items.length > 0 && (
+                  <div className="order-1 shrink-0">
+                    <Standing items={data.items} total={data.total} shown={shown} onOpen={open} />
+                  </div>
+                )}
                 {data.total > 0 && (
                   <Ranking
+                    // Another list, search or page starts at the top.
+                    key={`${filters.decision} ${filters.applicantsOnly} ${page} ${filters.text}`}
                     items={data.items}
                     shown={shown}
                     selection={selection}
@@ -170,7 +192,7 @@ function Matches({ job }: { job: Job }) {
                   />
                 )}
                 {data.total === 0 && allReviewed && (
-                  <div className="border-line flex flex-wrap items-center justify-between gap-x-5 gap-y-4 border-t px-5 py-8">
+                  <div className="border-line order-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-4 border-t px-5 py-8">
                     <p role="status">
                       <span className="font-semibold">
                         Everyone {filters.applicantsOnly ? "who applied " : ""}is reviewed:
@@ -183,7 +205,7 @@ function Matches({ job }: { job: Job }) {
                   </div>
                 )}
                 {data.total === 0 && !allReviewed && (
-                  <p role="status" className="text-muted border-line border-t px-5 py-8">
+                  <p role="status" className="text-muted border-line order-3 border-t px-5 py-8">
                     {everyone === 0
                       ? "None of the applicants have a score yet."
                       : filters.text
@@ -213,7 +235,7 @@ function Matches({ job }: { job: Job }) {
           ref={panel}
           tabIndex={-1}
           aria-label="Chosen person"
-          className={`outline-none lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col lg:self-start ${chosen ? "" : "max-lg:hidden"}`}
+          className={`outline-none lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col lg:self-start fill:static fill:max-h-full fill:min-h-0 ${chosen ? "" : "max-lg:hidden"}`}
         >
           <Link
             to={{ search: changed({ person: "" }).toString() }}
@@ -223,7 +245,7 @@ function Matches({ job }: { job: Job }) {
             Back to the list
           </Link>
           {(previous || next) && (
-            <div className="mb-4 flex min-h-11 shrink-0 items-center justify-between gap-2">
+            <div className="mb-4 flex min-h-11 shrink-0 items-center justify-between gap-2 compact:mb-3">
               <p className="text-muted text-sm tabular-nums">
                 {index >= 0 && data && `${page * PAGE_SIZE + index + 1} of ${data.total}`}
               </p>
@@ -260,6 +282,11 @@ function Matches({ job }: { job: Job }) {
   );
 }
 
+/** Room for the picture and the first people. On a lower screen the whole left side scrolls. */
+function leastHeight(people: number): string | undefined {
+  return people > 1 ? `${9 + 3.25 * Math.min(people, 3)}rem` : undefined;
+}
+
 /** Such as "3 shortlisted, 4 maybe, 5 no". */
 function inWords(decisions: MatchList["decisions"]): string {
   const parts = [
@@ -278,7 +305,7 @@ function SearchBox({ text, onSearch }: { text: string; onSearch: (text: string) 
   return (
     <form
       role="search"
-      className="relative min-w-0 grow basis-60"
+      className="relative min-w-0 grow basis-60 compact:basis-0"
       onSubmit={(event) => {
         event.preventDefault();
         onSearch(value.trim());
@@ -297,7 +324,7 @@ function SearchBox({ text, onSearch }: { text: string; onSearch: (text: string) 
           // The cross in the field clears the search at once.
           if (event.target.value === "" && text) onSearch("");
         }}
-        className="border-control bg-canvas tap placeholder:text-muted w-full rounded-xl border pr-3 pl-9"
+        className="border-control bg-canvas tap placeholder:text-muted w-full rounded-xl border pr-3 pl-9 compact:pr-1 compact:pl-8 compact:placeholder:text-sm"
       />
     </form>
   );
@@ -370,42 +397,53 @@ interface RankingProps {
 }
 
 function Ranking({ items, shown, selection, address, onOpen }: RankingProps) {
-  const HEAD = "text-muted px-2 py-2 font-normal";
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Where the list scrolls by itself, it follows the person: also after "back" or a click above.
+    if (!box.current || box.current.scrollHeight <= box.current.clientHeight) return;
+    document.getElementById(`person-${shown}`)?.scrollIntoView({ block: "nearest" });
+  }, [shown]);
+  const HEAD = "text-muted px-2 py-2 font-normal compact:py-1";
   return (
-    <table className="w-full">
-      <thead className="text-left text-sm">
-        <tr>
-          <th scope="col" className={`w-12 pl-5! ${HEAD}`}>
-            <span className="sr-only">Select</span>
-          </th>
-          <th scope="col" className={HEAD}>
-            Name
-          </th>
-          <th scope="col" className={HEAD}>
-            Fit
-          </th>
-          <th scope="col" className={`max-xl:hidden ${HEAD}`}>
-            Required skills
-          </th>
-          <th scope="col" className={HEAD}>
-            Decision
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((match) => (
-          <Row
-            key={match.id}
-            match={match}
-            open={match.id === shown}
-            selected={selection.has(match.candidate_id)}
-            onSelect={() => selection.toggle(match.candidate_id)}
-            to={address(match.id).toString()}
-            onOpen={() => onOpen(match.id)}
-          />
-        ))}
-      </tbody>
-    </table>
+    <div
+      ref={box}
+      className="order-3 [scrollbar-color:var(--color-control)_transparent] [scrollbar-width:thin] fill:min-h-0 fill:scroll-pt-8 fill:overflow-y-auto"
+    >
+      <table className="w-full">
+        <thead className="text-left text-sm fill:sticky fill:top-0 fill:z-10 fill:bg-canvas fill:shadow-[0_1px_0_var(--color-line)]">
+          <tr>
+            <th scope="col" className={`w-12 pl-5! ${HEAD}`}>
+              <span className="sr-only">Select</span>
+            </th>
+            <th scope="col" className={HEAD}>
+              Name
+            </th>
+            <th scope="col" className={HEAD}>
+              Fit
+            </th>
+            <th scope="col" className={`max-xl:hidden ${HEAD}`}>
+              Required skills
+            </th>
+            <th scope="col" className={HEAD}>
+              Decision
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((match) => (
+            <Row
+              key={match.id}
+              match={match}
+              open={match.id === shown}
+              selected={selection.has(match.candidate_id)}
+              onSelect={() => selection.toggle(match.candidate_id)}
+              to={address(match.id).toString()}
+              onOpen={() => onOpen(match.id)}
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -432,9 +470,9 @@ function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
       <td className="pr-2 pl-5">
         <Checkbox aria-label={`Select ${nameOf(match)}`} checked={selected} onChange={onSelect} />
       </td>
-      <td className="px-2 py-2.5">
+      <td className="px-2 py-2.5 compact:py-1.25">
         <div className="flex items-center gap-3">
-          <span className={`max-sm:hidden ${open && !match.decision ? "lg:*:bg-canvas" : ""}`}>
+          <span className={`max-sm:hidden compact:*:size-8.5 ${open && !match.decision ? "lg:*:bg-canvas" : ""}`}>
             <Avatar name={match.candidate_name} tone={match.decision} />
           </span>
           <div className="min-w-0">
@@ -446,7 +484,7 @@ function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
             >
               {nameOf(match)}
             </Link>
-            <p className="text-muted text-sm wrap-anywhere">
+            <p className="text-muted text-sm wrap-anywhere compact:leading-5">
               {match.latest_title ?? "No job title found"}
               {match.applied && ", applied"}
             </p>

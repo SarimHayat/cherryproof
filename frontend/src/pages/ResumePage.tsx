@@ -16,7 +16,7 @@ export function ResumePage() {
   if (resume.isError) {
     if (resume.error instanceof ApiError && [404, 422].includes(resume.error.status)) {
       return (
-        <div className="space-y-4">
+        <div className="space-y-4 compact:space-y-3">
           <title>Resume not found | Cherryproof</title>
           <h1 className="text-2xl font-semibold tracking-tight">Resume not found</h1>
           <p className="text-muted">This resume may have been deleted.</p>
@@ -51,13 +51,13 @@ function Preview({ resume }: { resume: ResumeDetail }) {
       </div>
       <div className={isPdf ? "grid items-start gap-6 lg:grid-cols-2" : ""}>
         {isPdf && (
-          <div className="sheet min-w-0 p-5 sm:p-7">
+          <div className="sheet min-w-0 p-5 sm:p-7 compact:px-4.5 compact:py-4">
             <Section title="Original">
               <PagePictures resume={resume} />
             </Section>
           </div>
         )}
-        <div className="sheet min-w-0 p-5 sm:p-7">
+        <div className="sheet min-w-0 p-5 sm:p-7 compact:px-4.5 compact:py-4">
           <Section
             title="Text that was read"
             empty={!resume.extracted_text && (resume.error_message ?? "No text has been read yet.")}
@@ -80,7 +80,7 @@ function PagePictures({ resume }: { resume: ResumeDetail }) {
   const pages = resume.page_count ?? 1;
   const picture = usePagePicture(resume.id, page);
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 compact:space-y-3">
       {/* The space is reserved, so the page does not jump when the picture arrives. It is white
           like the paper in the picture, also in the dark. */}
       <div

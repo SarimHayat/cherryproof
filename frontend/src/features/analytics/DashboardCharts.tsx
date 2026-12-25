@@ -6,7 +6,7 @@ import { Columns } from "./Columns";
 
 export function Applications({ data }: { data: Overview }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 compact:gap-3">
       <ApplicationTrend data={data} />
       <ApplicantsPerJob data={data} />
     </div>

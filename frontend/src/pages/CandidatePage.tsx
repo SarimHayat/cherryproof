@@ -45,7 +45,7 @@ export function CandidatePage() {
 
 export function CandidateMissing() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 compact:space-y-3">
       <title>Candidate not found | Cherryproof</title>
       <h1 className="text-2xl font-semibold tracking-tight">Candidate not found</h1>
       <p className="text-muted">This candidate may have been deleted.</p>
@@ -137,8 +137,8 @@ function Profile({ candidate }: { candidate: Candidate }) {
           label={candidate.skills.length === 1 ? "Skill found" : "Skills found"}
         />
       </StatTiles>
-      <div className="grid items-start gap-4 lg:grid-cols-[5fr_3fr]">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-4 lg:grid-cols-[5fr_3fr] compact:gap-3">
+        <div className="min-w-0 space-y-4 compact:space-y-3">
           <CandidateJobs id={candidate.id} />
           <Section card title="Summary" empty={!candidate.summary && "No summary found."}>
             <Lines text={candidate.summary ?? ""} className="max-w-prose" />
@@ -194,7 +194,7 @@ function Profile({ candidate }: { candidate: Candidate }) {
             </ul>
           </Section>
         </div>
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4 compact:space-y-3">
           <Section card title="Contact">
             <dl className="space-y-3">
               {CONTACT.map(([field, label]) => (

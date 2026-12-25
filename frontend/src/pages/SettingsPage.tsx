@@ -15,8 +15,8 @@ export function SettingsPage() {
     <>
       <title>Settings | Cherryproof</title>
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <div className="space-y-4">
+      <div className="grid items-start gap-4 lg:grid-cols-2 compact:gap-3">
+        <div className="space-y-4 compact:space-y-3">
           <Section card title="Your name">
             <NameForm />
           </Section>
@@ -40,7 +40,7 @@ export function SettingsPage() {
             </ButtonLink>
           </Section>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-4 compact:space-y-3">
           <Section card title="Password">
             <PasswordForm />
           </Section>

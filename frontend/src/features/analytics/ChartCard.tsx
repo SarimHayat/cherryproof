@@ -36,7 +36,7 @@ export function ChartCard({ title, note, points, shape, full, headings, empty }:
   return (
     <section
       aria-labelledby={titleId}
-      className="sheet flex h-full min-w-0 flex-col p-5 sm:p-6"
+      className="sheet flex h-full min-w-0 flex-col p-5 sm:p-6 compact:px-4.5 compact:py-4"
     >
       <div className="flex items-start justify-between gap-4">
         <h3 id={titleId} className="pt-1.5 text-base font-semibold">

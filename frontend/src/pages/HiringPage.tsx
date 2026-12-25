@@ -182,7 +182,7 @@ function Board({ people, to, onMove }: BoardProps) {
           search: tab(column),
         }))}
       />
-      <div className="grid gap-3 xl:min-h-[calc(100dvh-18rem)] xl:grid-cols-5">
+      <div className="grid gap-3 xl:min-h-[calc(100dvh-18rem)] xl:grid-cols-5 compact:xl:min-h-[calc(100dvh-12.7rem)]">
         {COLUMNS.map((column) => (
           <section
             key={column}

@@ -125,8 +125,8 @@ function JobView({ job }: { job: Job }) {
         />
         <StatTile icon={Users} value={job.applicants} label="People who applied" />
       </StatTiles>
-      <div className="grid items-start gap-4 lg:grid-cols-[5fr_4fr]">
-        <div className="sheet min-w-0 space-y-7 p-5 sm:p-7">
+      <div className="grid items-start gap-4 lg:grid-cols-[5fr_4fr] compact:gap-3">
+        <div className="sheet min-w-0 space-y-7 p-5 sm:p-7 compact:px-4.5 compact:py-4">
           <div className="-mt-1 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">What this job asks for</h2>
             <ButtonLink to="requirements" variant="outline">
@@ -140,7 +140,7 @@ function JobView({ job }: { job: Job }) {
           <Group title="Technical and other requirements" items={of("technical")} showImportance />
           <Group title="Responsibilities" items={of("responsibility")} />
         </div>
-        <div className="sheet min-w-0 p-5 sm:p-7">
+        <div className="sheet min-w-0 p-5 sm:p-7 compact:px-4.5 compact:py-4">
           <Section title="Job description">
             <Lines text={job.description} className="text-muted" />
           </Section>

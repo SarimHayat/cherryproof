@@ -31,8 +31,8 @@ export function ResumesPage() {
     <>
       <title>Upload resumes | Cherryproof</title>
       <h1 className="text-2xl font-semibold tracking-tight">Upload resumes</h1>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="space-y-4">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] compact:gap-3">
+        <div className="space-y-4 compact:space-y-3">
           <DropZone busy={upload.isPending} onFiles={send} />
           {tooMany && <Alert>Choose at most {MAX_FILES} files at a time.</Alert>}
           {!tooMany && upload.isError && <Alert>{upload.error.message}</Alert>}

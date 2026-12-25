@@ -67,8 +67,8 @@ export function Standing({ items, total, shown, named = shown, onOpen }: Standin
   const height = (Math.max(...levels) + 1) * STEP;
   const chosen = items.find((match) => match.id === shown);
   return (
-    <div aria-hidden className="px-5 pt-4 pb-3 max-sm:hidden">
-      <p className="text-muted text-sm">
+    <div aria-hidden className="px-5 pt-4 pb-3 max-sm:hidden compact:py-0">
+      <p className="text-muted text-sm compact:hidden">
         {total > items.length
           ? `Where these ${items.length} people stand`
           : "Where everyone stands"}

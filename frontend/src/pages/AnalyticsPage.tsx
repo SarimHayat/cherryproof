@@ -64,11 +64,11 @@ function Report({ data }: { data: Overview }) {
           label="Most common skill"
         />
       </StatTiles>
-      <section aria-labelledby="people" className="space-y-4 pt-3">
+      <section aria-labelledby="people" className="space-y-4 pt-3 compact:space-y-3">
         <h2 id="people" className="text-lg font-semibold tracking-tight">
           Candidates and applications
         </h2>
-        <div className="grid gap-4 lg:grid-cols-5 *:min-w-0">
+        <div className="grid gap-4 lg:grid-cols-5 *:min-w-0 compact:gap-3">
           <div className="lg:col-span-3">
             <ApplicationTrend data={data} />
           </div>
@@ -93,7 +93,7 @@ function Matching() {
   const matching = useMatchingOverview(jobId);
   const { data } = matching;
   return (
-    <section aria-labelledby="matching" className="space-y-4 pt-3">
+    <section aria-labelledby="matching" className="space-y-4 pt-3 compact:space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="matching" className="text-lg font-semibold tracking-tight">
           Matching
@@ -119,7 +119,7 @@ function Matching() {
       )}
       {data && (
         <div
-          className={`grid gap-4 lg:grid-cols-2 ${matching.isPlaceholderData ? "opacity-60" : ""}`}
+          className={`grid gap-4 lg:grid-cols-2 compact:gap-3 ${matching.isPlaceholderData ? "opacity-60" : ""}`}
         >
           <SkillCoverage data={data} />
           <ScoreSpread data={data} />

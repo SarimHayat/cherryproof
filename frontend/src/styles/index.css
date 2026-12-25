@@ -67,6 +67,23 @@
     0 24px 48px -18px light-dark(rgb(28 34 21 / 0.3), rgb(0 0 0 / 0.8));
 }
 
+/*
+  Most laptops have a wide screen that is not high. There the text keeps its size and the space
+  around it gives way, so that more fits without scrolling. After that comes "fill": a page that asks
+  for it with data-fill is exactly as high as the screen, and its lists scroll instead of the page.
+  A window lower than that, such as one that is zoomed in, scrolls as a whole again.
+*/
+@custom-variant compact {
+  @media (width >= 64rem) and (height < 50rem) {
+    @slot;
+  }
+}
+@custom-variant fill {
+  @media (width >= 64rem) and (36rem <= height < 50rem) {
+    @slot;
+  }
+}
+
 /* The window that holds the whole app. On a small screen it fills the screen. */
 @utility window {
   background: var(--color-canvas);

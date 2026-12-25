@@ -38,7 +38,7 @@ function Person({ match, job, keys, onKeys, onDecided }: PersonProps) {
   const name = nameOf(match);
   return (
     <article className="settle sheet flex flex-col lg:min-h-0">
-      <div className="flex shrink-0 items-center gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
+      <div className="flex shrink-0 items-center gap-4 px-5 pt-5 sm:px-6 sm:pt-6 compact:pt-4">
         <Avatar name={match.candidate_name} size="large" tone={match.decision} />
         <div className="min-w-0 grow">
           <h2 className="text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
@@ -49,7 +49,7 @@ function Person({ match, job, keys, onKeys, onDecided }: PersonProps) {
           </p>
         </div>
       </div>
-      <div className="bg-canvas max-lg:border-line shrink-0 px-5 py-4 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:order-last max-lg:rounded-b-[inherit] max-lg:border-t max-lg:py-3 sm:px-6">
+      <div className="bg-canvas max-lg:border-line shrink-0 px-5 py-4 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:order-last max-lg:rounded-b-[inherit] max-lg:border-t max-lg:py-3 sm:px-6 compact:py-3">
         <DecisionButtons
           key={match.candidate_id}
           jobId={match.job_id}
@@ -71,9 +71,11 @@ function Person({ match, job, keys, onKeys, onDecided }: PersonProps) {
           </button>
         </p>
       </div>
-      <div className="grow space-y-7 px-5 pt-2 pb-5 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-control)_transparent] sm:px-6 sm:pb-6 lg:overflow-y-auto">
-        <Gauge share={match.score}>
-          <p className="text-3xl font-medium tracking-tight">{percent(match.score)}</p>
+      <div className="grow space-y-7 px-5 pt-2 pb-5 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-control)_transparent] sm:px-6 sm:pb-6 lg:overflow-y-auto compact:space-y-4 compact:pt-0">
+        <Gauge share={match.score} className="compact:max-w-38">
+          <p className="text-3xl font-medium tracking-tight compact:text-[1.4rem] compact:leading-6">
+            {percent(match.score)}
+          </p>
           <p className="text-muted text-sm">fit</p>
         </Gauge>
         <Asked match={match} job={job} />
@@ -131,7 +133,7 @@ function Asked({ match, job }: { match: MatchDetail; job: Job }) {
       {years.length + skills.length + education.length === 0 && (
         <p className="text-muted">This job does not list any skills, years of experience or education.</p>
       )}
-      <ul className="divide-line divide-y">
+      <ul className="divide-line divide-y compact:*:py-2">
         {years.map((check, index) => (
           <Ask
             key={`years ${index}`}
