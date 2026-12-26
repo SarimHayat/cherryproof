@@ -3,7 +3,7 @@
   "info": {
     "title": "Cherryproof API",
     "description": "Scores describe relevance to a job description. They are not hiring recommendations.",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/health": {

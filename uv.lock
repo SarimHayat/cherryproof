@@ -140,7 +140,7 @@ wheels = [
 
 [[package]]
 name = "cherryproof-backend"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "backend" }
 dependencies = [
     { name = "alembic" },
@@ -179,7 +179,7 @@ requires-dist = [
 
 [[package]]
 name = "cherryproof-nlp"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "nlp" }
 dependencies = [
     { name = "numpy" },
@@ -203,7 +203,7 @@ requires-dist = [
 
 [[package]]
 name = "cherryproof-workspace"
-version = "0.1.0"
+version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "cherryproof-backend" },

@@ -1,10 +1,24 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" alt="" width="84">
+
 # Cherryproof
 
+**Shortlist candidates and see the proof: every score points to the lines in the resume behind it.**
+
 [![CI](https://github.com/SarimHayat/cherryproof/actions/workflows/ci.yml/badge.svg)](https://github.com/SarimHayat/cherryproof/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/SarimHayat/cherryproof?color=557a2b)](https://github.com/SarimHayat/cherryproof/releases)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-557a2b)](LICENSE)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776ab?logo=python&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-20232a?logo=react)
+
+[Features](#key-features) · [How matching works](#how-matching-works) · [Results](#evaluation-results) · [Installation](#installation) · [Limitations](#limitations)
+
+Made by [Sarim Hayat](https://github.com/SarimHayat)
+
+</div>
 
 An explainable recruitment intelligence platform. Cherryproof turns resumes and job descriptions into structured data, then shows how relevant each candidate is to a job, and why.
-
-Made by [Sarim Hayat](https://github.com/SarimHayat).
 
 ![The dashboard: interviews this week, people to follow up with, totals and how well everyone fits one job](docs/images/dashboard.png)
 
@@ -364,7 +378,7 @@ npm --prefix frontend run api:types
 
 - [Running it with Docker](docs/deployment.md)
 - [How it works](docs/how-it-works.md)
-- [Security review](docs/security.md)
+- [Security review](docs/security.md), and [how to report a problem](SECURITY.md)
 - [Design](docs/design/design.md)
 - [Development status](DEVELOPMENT_STATUS.md)
 - [Contributing](CONTRIBUTING.md)

@@ -1,6 +1,6 @@
 [project]
 name = "cherryproof-nlp"
-version = "0.1.0"
+version = "1.0.0"
 description = "Cherryproof NLP engine: parsing, extraction, matching and evaluation"
 requires-python = ">=3.13,<3.14"
 license = "AGPL-3.0-only"

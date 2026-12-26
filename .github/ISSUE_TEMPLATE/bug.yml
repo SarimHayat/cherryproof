@@ -1,0 +1,39 @@
+name: Something does not work
+description: Report a mistake in Cherryproof
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please never attach a real resume or real contact details. Invented ones are fine.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Open a job
+        2. Press Match candidates
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run it?
+      options:
+        - Docker
+        - Windows, without Docker
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: messages
+    attributes:
+      label: Error messages
+      description: From the page, the terminal or `.local\logs`. Remove personal details first.
+      render: text
