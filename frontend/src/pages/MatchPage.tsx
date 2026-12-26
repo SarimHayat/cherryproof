@@ -270,7 +270,7 @@ function reasonFor({ reason, match }: Role): string {
 }
 
 function Experience({ match }: { match: MatchDetail }) {
-  const { checks } = match.experience;
+  const { checks, years_score: years, skills_score: skills } = match.experience;
   return (
     <Part name="experience" empty={checks.length === 0 && "This job does not ask for a number of years."}>
       <ul className="space-y-8">
@@ -302,6 +302,12 @@ function Experience({ match }: { match: MatchDetail }) {
           </li>
         ))}
       </ul>
+      {years != null && skills != null && (
+        <p className="mt-5">
+          The years cover {percent(years)} of what is asked. The skills score is {percent(skills)},
+          so they count for {percent(years * skills)}.
+        </p>
+      )}
       <p className="text-muted mt-5 text-sm">Months in two jobs at once are counted once.</p>
     </Part>
   );

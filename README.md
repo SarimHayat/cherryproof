@@ -254,7 +254,7 @@ Open a job, choose **Open the ranking**, then **Match candidates**. Each score i
 |---|---|---|
 | Skills | 40% | The share of requested skills the resume shows. When a job has both kinds, required skills decide 75% and preferred skills 25% |
 | Meaning | 35% | A small language model (all-MiniLM-L6-v2) finds the closest resume text for the job title and each requirement. The similarities are averaged |
-| Relevant experience | 25% | Years in relevant jobs, divided by the years asked for. A job counts in full, for half, or not at all, with the reason shown. Months in two jobs at once count once |
+| Relevant experience | 25% | Years in relevant jobs, divided by the years asked for. A job counts in full, for half, or not at all, with the reason shown. Months in two jobs at once count once. The result counts only as far as the skills match, so a long career cannot make up for missing skills |
 | Shared words | 0% | TF-IDF, a classic method, shown for comparison |
 
 - **The weights are a starting point, not validated hiring criteria.** Each recruiter can change them under Settings.
@@ -313,20 +313,22 @@ It also did better than the rules when the same details were written in layouts 
 
 The words, the dates and the order of the details are real. The page layouts are not: the documents were rebuilt from web pages of one website. The website had removed names and employers, so names, emails and phone numbers are not measured, and employers were filled in with invented names. [How this was done](evaluation/README.md#measuring-with-public-resumes)
 
-**Ranking candidates.** Sarim Hayat judged all 200 pairs of 10 invented jobs and 20 invented resumes by hand, before seeing any result. Five ways of ranking were then compared with a random order.
+**Ranking candidates.** Sarim Hayat judged all 200 pairs of 10 invented jobs and 20 invented resumes by hand, before seeing any result. Five ways of ranking were then compared with a random order. NDCG@5 says how close an order is to the best possible one, which is 1.
 
-| Way of ranking | NDCG@5 (1 is the best possible order) | 95% interval |
+| Way of ranking | NDCG@5 | 95% interval |
 |---|---|---|
 | Shared words (TF-IDF) | 0.96 | 0.93 to 0.98 |
 | Meaning | 0.96 | 0.93 to 0.98 |
+| **Combined score, now** | **0.96** | 0.93 to 0.98 |
 | Skills | 0.94 | 0.92 to 0.97 |
-| **Combined score, used in the app** | **0.91** | 0.84 to 0.98 |
-| Experience | 0.56 | 0.41 to 0.69 |
+| **Combined score, first run** | **0.91** | 0.84 to 0.98 |
+| Experience, years alone | 0.56 | 0.41 to 0.69 |
 | Random order | 0.19 | 0.17 to 0.22 |
 
-- With the combined score, every suitable person was in the top five for all 10 jobs, and a suitable person came first for 9 of them.
-- The combined score did **not** beat simple word matching here. It was slightly lower. Its value is that it shows a reason for every score, not a better order.
-- The likely cause is the experience part: someone with enough years can pass a better match who has fewer. The weights were not changed afterwards, because 10 jobs are too few to tune on and then test on.
+- **The first run lost to simple word matching.** The test showed why: someone with enough years could pass a better match who had fewer. In version 1.1 the years count only as far as the skills match.
+- **Now the two are level.** A suitable person comes first for all 10 jobs, where it was 9. For 9 of the 10 jobs, every suitable person is in the top five, where it was all 10: a business intelligence developer whose resume shows one of the three required skills went down to seventh place. It lists SQL Server, which the app does not yet count as knowing SQL.
+- **The first run is the fair result.** The cause was found with these same 200 pairs, so "now" is too optimistic. New jobs and resumes are needed to know how much of the improvement is real.
+- The value of the combined score is that it shows a reason for every number. It has not been shown to order people better than word matching.
 - 20 pairs were judged twice, and 19 got the same label.
 
 [Full report](evaluation/report.md) · [Method and limits](evaluation/README.md)
@@ -334,7 +336,7 @@ The words, the dates and the order of the details are real. The page layouts are
 ## Limitations
 
 - The ranking was only tested with 10 invented jobs, 20 invented resumes and the judgement of one person who is not a recruiter. The rules for reading had already been improved on these documents. Real resumes will probably give worse results.
-- The default weights are a starting point, not validated hiring criteria. On this test, the combined score did not rank better than simple word matching.
+- The default weights are a starting point, not validated hiring criteria. On this test, the combined score did not rank better than simple word matching: first slightly worse, and level after a fix that was found with the same test.
 - With the trained model, about one in fifteen job titles and one in eight degrees in the public resumes is misread or missed. With only the rules it is about one in ten and one in five. Checking the extracted details is a necessary step.
 - The trained model is not included in the repository or the Docker setup. The rules are used there.
 - Real page layouts, such as columns and tables, have only been tested with invented resumes.
@@ -348,7 +350,8 @@ The [status page](DEVELOPMENT_STATUS.md) has the complete list.
 
 ## Possible improvements
 
-- Let years of experience count less when few skills match, and test that on new jobs and resumes, ideally judged by several people.
+- Count a database such as SQL Server or PostgreSQL as knowing SQL.
+- Test the ranking again on about 30 new jobs, ideally judged by several people. The present 10 are too few to see small differences, and they were used to improve the score.
 - Measure original PDF and Word files from people who agreed, to test real layouts. The [form and the measuring script](evaluation/README.md#testing-with-real-resumes) are ready.
 - Train the reading model on resumes from more than one source.
 - Test for indirect bias.

@@ -1415,10 +1415,18 @@ export interface components {
             /** Roles */
             roles: components["schemas"]["RoleCheck"][];
         };
-        /** ExperienceDetail */
+        /**
+         * ExperienceDetail
+         * @description The part's score is `years_score` times `skills_score`. Results of older versions have
+         *     neither, because there the years always counted in full.
+         */
         ExperienceDetail: {
             /** Checks */
             checks: components["schemas"]["ExperienceCheck"][];
+            /** Years Score */
+            years_score?: number | null;
+            /** Skills Score */
+            skills_score?: number | null;
         };
         /** Fact */
         Fact: {

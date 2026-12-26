@@ -15,14 +15,14 @@ def table(head: list[str], rows: list[list[str]]) -> str:
     return "\n".join(f"| {' | '.join(line)} |" for line in lines)
 
 
-def write(results: dict, before: dict, done: int, wanted: int) -> str:
+def write(results: dict, before: dict, first_ranking: dict, done: int, wanted: int) -> str:
     parts = [
         "# Evaluation results",
         "This page is written by `run.py`. The method, the definitions and the known limits are in"
         " [README.md](README.md). All documents are invented, so real resumes will give worse"
         " results.",
         *_reading(results["reading"], before["reading"]),
-        *_ranking(results["ranking"], done, wanted),
+        *_ranking(results["ranking"], first_ranking, done, wanted),
     ]
     return "\n\n".join(parts) + "\n"
 
@@ -77,7 +77,7 @@ def _cell(value: list[float] | None) -> str:
     return f"{value[0]:.2f} ({value[1]:.2f} to {value[2]:.2f})" if value else "not defined"
 
 
-def _ranking(ranking: dict | None, done: int, wanted: int) -> list[str]:
+def _ranking(ranking: dict | None, first: dict, done: int, wanted: int) -> list[str]:
     title = "## 2. Ranking candidates"
     if ranking is None:
         return [
@@ -101,6 +101,15 @@ def _ranking(ranking: dict | None, done: int, wanted: int) -> list[str]:
         + ", ".join(f"{count} × {label}" for label, count in labels.items())
         + f". Jobs without a relevant resume: {len(empty) or 'none'}"
         + (f" ({', '.join(empty)}), left out of recall and MRR." if empty else "."),
+        "### The combined score, before and after",
+        "**First run** is the fair estimate: the pairs had never been used. It showed that people"
+        " with many years could pass a better match, so now the years count only as far as the"
+        " skills match. That was found with these same pairs, so the numbers under **Now** are too"
+        " optimistic. Only new jobs and resumes, judged by a person, can show how much of the"
+        " improvement is real.",
+        table(["Combined score", "First run", "Now"], _before_and_after(first, ranking)),
+        "### All strategies",
+        "Experience stands for the years alone, whatever the skills are.",
         "![NDCG@5 for each strategy](charts/strategies.svg)",
         "Averages over the jobs, with 95% intervals. Higher is better.",
         table(
@@ -152,6 +161,18 @@ def _ranking(ranking: dict | None, done: int, wanted: int) -> list[str]:
         )
         if agreement["pairs"]
         else "No pair has been judged twice yet.",
+    ]
+
+
+def _before_and_after(first: dict, now: dict) -> list[list[str]]:
+    def row(name: str, value) -> list[str]:
+        return [name, _cell(value(first)), _cell(value(now))]
+
+    return [
+        row("NDCG@5", lambda run: run["measures"]["combined"]["NDCG@5"]),
+        row("NDCG@5, minus shared words", lambda run: run["combined_minus_other"]["tfidf"]),
+        row("Recall@5", lambda run: run["measures"]["combined"]["Recall@5"]),
+        row("MRR", lambda run: run["measures"]["combined"]["MRR"]),
     ]
 
 

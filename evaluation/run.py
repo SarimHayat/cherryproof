@@ -127,8 +127,10 @@ def main() -> None:
     text = json.dumps(results, indent=2, ensure_ascii=False)
     (HERE / "results.json").write_text(text + "\n", "utf-8", newline="\n")
     results = json.loads(text)
-    charts.draw(results, before, HERE / "charts")
-    page = report.write(results, before, done, wanted)
+    # The first ranking is kept too: its mistakes were used to improve the score afterwards.
+    first_ranking = json.loads((HERE / "first_ranking.json").read_text("utf-8"))["ranking"]
+    charts.draw(results, before, first_ranking, HERE / "charts")
+    page = report.write(results, before, first_ranking, done, wanted)
     (HERE / "report.md").write_text(page, "utf-8", newline="\n")
     print(f"Wrote report.md. Labels: {done} of {wanted}.")
 

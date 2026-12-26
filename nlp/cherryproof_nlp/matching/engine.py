@@ -14,6 +14,7 @@ from cherryproof_nlp.matching.experience import (
     ExperienceDetail,
     compare_experience,
     experience_texts,
+    hold_back,
 )
 from cherryproof_nlp.matching.model import MODEL_NAME, MODEL_REVISION, Vector
 from cherryproof_nlp.matching.semantic import SemanticDetail, compare_meaning
@@ -22,7 +23,7 @@ from cherryproof_nlp.matching.texts import job_chunks, resume_chunks
 from cherryproof_nlp.matching.tfidf import TfidfDetail, compare_words
 
 # Raise the number whenever a change can alter scores, so older results are known to be out of date.
-ENGINE_VERSION = f"2/{MODEL_NAME.rsplit('/', 1)[-1]}@{MODEL_REVISION[:7]}"
+ENGINE_VERSION = f"3/{MODEL_NAME.rsplit('/', 1)[-1]}@{MODEL_REVISION[:7]}"
 
 ComponentName = Literal["skills", "semantic", "experience", "tfidf"]
 Confidence = Literal["high", "medium", "low"]
@@ -102,7 +103,8 @@ def match(
     wanted, offered = job_chunks(job), resume_chunks(resume)
     skills_score, skills = compare_skills(job, resume, resume_text)
     semantic_score, semantic = compare_meaning(wanted, offered, vectors)
-    experience_score, experience = compare_experience(job, resume, vectors, today)
+    _, years = compare_experience(job, resume, vectors, today)
+    experience_score, experience = hold_back(years, skills_score)
     tfidf_score, tfidf = compare_words(wanted, offered)
     components = combine(
         {

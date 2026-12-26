@@ -29,7 +29,7 @@ export const COMPONENTS: Record<ComponentName, { label: string; about: string }>
   },
   experience: {
     label: "Relevant experience",
-    about: "Years in relevant jobs, compared with the years the job asks for.",
+    about: "Years in relevant jobs, compared with the years asked for. They count as far as the skills match.",
   },
   tfidf: {
     label: "Shared words",

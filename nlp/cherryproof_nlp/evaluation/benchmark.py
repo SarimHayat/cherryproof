@@ -98,6 +98,8 @@ def score_everything(reading: Reading, model: SentenceModel) -> Scores:
             for component in result.components:
                 # Nothing to measure for this job: every resume gets the same score, a tie.
                 scores[component.name][job_number, number] = component.score or 0.0
+            # In the app the years depend on the skills. Here each strategy stands on its own.
+            scores["experience"][job_number, number] = result.experience.years_score or 0.0
             scores["random"][job_number, number] = 0.0
     return dict(scores)
 

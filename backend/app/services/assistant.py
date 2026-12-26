@@ -39,7 +39,7 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 PARTS = {
     ComponentName.SKILLS: ("Skills", "Which of the job's skills the resume shows."),
     ComponentName.SEMANTIC: ("Meaning", "How close the resume is in meaning, in other words too."),
-    ComponentName.EXPERIENCE: ("Experience", "Years in relevant jobs, against the years asked."),
+    ComponentName.EXPERIENCE: ("Experience", "Years in relevant jobs, as far as the skills match."),
     ComponentName.TFIDF: ("Shared words", "How many distinctive words both texts share."),
 }
 
@@ -672,6 +672,12 @@ def _score_parts(match: MatchDetail) -> list[Record]:
                 )
                 for check in match.experience.checks
             ]
+            if (share := match.experience.skills_score) is not None and share < 1:
+                facts.append(
+                    Fact(
+                        text=f"The years count for {_percent(share)}: that much of the skills match"
+                    )
+                )
         elif part.name == ComponentName.SEMANTIC:
             closest = sorted(match.semantic.pairs, key=lambda pair: -pair.similarity)[:2]
             facts += [

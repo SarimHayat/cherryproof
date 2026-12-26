@@ -57,9 +57,32 @@ def test_explanation_shows_the_evidence_for_each_part(client, ana, job, people):
     assert years["needed_years"] == 3
     assert years["roles"][0]["title"] == "Senior Data Analyst"
     assert (years["roles"][0]["counts"], years["roles"][0]["reason"]) == (1, "skill")
+    parts = {part["name"]: part["score"] for part in detail["components"]}
+    assert detail["experience"]["skills_score"] == parts["skills"]
+    assert parts["experience"] == pytest.approx(
+        detail["experience"]["years_score"] * parts["skills"]
+    )
     assert detail["semantic"]["pairs"][0]["requirement"] == "Data Analyst"
     assert detail["tfidf"]["terms"]
     assert detail["weights"] == DEFAULTS
+
+
+def test_a_score_from_before_the_years_depended_on_skills_can_still_be_read(
+    client, db, ana, job, people
+):
+    item = run(client, ana, job)["items"][0]
+    old = db.scalars(
+        select(MatchComponent).where(MatchComponent.match_result_id == item["id"])
+    ).all()
+    [part] = [part for part in old if part.component == "experience"]
+    part.explanation = {"checks": part.explanation["checks"]}
+    db.commit()
+    detail = explain(client, ana, item)
+    assert detail["experience"]["checks"]
+    assert (detail["experience"]["years_score"], detail["experience"]["skills_score"]) == (
+        None,
+        None,
+    )
 
 
 def test_job_without_years_gives_the_weight_to_the_other_parts(client, ana, people):

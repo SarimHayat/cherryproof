@@ -367,9 +367,33 @@ def test_total_is_the_weighted_sum_of_the_parts():
     )
     result = match(asked, resume, Vectors(), Weights(50, 20, 30, 0), TODAY)
     scores = {item.name: item.score for item in result.components}
-    assert (scores["skills"], scores["experience"]) == (pytest.approx(2 / 3), 0.5)
-    assert result.score == pytest.approx(0.5 * 2 / 3 + 0.2 * scores["semantic"] + 0.3 * 0.5)
+    # Half of the years, which count for as much as the skills match.
+    assert (scores["skills"], scores["experience"]) == (pytest.approx(2 / 3), pytest.approx(1 / 3))
+    assert result.score == pytest.approx(0.5 * 2 / 3 + 0.2 * scores["semantic"] + 0.3 / 3)
     assert (result.confidence, result.confidence_reasons) == ("high", ())
+
+
+def test_years_cannot_make_up_for_missing_skills():
+    asked = job(needs("SQL"), needs("Python"), needs("dbt"), needs("Airflow"), years(4, "SQL"))
+    long_ago = role("Analyst", (2010, 1), (2020, 12), "SQL")
+    lately = role("Analyst", (2022, 1), (2024, 12), "SQL")
+    veteran = ResumeProfile(skills=has("SQL"), jobs=[long_ago])
+    skilled = ResumeProfile(skills=has("SQL", "Python", "dbt", "Airflow"), jobs=[lately])
+    first, second = (
+        match(asked, person, Vectors(), Weights(0, 0, 100, 0), TODAY)
+        for person in (skilled, veteran)
+    )
+    assert (first.score, second.score) == (0.75, 0.25)
+    # Both numbers are kept, so that the recruiter can see where the score comes from.
+    assert (second.experience.years_score, second.experience.skills_score) == (1, 0.25)
+
+
+def test_years_count_in_full_when_the_job_names_no_skills():
+    resume = ResumeProfile(jobs=[role("Data Analyst", (2020, 1), (2021, 12))])
+    similar = [("Data Analyst", "Data Analyst", 1.0)]
+    result = match(job(years(4)), resume, Vectors(similar), Weights(), TODAY)
+    assert {item.name: item.score for item in result.components}["experience"] == 0.5
+    assert (result.experience.years_score, result.experience.skills_score) == (0.5, None)
 
 
 def test_weight_of_a_missing_part_is_shared_by_the_others():

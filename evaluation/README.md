@@ -45,10 +45,11 @@ Every person and company is invented. Resumes are turned into real files before 
 - *Precision@K:* the share of the top K that is relevant. *Recall@K:* the share of the relevant resumes that is in the top K. *MRR:* one divided by the position of the first relevant resume. *NDCG@K:* how close the order is to the best possible order, where a label of 3 is worth more (gain 2^label − 1).
 - K is 3 and 5. **NDCG@5 is the main measure.** The others are reported for completeness.
 - Jobs without a relevant resume are left out of recall and MRR, and the report says how many.
-- Strategies: shared words (TF-IDF), meaning (sentence embeddings), skills, experience, and the combined score with its default weights (40 skills, 35 meaning, 25 experience). A random order is the lower limit.
+- Strategies: shared words (TF-IDF), meaning (sentence embeddings), skills, experience (the years alone), and the combined score with its default weights (40 skills, 35 meaning, 25 experience). A random order is the lower limit.
 - When several resumes have the same score, the average over random orders of those resumes is used, so no strategy gains from luck.
 - Uncertainty: 95% intervals from resampling the 10 jobs 2,000 times.
 - The weights are not tuned on this benchmark. With 10 jobs that would mostly fit chance.
+- One rule was changed after the first run, because the results showed a clear mistake: people with many years passed better matches. Since version 1.1 the years count only as far as the skills match. [first_ranking.json](first_ranking.json) keeps the first run, which is the fair one, and the report shows both. The present result is too optimistic, because the change was found with these labels.
 
 After the 200 pairs, 20 of them are shown again. This measures how consistent the labels are (agreement, and weighted kappa).
 

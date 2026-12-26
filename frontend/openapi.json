@@ -3,7 +3,7 @@
   "info": {
     "title": "Cherryproof API",
     "description": "Scores describe relevance to a job description. They are not hiring recommendations.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -5273,13 +5273,36 @@
             },
             "type": "array",
             "title": "Checks"
+          },
+          "years_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Score"
+          },
+          "skills_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skills Score"
           }
         },
         "type": "object",
         "required": [
           "checks"
         ],
-        "title": "ExperienceDetail"
+        "title": "ExperienceDetail",
+        "description": "The part's score is `years_score` times `skills_score`. Results of older versions have\nneither, because there the years always counted in full."
       },
       "Fact": {
         "properties": {

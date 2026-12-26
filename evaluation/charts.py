@@ -35,11 +35,11 @@ plt.rcParams.update(
 )
 
 
-def draw(results: dict, before: dict, folder: Path) -> None:
+def draw(results: dict, before: dict, first_ranking: dict, folder: Path) -> None:
     folder.mkdir(exist_ok=True)
     _reading(results["reading"], before["reading"], folder / "reading.svg")
     if results["ranking"]:
-        _strategies(results["ranking"], folder / "strategies.svg")
+        _strategies(results["ranking"], first_ranking, folder / "strategies.svg")
         _by_label(results["ranking"], folder / "scores-by-label.svg")
 
 
@@ -110,7 +110,7 @@ def _reading(now: dict, before: dict, file: Path) -> None:
     _save(figure, file)
 
 
-def _strategies(ranking: dict, file: Path) -> None:
+def _strategies(ranking: dict, first: dict, file: Path) -> None:
     values = {name: ranking["measures"][name]["NDCG@5"] for name in NAMES}
     order = sorted(NAMES, key=lambda name: -values[name][0])
     figure, axes = plt.subplots(figsize=(8, 3.4))
@@ -119,6 +119,17 @@ def _strategies(ranking: dict, file: Path) -> None:
         axes.barh(row, mean, height=0.5, color=VIOLET if name == "combined" else QUIET)
         axes.plot([low, high], [row, row], color=INK, linewidth=1.6, solid_capstyle="round")
         axes.text(1.03, row, f"{mean:.2f}", va="center")
+    axes.scatter(
+        [first["measures"]["combined"]["NDCG@5"][0]],
+        [order.index("combined")],
+        s=46,
+        facecolor=SURFACE,
+        edgecolor=INK,
+        linewidth=1.6,
+        zorder=3,
+        label="Combined score, first run",
+    )
+    axes.legend(loc="lower left", bbox_to_anchor=(0, 1), frameon=False, borderaxespad=0.2)
     axes.set_yticks(range(len(order)), [NAMES[name] for name in order])
     axes.invert_yaxis()
     axes.set_xlim(0, 1.1)

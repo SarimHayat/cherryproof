@@ -20,7 +20,7 @@ const job = {
 const components: MatchSummary["components"] = [
   { name: "skills", score: 0.5, weight: 0.4 },
   { name: "semantic", score: 0.6, weight: 0.35 },
-  { name: "experience", score: 1, weight: 0.25 },
+  { name: "experience", score: 0.4, weight: 0.25 },
   { name: "tfidf", score: 0.2, weight: 0 },
 ];
 const priya: MatchSummary = {
@@ -74,6 +74,8 @@ const detail: MatchDetail = {
         ],
       },
     ],
+    years_score: 0.8,
+    skills_score: 0.5,
   },
   tfidf: { terms: [{ term: "dashboards", share: 1 }] },
   degrees: [],
@@ -205,7 +207,7 @@ describe("the ranking", () => {
     expect(asked("SQL or MySQL")).toHaveTextContent("Wrote SQL reports");
     expect(within(asked("Python")).getByRole("img", { name: "Not found" })).toBeVisible();
     expect(within(asked("3+ years of SQL")).getByRole("img", { name: "Partly" })).toBeVisible();
-    expect(person.getByText("Relevant experience").parentElement).toHaveTextContent("100%");
+    expect(person.getByText("Relevant experience").parentElement).toHaveTextContent("40%");
     expect(person.queryByText(/Shared words/)).not.toBeInTheDocument();
     expect(person.getByText(/not a hiring recommendation/)).toBeVisible();
     expect(screen.queryByRole("button", { name: /Match|Update/ })).not.toBeInTheDocument();
@@ -611,7 +613,7 @@ describe("one match", () => {
         .map((cell) => cell.textContent);
     const table = within(await screen.findByRole("table"));
     expect(row("Skills")).toEqual(["50%", "40%", "20.0"]);
-    expect(row("Relevant experience")).toEqual(["100%", "25%", "25.0"]);
+    expect(row("Relevant experience")).toEqual(["40%", "25%", "10.0"]);
     // Shared words count for nothing here, so they are left out.
     expect(screen.queryByText("Shared words")).not.toBeInTheDocument();
     expect(screen.getByText("Some gaps")).toBeVisible();
@@ -682,6 +684,18 @@ describe("one match", () => {
     expect(role("Analyst, Contoso")).toHaveTextContent("2 yearsCounts in full. It shows SQL.");
     expect(role("Reporter")).toHaveTextContent("Counts for half");
     expect(role("Barista, Cafe")).toHaveTextContent("No usable datesDoes not count");
+    expect(experience.getByText(/^The years cover/)).toHaveTextContent(
+      "The years cover 80% of what is asked. The skills score is 50%, so they count for 40%.",
+    );
+  });
+
+  it("does not mention skills where they did not hold the years back", async () => {
+    // A job without skills, or a score from before this rule.
+    const match = { ...detail, experience: { checks: detail.experience.checks } };
+    fakeApi({ ...shown, "GET /matches/m1": () => Response.json(match) });
+    open("/matches/m1");
+    await screen.findByRole("table");
+    expect(screen.queryByText(/^The years cover/)).not.toBeInTheDocument();
   });
 
   it("does not show a zero for a part the job cannot measure", async () => {

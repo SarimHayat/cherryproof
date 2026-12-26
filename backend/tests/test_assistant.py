@@ -193,6 +193,12 @@ def test_explained_points_add_up_to_the_score(ask, scored):
     assert assistant._percent(saved["score"]) in answer["text"]
 
 
+def test_explains_why_the_years_do_not_count_in_full(ask, scored):
+    answer = ask("Explain the score of Grace for Data Analyst")
+    [years] = [record for record in answer["records"] if record["title"] == "Experience"]
+    assert "that much of the skills match" in years["facts"][-1]["text"]
+
+
 def test_explains_scoring_in_general_with_the_current_weights(ask, client, ana):
     answer = ask("How are scores calculated?")
     assert [r["detail"] for r in answer["records"]] == [

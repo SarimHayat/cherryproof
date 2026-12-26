@@ -2,10 +2,13 @@
 
 A year only counts if the job held in that year fits the requirement. Every role is judged on its
 own, and the reason is kept so the recruiter can disagree with it.
+
+Years alone say little: a long career can still miss most of what a job needs. So they count only as
+far as the skills match.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal
 
@@ -50,7 +53,12 @@ class ExperienceCheck:
 
 @dataclass(frozen=True)
 class ExperienceDetail:
+    """The part's score is `years_score` times `skills_score`. Results of older versions have
+    neither, because there the years always counted in full."""
+
     checks: tuple[ExperienceCheck, ...]
+    years_score: float | None = None  # the share of the years asked for, from 0 to 1
+    skills_score: float | None = None  # None when the job names no skills: nothing to hold back
 
 
 def _mentions(role: Job, skill: str) -> bool:
@@ -95,6 +103,7 @@ def experience_texts(job: JobProfile) -> list[str]:
 def compare_experience(
     job: JobProfile, resume: ResumeProfile, vectors: Mapping[str, Vector], today: date
 ) -> tuple[float | None, ExperienceDetail]:
+    """How much of the years asked for is there, whatever the skills are."""
     title = job.title.value if job.title else None
     checks = []
     for item in job.requirements:
@@ -115,4 +124,13 @@ def compare_experience(
         relevant = sum(months.values()) / 12
         checks.append(ExperienceCheck(item.text, item.importance, needed, relevant, tuple(roles)))
     score = blend((c.importance, min(1.0, c.relevant_years / c.needed_years)) for c in checks)
-    return score, ExperienceDetail(tuple(checks))
+    return score, ExperienceDetail(tuple(checks), years_score=score)
+
+
+def hold_back(
+    detail: ExperienceDetail, skills_score: float | None
+) -> tuple[float | None, ExperienceDetail]:
+    """Let the years count only as far as the skills match."""
+    if detail.years_score is None or skills_score is None:
+        return detail.years_score, detail
+    return detail.years_score * skills_score, replace(detail, skills_score=skills_score)
