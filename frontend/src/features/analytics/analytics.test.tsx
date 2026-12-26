@@ -180,19 +180,12 @@ describe("the dashboard", () => {
     "GET /jobs/j1/matches": () => Response.json({ items: [], total: 0, decisions: nobody }),
   };
 
-  it("shows applications once there are some", async () => {
-    fakeApi(start);
-    open("/");
-    expect(await screen.findByRole("heading", { name: "Applicants per job" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "See all analytics" })).toBeVisible();
-  });
-
-  it("does not show an empty chart", async () => {
-    const calls = fakeApi({ ...start, "GET /analytics": () => Response.json(none) });
+  it("leaves the charts about applications to the analytics page", async () => {
+    const calls = fakeApi(start);
     open("/");
     await screen.findByRole("heading", { name: "Add some resumes" });
-    expect(calls.some((call) => call.endpoint === "GET /analytics")).toBe(true);
-    expect(screen.queryByRole("heading", { name: "Applications" })).not.toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Review progress" });
+    expect(calls.map((call) => call.endpoint)).not.toContain("GET /analytics");
   });
 
   it("shows the scores and the review of the job someone picks", async () => {

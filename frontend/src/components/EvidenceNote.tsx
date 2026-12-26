@@ -23,17 +23,23 @@ interface EvidenceNoteProps extends Omit<Checked, "evidence"> {
   shownBelow?: boolean;
 }
 
-/** Shows the document text behind a value. */
+/** Shows the document text behind a value that was unsure. The others only repeat the page. */
 export function EvidenceNote({ evidence, value, shownBelow, ...about }: EvidenceNoteProps) {
   if (!evidence) return null;
   // Repeating a line that is identical to the value above it would add nothing.
   const repeats = shownBelow || evidence.evidence === value;
+  const unsure = isUnsure(evidence);
   return (
     <>
       <CheckLabel evidence={evidence} {...about} />
-      {evidence.evidence && !repeats && <Quote>{evidence.evidence}</Quote>}
+      {unsure && evidence.evidence && !repeats && <Quote>{evidence.evidence}</Quote>}
     </>
   );
+}
+
+/** Whether someone still has to check it. */
+export function isUnsure({ source, confidence }: Evidence): boolean {
+  return source !== "edited" && confidence === "low";
 }
 
 /** Words from the resume itself. */
@@ -56,7 +62,7 @@ export function CheckLabel({ evidence, ...about }: Checked) {
   if (evidence.source === "edited") {
     return <span className="text-muted text-sm">Edited by you</span>;
   }
-  if (evidence.confidence !== "low") {
+  if (!isUnsure(evidence)) {
     // Takes the place of the button that was pressed, so the keyboard goes on from here.
     return right ? (
       <span ref={focus} tabIndex={-1} className="text-found text-sm outline-none">

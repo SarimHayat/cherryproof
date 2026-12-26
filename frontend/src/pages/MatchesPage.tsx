@@ -185,6 +185,8 @@ function Matches({ job }: { job: Job }) {
                     // Another list, search or page starts at the top.
                     key={`${filters.decision} ${filters.applicantsOnly} ${page} ${filters.text}`}
                     items={data.items}
+                    // Said about everyone, it would tell nothing.
+                    showApplied={!filters.applicantsOnly && data.applicants < data.candidates}
                     shown={shown}
                     selection={selection}
                     address={(person) => changed({ person })}
@@ -390,13 +392,14 @@ function RunPanel({ job, list, first, onDone }: RunPanelProps) {
 
 interface RankingProps {
   items: MatchSummary[];
+  showApplied: boolean;
   shown?: string;
   selection: ReturnType<typeof useSelection>;
   address: (person: string) => URLSearchParams;
   onOpen: (person: string) => void;
 }
 
-function Ranking({ items, shown, selection, address, onOpen }: RankingProps) {
+function Ranking({ items, showApplied, shown, selection, address, onOpen }: RankingProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Where the list scrolls by itself, it follows the person: also after "back" or a click above.
@@ -434,6 +437,7 @@ function Ranking({ items, shown, selection, address, onOpen }: RankingProps) {
             <Row
               key={match.id}
               match={match}
+              showApplied={showApplied}
               open={match.id === shown}
               selected={selection.has(match.candidate_id)}
               onSelect={() => selection.toggle(match.candidate_id)}
@@ -449,6 +453,7 @@ function Ranking({ items, shown, selection, address, onOpen }: RankingProps) {
 
 interface RowProps {
   match: MatchSummary;
+  showApplied: boolean;
   open: boolean;
   selected: boolean;
   onSelect: () => void;
@@ -456,7 +461,7 @@ interface RowProps {
   onOpen: () => void;
 }
 
-function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
+function Row({ match, showApplied, open, selected, onSelect, to, onOpen }: RowProps) {
   function click(event: MouseEvent) {
     // The whole row opens the person. The link and the checkbox already do their own work.
     if (!(event.target as Element).closest("a, label")) onOpen();
@@ -486,7 +491,7 @@ function Row({ match, open, selected, onSelect, to, onOpen }: RowProps) {
             </Link>
             <p className="text-muted text-sm wrap-anywhere compact:leading-5">
               {match.latest_title ?? "No job title found"}
-              {match.applied && ", applied"}
+              {showApplied && match.applied && ", applied"}
             </p>
             {match.is_outdated && <p className="text-warning text-sm">Out of date</p>}
           </div>

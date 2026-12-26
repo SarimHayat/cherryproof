@@ -1,9 +1,7 @@
-import { BriefcaseBusiness, Inbox, Sparkles, Users } from "lucide-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ButtonLink";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { SelectField } from "@/components/SelectField";
-import { StatTile, StatTiles } from "@/components/StatTile";
 import { type Overview, useMatchingOverview, useOverview } from "@/features/analytics/api";
 import {
   ApplicantsPerJob,
@@ -48,22 +46,6 @@ function Report({ data }: { data: Overview }) {
   }
   return (
     <>
-      <StatTiles>
-        <StatTile icon={Users} value={data.candidates} label="Candidates" to="/candidates" />
-        <StatTile
-          icon={BriefcaseBusiness}
-          value={jobs}
-          label="Jobs"
-          note={`${data.jobs.open} open, ${data.jobs.draft} draft, ${data.jobs.closed} closed`}
-          to="/jobs"
-        />
-        <StatTile icon={Inbox} value={data.applications} label="Applications" />
-        <StatTile
-          icon={Sparkles}
-          value={data.skills[0]?.name ?? "None yet"}
-          label="Most common skill"
-        />
-      </StatTiles>
       <section aria-labelledby="people" className="space-y-4 pt-3 compact:space-y-3">
         <h2 id="people" className="text-lg font-semibold tracking-tight">
           Candidates and applications

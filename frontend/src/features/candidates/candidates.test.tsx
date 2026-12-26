@@ -89,6 +89,25 @@ describe("the profile", () => {
     expect(screen.getAllByText("Check this")).toHaveLength(2);
   });
 
+  it("leaves out resume lines that only repeat what was read", async () => {
+    const line = "Leeds | priya@example.com";
+    const sure = { ...origin, evidence: line, confidence: "high" };
+    fakeApi({
+      ...shown,
+      "GET /candidates/c1": () =>
+        Response.json({
+          ...candidate,
+          total_months: 103,
+          location: "Leeds",
+          field_evidence: { email: sure, location: sure },
+        }),
+    });
+    open("/candidates/c1");
+    expect(await screen.findByText("Leeds")).toBeVisible();
+    expect(screen.queryByText(line)).not.toBeInTheDocument();
+    expect(screen.getByText(/, 8 years 7 months of experience$/)).toBeVisible();
+  });
+
   it("takes a mark away when the detail is right", async () => {
     const calls = fakeApi({
       ...shown,

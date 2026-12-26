@@ -94,7 +94,7 @@ function ResumeRow({ resume }: { resume: Resume }) {
       <Status resume={resume} />
       <div className="min-w-0 flex-1 basis-56">
         <p className="font-medium wrap-anywhere">{resume.original_filename}</p>
-        <p className={failed ? "text-danger" : "text-muted"}>
+        <p className={failed ? "text-danger" : isReady(resume) ? "sr-only" : "text-muted"}>
           {failed ? resume.error_message : describe(resume)}
         </p>
         {retry.isError && <p className="text-danger">{retry.error.message}</p>}
@@ -150,6 +150,11 @@ function Status({ resume }: { resume: Resume }) {
     return <CircleCheck aria-hidden className="text-found size-5" />;
   }
   return <CircleAlert aria-hidden className="text-danger size-5" />;
+}
+
+/** The green tick already shows it, so the word is only there for a screen reader. */
+function isReady(resume: Resume): boolean {
+  return resume.status === "processed" && !resume.used_ocr;
 }
 
 function describe(resume: Resume): string {

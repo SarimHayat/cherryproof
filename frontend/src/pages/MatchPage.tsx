@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ApiError } from "@/api/client";
 import { Avatar } from "@/components/Avatar";
+import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Gauge } from "@/components/Gauge";
 import { LoadFailed, Loading } from "@/components/Loading";
@@ -96,15 +97,20 @@ function MatchView({ match }: { match: MatchDetail }) {
       <div className="grid items-start gap-4 lg:grid-cols-2 compact:gap-3">
         <div className="min-w-0 space-y-4 compact:space-y-3">
           <Skills match={match} />
-          <Experience match={match} />
+          {counts(match, "tfidf") && <SharedWords match={match} />}
         </div>
         <div className="min-w-0 space-y-4 compact:space-y-3">
           <Meaning match={match} />
-          <SharedWords match={match} />
+          <Experience match={match} />
         </div>
       </div>
     </>
   );
+}
+
+/** Shared words only serve to compare methods. They are left out while they count for nothing. */
+function counts(match: MatchDetail, name: ComponentName): boolean {
+  return name !== "tfidf" || partOf(match, name).weight > 0;
 }
 
 function Total({ match }: { match: MatchDetail }) {
@@ -144,7 +150,7 @@ function Total({ match }: { match: MatchDetail }) {
             </tr>
           </thead>
           <tbody>
-            {COMPONENT_NAMES.map((name) => (
+            {COMPONENT_NAMES.filter((name) => counts(match, name)).map((name) => (
               <PartRow key={name} match={match} name={name} />
             ))}
           </tbody>
@@ -179,21 +185,16 @@ function PartRow({ match, name }: { match: MatchDetail; name: ComponentName }) {
 }
 
 interface PartProps {
-  match: MatchDetail;
   name: ComponentName;
   empty: string | false;
   children: ReactNode;
 }
 
-function Part({ match, name, empty, children }: PartProps) {
-  const { score, weight } = partOf(match, name);
+function Part({ name, empty, children }: PartProps) {
   return (
     <div className="sheet min-w-0 p-5 sm:p-7 compact:px-4.5 compact:py-4">
       <Section title={COMPONENTS[name].label}>
-        <p className="text-muted mb-5">
-          {COMPONENTS[name].about}
-          {score !== null && weight === 0 && " It does not count towards this score."}
-        </p>
+        <p className="text-muted mb-5">{COMPONENTS[name].about}</p>
         {empty ? <p>{empty}</p> : children}
       </Section>
     </div>
@@ -215,11 +216,7 @@ function Skills({ match }: { match: MatchDetail }) {
     { importance: "preferred", title: "Preferred" },
   ];
   return (
-    <Part
-      match={match}
-      name="skills"
-      empty={checks.length === 0 && "This job does not list any skills."}
-    >
+    <Part name="skills" empty={checks.length === 0 && "This job does not list any skills."}>
       <div className="space-y-6 compact:space-y-3">
         {groups.map(({ importance, title }) => {
           const items = checks.filter((check) => check.importance === importance);
@@ -275,11 +272,7 @@ function reasonFor({ reason, match }: Role): string {
 function Experience({ match }: { match: MatchDetail }) {
   const { checks } = match.experience;
   return (
-    <Part
-      match={match}
-      name="experience"
-      empty={checks.length === 0 && "This job does not ask for a number of years."}
-    >
+    <Part name="experience" empty={checks.length === 0 && "This job does not ask for a number of years."}>
       <ul className="space-y-8">
         {checks.map((check, index) => (
           <li key={index}>
@@ -314,19 +307,20 @@ function Experience({ match }: { match: MatchDetail }) {
   );
 }
 
+const FIRST_PAIRS = 4;
+
 function Meaning({ match }: { match: MatchDetail }) {
   const { pairs } = match.semantic;
+  const [all, setAll] = useState(false);
+  // One line more is shorter than a button that hides it.
+  const long = pairs.length > FIRST_PAIRS + 1;
   return (
-    <Part
-      match={match}
-      name="semantic"
-      empty={pairs.length === 0 && "This job has no requirements."}
-    >
+    <Part name="semantic" empty={pairs.length === 0 && "This job has no requirements."}>
       <p className="text-muted mb-5 text-sm">
         Even very similar sentences rarely reach 80%, and unrelated ones often get 10 to 30%.
       </p>
       <ul className="space-y-4 compact:space-y-3">
-        {pairs.map((pair, index) => (
+        {(long && !all ? pairs.slice(0, FIRST_PAIRS) : pairs).map((pair, index) => (
           <li key={index}>
             <div className="flex justify-between gap-4">
               <span className="font-medium wrap-anywhere">{pair.requirement}</span>
@@ -336,6 +330,16 @@ function Meaning({ match }: { match: MatchDetail }) {
           </li>
         ))}
       </ul>
+      {long && (
+        <Button
+          variant="outline"
+          className="mt-5"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+        >
+          {all ? "Show fewer" : `Show all ${pairs.length}`}
+        </Button>
+      )}
     </Part>
   );
 }
@@ -343,11 +347,7 @@ function Meaning({ match }: { match: MatchDetail }) {
 function SharedWords({ match }: { match: MatchDetail }) {
   const { terms } = match.tfidf;
   return (
-    <Part
-      match={match}
-      name="tfidf"
-      empty={terms.length === 0 && "No distinctive words in common."}
-    >
+    <Part name="tfidf" empty={terms.length === 0 && "No distinctive words in common."}>
       <ul className="flex flex-wrap gap-2">
         {terms.map(({ term }) => (
           <li key={term} className="bg-panel rounded-lg px-3 py-1">

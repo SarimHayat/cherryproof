@@ -1,5 +1,5 @@
 import { ChevronDown, LogOut, Menu, Moon, Search, Settings, Sun, X } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useSession } from "@/features/auth/session";
 import { chooseTheme, useIsDark } from "@/theme";
@@ -7,6 +7,7 @@ import { Alert } from "./Alert";
 import { Announcer } from "./Announcer";
 import { Avatar } from "./Avatar";
 import { Button } from "./Button";
+import { Dropdown } from "./Dropdown";
 import { Logo } from "./Logo";
 
 const pages = [
@@ -145,6 +146,7 @@ function Account({ onFailure }: { onFailure: (message?: string) => void }) {
       open={open}
       onChange={setOpen}
       label="Your account"
+      look="rimmed bg-panel hover:bg-raised flex h-11 items-center gap-1.5 rounded-full p-0.5 transition-colors"
       button={
         <>
           <Avatar name={name} />
@@ -180,57 +182,5 @@ function Account({ onFailure }: { onFailure: (message?: string) => void }) {
         </button>
       </div>
     </Dropdown>
-  );
-}
-
-interface DropdownProps {
-  open: boolean;
-  onChange: (open: boolean) => void;
-  label: string;
-  button: ReactNode;
-  children: ReactNode;
-}
-
-/** Opens under its button. Escape, a click elsewhere, or leaving it with Tab closes it. */
-function Dropdown({ open, onChange, label, button, children }: DropdownProps) {
-  const box = useRef<HTMLDivElement>(null);
-  const opener = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const elsewhere = (event: Event) => {
-      if (!box.current?.contains(event.target as Node)) onChange(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      onChange(false);
-      opener.current?.focus();
-    };
-    document.addEventListener("pointerdown", elsewhere);
-    document.addEventListener("focusin", elsewhere);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", elsewhere);
-      document.removeEventListener("focusin", elsewhere);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open, onChange]);
-  return (
-    <div ref={box} className="relative">
-      <button
-        ref={opener}
-        type="button"
-        aria-label={label}
-        aria-expanded={open}
-        onClick={() => onChange(!open)}
-        className="rimmed bg-panel hover:bg-raised flex h-11 items-center gap-1.5 rounded-full p-0.5 transition-colors"
-      >
-        {button}
-      </button>
-      {open && (
-        <div className="settle overlay shadow-lifted absolute top-full right-0 z-30 mt-2 w-68 space-y-3 rounded-2xl p-3">
-          {children}
-        </div>
-      )}
-    </div>
   );
 }

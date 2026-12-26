@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { emptyList, failure, fakeApi, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
@@ -136,11 +136,12 @@ describe("adding a job", () => {
 });
 
 describe("reviewing a job", () => {
-  it("groups requirements and shows their evidence", async () => {
+  it("groups requirements, and shows the evidence of the ones to check", async () => {
     fakeApi(shown);
     open("/jobs/j1");
     await screen.findByRole("heading", { name: "Data Analyst" });
-    expect(section("Required skills").getByText("Strong SQL skills")).toBeVisible();
+    expect(section("Required skills").getByText("SQL")).toBeVisible();
+    expect(section("Required skills").queryByText("Strong SQL skills")).not.toBeInTheDocument();
     expect(section("Preferred skills").getByText("Tableau or Looker")).toBeVisible();
     expect(section("Preferred skills").getByText("Check this")).toBeVisible();
     expect(section("Experience").getByText("At least 3 years with SQL")).toBeVisible();
@@ -155,8 +156,33 @@ describe("reviewing a job", () => {
     });
     const { user } = open("/jobs/j1");
     await user.click(await screen.findByRole("button", { name: "Open for matching" }));
-    expect(await screen.findByRole("button", { name: "Close job" })).toBeVisible();
+    const more = screen.getByRole("button", { name: "More actions" });
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Open for matching" })).not.toBeInTheDocument(),
+    );
+    await user.click(more);
+    expect(screen.getByRole("button", { name: "Close job" })).toBeVisible();
     expect(calls.find((c) => c.endpoint === "PATCH /jobs/j1")?.body).toEqual({ status: "open" });
+  });
+
+  it("closes the job from the menu, and keeps the place of the keyboard", async () => {
+    let status = "open";
+    const calls = fakeApi({
+      ...shown,
+      "GET /jobs/j1": () => Response.json({ ...job, status }),
+      "PATCH /jobs/j1": () => {
+        status = "closed";
+        return Response.json({ ...job, status });
+      },
+      "GET /jobs": emptyList,
+    });
+    const { user } = open("/jobs/j1");
+    const more = await screen.findByRole("button", { name: "More actions" });
+    await user.click(more);
+    await user.click(screen.getByRole("button", { name: "Close job" }));
+    expect(more).toHaveFocus();
+    expect(await screen.findByRole("button", { name: "Reopen job" })).toBeVisible();
+    expect(calls.find((c) => c.endpoint === "PATCH /jobs/j1")?.body).toEqual({ status: "closed" });
   });
 
   it("reports lines about personal characteristics", async () => {
@@ -191,7 +217,8 @@ describe("reviewing a job", () => {
       "GET /jobs": emptyList,
     });
     const { user } = open("/jobs/j1");
-    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await user.click(await screen.findByRole("button", { name: "More actions" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("dialog", { name: "Delete Data Analyst?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete job" }));
     expect(await screen.findByText(/No jobs yet/)).toBeVisible();
@@ -210,7 +237,8 @@ describe("reviewing a job", () => {
       "GET /jobs": emptyList,
     });
     const { user } = open("/jobs/j1");
-    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await user.click(await screen.findByRole("button", { name: "More actions" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Delete Data Analyst?" }));
     expect(await dialog.findByText(/interview dates and notes of 2 people/)).toBeVisible();
     await user.click(dialog.getByRole("button", { name: "Close it instead" }));

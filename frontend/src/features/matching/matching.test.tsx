@@ -211,6 +211,19 @@ describe("the ranking", () => {
     expect(screen.queryByRole("button", { name: /Match|Update/ })).not.toBeInTheDocument();
   });
 
+  it("says who applied only while others did not", async () => {
+    const applied = { ...priya, applied: true };
+    const some = { items: [applied], candidates: 2, applicants: 1 };
+    fakeApi({ ...shown, "GET /jobs/j1/matches": list(some) });
+    open("/jobs/j1/matches");
+    expect(await screen.findByText("Senior Data Analyst, applied")).toBeVisible();
+    cleanup();
+    fakeApi({ ...shown, "GET /jobs/j1/matches": list({ ...some, candidates: 1 }) });
+    open("/jobs/j1/matches");
+    expect(await screen.findByRole("link", { name: "Priya Nair" })).toBeVisible();
+    expect(screen.queryByText(/, applied/)).not.toBeInTheDocument();
+  });
+
   it("scores candidates and then shows the result", async () => {
     let scored = false;
     const calls = fakeApi({
@@ -527,7 +540,7 @@ describe("the ranking", () => {
   it("can be opened from the job", async () => {
     fakeApi(shown);
     const { user } = open("/jobs/j1");
-    await user.click(await screen.findByRole("link", { name: "Open the ranking" }));
+    await user.click(await screen.findByRole("link", { name: "Ranking" }));
     expect(await screen.findByRole("heading", { name: "Ranking for Data Analyst" })).toBeVisible();
   });
 });
@@ -544,9 +557,43 @@ describe("one match", () => {
     const table = within(await screen.findByRole("table"));
     expect(row("Skills")).toEqual(["50%", "40%", "20.0"]);
     expect(row("Relevant experience")).toEqual(["100%", "25%", "25.0"]);
-    expect(row("Shared words")).toEqual(["20%", "0%", "0.0"]);
+    // Shared words count for nothing here, so they are left out.
+    expect(screen.queryByText("Shared words")).not.toBeInTheDocument();
     expect(screen.getByText("Some gaps")).toBeVisible();
     expect(screen.getByText(/gives only years/)).toBeVisible();
+  });
+
+  it("shows shared words once they count towards the score", async () => {
+    const parts = components.map((part) =>
+      part.name === "tfidf" ? { ...part, weight: 0.1 } : part,
+    );
+    fakeApi({
+      ...shown,
+      "GET /matches/m1": () => Response.json({ ...detail, components: parts }),
+    });
+    open("/matches/m1");
+    expect(await screen.findByRole("rowheader", { name: "Shared words" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Shared words" })).toBeVisible();
+  });
+
+  it("folds a long list of meanings", async () => {
+    const pairs = ["A", "B", "C", "D", "E", "F"].map((letter) => ({
+      requirement: `Asks for ${letter}`,
+      resume: "Reports",
+      similarity: 0.4,
+    }));
+    fakeApi({
+      ...shown,
+      "GET /matches/m1": () => Response.json({ ...detail, semantic: { pairs } }),
+    });
+    const { user } = open("/matches/m1");
+    const button = await screen.findByRole("button", { name: "Show all 6" });
+    expect(screen.getByText("Asks for D")).toBeVisible();
+    expect(screen.queryByText("Asks for E")).not.toBeInTheDocument();
+    await user.click(button);
+    expect(screen.getByText("Asks for F")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(screen.queryByText("Asks for F")).not.toBeInTheDocument();
   });
 
   it("can be decided about here too", async () => {

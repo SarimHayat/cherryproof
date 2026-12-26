@@ -1,4 +1,3 @@
-import { BriefcaseBusiness, CalendarDays, GraduationCap, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@/api/client";
@@ -7,11 +6,10 @@ import { Button } from "@/components/Button";
 import { CheckingContext } from "@/components/checking";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { CheckLabel, EvidenceNote, Quote } from "@/components/EvidenceNote";
+import { CheckLabel, EvidenceNote, isUnsure, Quote } from "@/components/EvidenceNote";
 import { Lines } from "@/components/Lines";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Section } from "@/components/Section";
-import { StatTile, StatTiles } from "@/components/StatTile";
 import { CandidateJobs } from "@/features/applications/CandidateJobs";
 import { useCandidateJobs } from "@/features/applications/api";
 import {
@@ -62,10 +60,10 @@ function Profile({ candidate }: { candidate: Candidate }) {
   const name = candidate.full_name ?? "Name not found";
   const contactLine = sharedLine(candidate);
   const scanned = candidate.resumes.some((resume) => resume.used_ocr);
+  const about = candidate.total_is_approximate ? "about " : "";
   const worked =
-    candidate.total_months === 0
-      ? "Unknown"
-      : `${candidate.total_is_approximate ? "About " : ""}${formatMonths(candidate.total_months)}`;
+    candidate.total_months > 0 &&
+    `${about}${formatMonths(candidate.total_months)} of experience`;
   return (
     <CheckingContext
       value={{ source: "resume", editTo: `/candidates/${candidate.id}/edit`, confirm }}
@@ -88,7 +86,9 @@ function Profile({ candidate }: { candidate: Candidate }) {
               what={name}
             />
             <p className="text-muted mt-1 wrap-anywhere">
-              {candidate.work_experience[0]?.title ?? "No job title found"}
+              {[candidate.work_experience[0]?.title ?? "No job title found", worked]
+                .filter(Boolean)
+                .join(", ")}
             </p>
           </div>
         </div>
@@ -119,24 +119,6 @@ function Profile({ candidate }: { candidate: Candidate }) {
           ))}
         </p>
       )}
-      <StatTiles>
-        <StatTile icon={CalendarDays} value={worked} label="Experience in total" />
-        <StatTile
-          icon={BriefcaseBusiness}
-          value={candidate.work_experience.length}
-          label={candidate.work_experience.length === 1 ? "Job in the resume" : "Jobs in the resume"}
-        />
-        <StatTile
-          icon={GraduationCap}
-          value={candidate.education.length}
-          label={candidate.education.length === 1 ? "Education entry" : "Education entries"}
-        />
-        <StatTile
-          icon={Sparkles}
-          value={candidate.skills.length}
-          label={candidate.skills.length === 1 ? "Skill found" : "Skills found"}
-        />
-      </StatTiles>
       <div className="grid items-start gap-4 lg:grid-cols-[5fr_3fr] compact:gap-3">
         <div className="min-w-0 space-y-4 compact:space-y-3">
           <CandidateJobs id={candidate.id} />
@@ -258,9 +240,11 @@ function byLine(skills: Candidate["skills"]) {
   return [...lines];
 }
 
-/** Resumes often have all contact details on one line. */
+/** Resumes often have all contact details on one line. It is shown when one of them is unsure. */
 function sharedLine({ field_evidence }: Candidate): string | null {
-  const lines = CONTACT.flatMap(([field]) => field_evidence[field]?.evidence ?? []);
+  const found = CONTACT.flatMap(([field]) => field_evidence[field] ?? []);
+  if (!found.some(isUnsure)) return null;
+  const lines = found.flatMap((item) => item.evidence ?? []);
   return lines.length > 1 && new Set(lines).size === 1 ? lines[0]! : null;
 }
 

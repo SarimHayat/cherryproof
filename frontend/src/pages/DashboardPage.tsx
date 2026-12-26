@@ -1,24 +1,21 @@
-import { BriefcaseBusiness, ChevronRight, ListChecks, Star, Users } from "lucide-react";
+import { BriefcaseBusiness, ListChecks, Star, Users } from "lucide-react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { ButtonLink } from "@/components/ButtonLink";
-import { Gauge } from "@/components/Gauge";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { RoundLink } from "@/components/RoundLink";
 import { StatTile, StatTiles } from "@/components/StatTile";
-import { HALF, useMatchingOverview, useOverview } from "@/features/analytics/api";
+import { HALF, useMatchingOverview } from "@/features/analytics/api";
 import { useSession } from "@/features/auth/session";
 import { useCandidates } from "@/features/candidates/api";
 import { useAgenda } from "@/features/hiring/api";
 import { Today } from "@/features/hiring/Today";
 import { type JobSummary, useJobs } from "@/features/jobs/api";
 import { type MatchList, type MatchSummary, useMatches } from "@/features/matching/api";
-import { DECISIONS, nameOf, percent } from "@/features/matching/format";
+import { nameOf, percent } from "@/features/matching/format";
 
-const charts = () => import("@/features/analytics/DashboardCharts");
-const ScoreColumns = lazy(() => charts().then((all) => ({ default: all.ScoreColumns })));
-const Applications = lazy(() => charts().then((all) => ({ default: all.Applications })));
+const ScoreColumns = lazy(() => import("@/features/analytics/ScoreColumns"));
 
 function greeting(hour = new Date().getHours()): string {
   if (hour >= 5 && hour < 12) return "Good morning";
@@ -67,16 +64,14 @@ export function DashboardPage() {
               />
               {jobs.isPending && <Loading what="jobs" rows={5} />}
               {job && <Scores job={job} open={open} onPick={setPicked} />}
-              {job && <NextPeople job={job} />}
             </div>
             {job && (
               <div className="grid min-w-0 gap-4 md:max-xl:grid-cols-2 xl:grid-rows-[auto_1fr] compact:gap-3">
                 <Progress job={job} />
-                <BestFit job={job} />
+                <NextPeople job={job} />
               </div>
             )}
           </div>
-          <RecentApplications />
         </>
       ) : (
         <Loading what="your day" rows={5} />
@@ -254,7 +249,7 @@ function Progress({ job }: { job: JobSummary }) {
   const { data } = matches;
   const address = `/jobs/${job.id}/matches`;
   return (
-    <section aria-labelledby="progress" className="sheet flex min-h-60 flex-col p-5 sm:p-6 compact:px-4.5 compact:py-4">
+    <section aria-labelledby="progress" className="sheet flex min-h-60 flex-col p-5 md:max-xl:only:col-span-2 sm:p-6 compact:px-4.5 compact:py-4">
       <h2 id="progress" className="text-lg font-semibold">
         Review progress
       </h2>
@@ -311,58 +306,6 @@ function ProgressOf({ list, address }: { list: MatchList; address: string }) {
   );
 }
 
-/** The person with the highest score. A score only says how much a resume and a job overlap. */
-function BestFit({ job }: { job: JobSummary }) {
-  const best = useMatches(job.id, 0, EVERYONE).data?.items[0];
-  if (!best) return null;
-  return (
-    <section aria-labelledby="best" className="sheet flex flex-col p-5 sm:p-6 compact:px-4.5 compact:py-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="best" className="text-lg font-semibold">
-            Highest score
-          </h2>
-          <p className="text-muted text-sm wrap-anywhere">For {job.title}</p>
-        </div>
-        <RoundLink to={`/matches/${best.id}`} label={`Explain the score of ${nameOf(best)}`} />
-      </div>
-      <div className="my-auto pt-5">
-        <Gauge share={best.score}>
-          <p className="text-3xl font-medium tracking-tight">{percent(best.score)}</p>
-          <p className="text-muted text-sm">fit</p>
-        </Gauge>
-        <p className="mt-5 text-center">
-          <Link
-            to={`/candidates/${best.candidate_id}`}
-            className="hover:text-link font-semibold wrap-anywhere"
-          >
-            {nameOf(best)}
-          </Link>
-          <span className="text-muted block text-sm wrap-anywhere">
-            {best.latest_title ?? "No job title found"}
-          </span>
-        </p>
-      </div>
-      <dl className="grid grid-cols-2 gap-3 pt-5 text-center">
-        <div>
-          <dt className="text-muted text-sm">Required skills</dt>
-          <dd className="mt-0.5 font-semibold tabular-nums">
-            {best.required_skills > 0
-              ? `${best.required_skills_found} of ${best.required_skills}`
-              : "None asked for"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted text-sm">Your decision</dt>
-          <dd className="mt-0.5 font-semibold">
-            {best.decision ? DECISIONS[best.decision] : "Not yet"}
-          </dd>
-        </div>
-      </dl>
-    </section>
-  );
-}
-
 const SHOWN_PEOPLE = 3;
 
 /** The best scores among the people nobody has decided about. */
@@ -370,11 +313,11 @@ function NextPeople({ job }: { job: JobSummary }) {
   const people = useMatches(job.id, 0, TO_REVIEW).data?.items.slice(0, SHOWN_PEOPLE) ?? [];
   if (people.length === 0) return null;
   return (
-    <section aria-labelledby="next" className="px-1 pt-2">
-      <h2 id="next" className="mb-1 px-3 text-lg font-semibold">
+    <section aria-labelledby="next" className="sheet p-5 pb-2.5 sm:p-6 sm:pb-3.5 compact:px-4.5 compact:pt-4 compact:pb-2">
+      <h2 id="next" className="mb-1 text-lg font-semibold">
         Next to review
       </h2>
-      <ul>
+      <ul className="-mx-3">
         {people.map((person) => (
           <PersonRow key={person.id} person={person} jobId={job.id} />
         ))}
@@ -385,44 +328,20 @@ function NextPeople({ job }: { job: JobSummary }) {
 
 function PersonRow({ person, jobId }: { person: MatchSummary; jobId: string }) {
   return (
-    <li className="hover:bg-panel relative grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 rounded-2xl px-3 py-2.5 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_8.5rem_3.5rem_auto]">
+    <li className="hover:bg-panel relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 rounded-2xl px-3 py-2.5 transition-colors">
       <Avatar name={person.candidate_name} />
-      <div className="min-w-0 sm:contents">
+      <div className="min-w-0">
         <Link
           to={`/jobs/${jobId}/matches?list=none&person=${person.id}`}
           className="font-medium wrap-anywhere after:absolute after:inset-0 after:rounded-2xl"
         >
           {nameOf(person)}
         </Link>
-        <p className="text-muted wrap-anywhere max-sm:text-sm">
+        <p className="text-muted text-sm wrap-anywhere">
           {person.latest_title ?? "No job title found"}
         </p>
       </div>
-      <p className="text-muted text-sm max-sm:hidden">
-        {person.required_skills > 0 &&
-          `${person.required_skills_found} of ${person.required_skills} skills`}
-      </p>
       <p className="text-right font-semibold tabular-nums">{percent(person.score)}</p>
-      <ChevronRight aria-hidden className="text-muted size-4.5" />
     </li>
-  );
-}
-
-/** Shown only when there is something to count. The cards above say how to get started. */
-function RecentApplications() {
-  const overview = useOverview();
-  if (!overview.data?.applications) return null;
-  return (
-    <section aria-labelledby="applications" className="space-y-4 pt-4 compact:space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 id="applications" className="text-lg font-semibold tracking-tight">
-          Applications
-        </h2>
-        <RoundLink to="/analytics" label="See all analytics" />
-      </div>
-      <Suspense fallback={<Loading what="charts" />}>
-        <Applications data={overview.data} />
-      </Suspense>
-    </section>
   );
 }

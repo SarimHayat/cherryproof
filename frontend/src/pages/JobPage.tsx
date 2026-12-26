@@ -1,4 +1,4 @@
-import { CalendarDays, ListChecks, Star, Users } from "lucide-react";
+import { Archive, Ellipsis, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Alert } from "@/components/Alert";
@@ -6,14 +6,13 @@ import { Button } from "@/components/Button";
 import { CheckingContext } from "@/components/checking";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Dropdown } from "@/components/Dropdown";
 import { EvidenceNote } from "@/components/EvidenceNote";
 import { Lines } from "@/components/Lines";
 import { Section } from "@/components/Section";
-import { StatTile, StatTiles } from "@/components/StatTile";
 import { useBoard } from "@/features/hiring/api";
 import {
   type Job,
-  type JobStatus,
   type Requirement,
   useAnalyzeJob,
   useConfirmRequirement,
@@ -28,22 +27,14 @@ export function JobPage() {
   return <JobLoader>{(job) => <JobView job={job} />}</JobLoader>;
 }
 
-const NEXT_STATUS: Record<JobStatus, { status: JobStatus; label: string }> = {
-  draft: { status: "open", label: "Open for matching" },
-  open: { status: "closed", label: "Close job" },
-  closed: { status: "open", label: "Reopen job" },
-};
-
 function JobView({ job }: { job: Job }) {
   const saved = Boolean(useLocation().state?.saved);
   const edit = useEditJob(job.id);
   const confirm = useConfirmRequirement(job.id);
-  const next = NEXT_STATUS[job.status];
   const of = (kind: Requirement["kind"], importance?: Requirement["importance"]) =>
     job.requirements.filter(
       (item) => item.kind === kind && (!importance || item.importance === importance),
     );
-  const years = Math.max(0, ...of("experience").map((item) => item.minimum_years ?? 0));
   return (
     <CheckingContext
       value={{ source: "job description", editTo: `/jobs/${job.id}/requirements`, confirm }}
@@ -73,19 +64,20 @@ function JobView({ job }: { job: Job }) {
             )}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          {job.status !== "draft" && <ButtonLink to="matches">Open the ranking</ButtonLink>}
-          <Button
-            variant={job.status === "draft" ? "primary" : "outline"}
-            busy={edit.isPending}
-            onClick={() => edit.mutate({ status: next.status })}
-          >
-            {next.label}
-          </Button>
+        <div className="flex flex-wrap gap-3 max-sm:w-full">
+          {job.status !== "open" && (
+            <Button
+              variant={job.status === "draft" ? "primary" : "outline"}
+              busy={edit.isPending}
+              onClick={() => edit.mutate({ status: "open" })}
+            >
+              {job.status === "draft" ? "Open for matching" : "Reopen job"}
+            </Button>
+          )}
           <ButtonLink to="edit" variant="outline">
             Edit description
           </ButtonLink>
-          <DeleteJob job={job} />
+          <MoreActions job={job} onClose={() => edit.mutate({ status: "closed" })} />
         </div>
       </div>
       {edit.isError && <Alert>{edit.error.message}</Alert>}
@@ -111,20 +103,6 @@ function JobView({ job }: { job: Job }) {
           </ul>
         </div>
       )}
-      <StatTiles>
-        <StatTile
-          icon={ListChecks}
-          value={of("skill", "required").length}
-          label="Required skills"
-        />
-        <StatTile icon={Star} value={of("skill", "preferred").length} label="Preferred skills" />
-        <StatTile
-          icon={CalendarDays}
-          value={years > 0 ? `${years} ${years === 1 ? "year" : "years"}` : "None"}
-          label="Experience asked for"
-        />
-        <StatTile icon={Users} value={job.applicants} label="People who applied" />
-      </StatTiles>
       <div className="grid items-start gap-4 lg:grid-cols-[5fr_4fr] compact:gap-3">
         <div className="sheet min-w-0 space-y-7 p-5 sm:p-7 compact:px-4.5 compact:py-4">
           <div className="-mt-1 flex flex-wrap items-center justify-between gap-3">
@@ -214,15 +192,51 @@ function Outdated({ id }: { id: string }) {
   );
 }
 
-function DeleteJob({ job }: { job: Job }) {
+/** What is seldom needed, so that it does not stand next to the everyday buttons. */
+function MoreActions({ job, onClose }: { job: Job; onClose: () => void }) {
   const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const row = "tap flex w-full items-center gap-3 rounded-xl px-2.5";
   return (
-    <>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        Delete
-      </Button>
-      {open && <DeleteDialog job={job} onClose={() => setOpen(false)} />}
-    </>
+    // On a phone it stands at the right edge, so that the menu has room to open.
+    <div className="max-sm:ml-auto">
+      <Dropdown
+        open={open}
+        onChange={setOpen}
+        label="More actions"
+        look="rimmed bg-field border-button-line hover:border-leaf hover:text-link tap inline-flex items-center rounded-xl border px-2.5 transition-colors"
+        width="w-48"
+        button={<Ellipsis aria-hidden className="size-5" />}
+      >
+        <div>
+          {job.status === "open" && (
+            <button
+              type="button"
+              className={`hover:bg-panel ${row}`}
+              onClick={() => {
+                setOpen(false);
+                onClose();
+              }}
+            >
+              <Archive aria-hidden className="size-4.5" />
+              Close job
+            </button>
+          )}
+          <button
+            type="button"
+            className={`hover:bg-danger/10 text-danger ${row}`}
+            onClick={() => {
+              setOpen(false);
+              setDeleting(true);
+            }}
+          >
+            <Trash2 aria-hidden className="size-4.5" />
+            Delete
+          </button>
+        </div>
+      </Dropdown>
+      {deleting && <DeleteDialog job={job} onClose={() => setDeleting(false)} />}
+    </div>
   );
 }
 
