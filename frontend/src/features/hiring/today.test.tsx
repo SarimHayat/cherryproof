@@ -19,6 +19,7 @@ const person = (name: string, changes: Partial<AgendaPerson> = {}): AgendaPerson
   match_id: null,
   score: null,
   stage: "shortlisted",
+  shortlisted_at: at(-9),
   since: at(-9),
   last_activity: at(-9),
   interview_at: null,

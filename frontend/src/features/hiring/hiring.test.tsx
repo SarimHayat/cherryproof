@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failure, fakeApi, session } from "@/test/fakeApi";
 import { open } from "@/test/open";
 import type { HiringDetail, HiringEntry, HiringPerson } from "./api";
-import { daysSince, fieldValue, shortMoment, stageBefore, waitingDays } from "./stages";
+import { daysSince, fieldValue, hiredAfter, shortMoment, stageBefore, waitingDays } from "./stages";
 
 const ago = (days: number) => {
   const day = new Date();
@@ -28,6 +28,7 @@ const priya: HiringPerson = {
   match_id: "m1",
   score: 0.77,
   stage: "shortlisted",
+  shortlisted_at: ago(1),
   since: ago(1),
   last_activity: ago(1),
   interview_at: null,
@@ -48,7 +49,6 @@ const contact = {
   email: "priya@example.com",
   phone: "+1 (202) 555-0142",
   resume_id: "r1",
-  shortlisted_at: ago(1),
 };
 
 /** A server that remembers what it was told, like the real one. */
@@ -70,7 +70,10 @@ function server(people: HiringPerson[] = [priya, omar], extra = {}) {
         (init: RequestInit) => {
           const change = JSON.parse(init.body as string);
           Object.assign(find(id), change);
-          if (change.stage) add(id, { stage: change.stage });
+          if (change.stage) {
+            find(id).since = ago(0);
+            add(id, { stage: change.stage });
+          }
           return new Response(null, { status: 204 });
         },
       ],
@@ -124,6 +127,16 @@ describe("dates on the board", () => {
     expect(waitingDays({ ...old, stage: "interview" }, now)).toBe(6);
     const dated = { ...old, stage: "interview", interview_at: "2026-12-29T11:00:00" } as const;
     expect(waitingDays(dated, now)).toBeNull();
+  });
+
+  it("says how long it took to hire someone", () => {
+    const hired = (from: string, to: string) =>
+      hiredAfter({ ...priya, stage: "hired", shortlisted_at: from, since: to });
+    expect(hired("2026-12-01T15:00:00", "2026-12-24T09:00:00")).toBe("Hired 23 days after the shortlist");
+    expect(hired("2026-12-23T15:00:00", "2026-12-24T09:00:00")).toBe("Hired 1 day after the shortlist");
+    expect(hired("2026-12-24T08:00:00", "2026-12-24T09:00:00")).toBe("Hired on the day of the shortlist");
+    // Back on the shortlist after they were hired: the dates do not belong together.
+    expect(hired("2026-12-24T09:00:00", "2026-12-01T09:00:00")).toMatch(/^Here /);
   });
 
   it("writes moments in the reader's own time", () => {
@@ -193,6 +206,25 @@ describe("the hiring board", () => {
     expect(await within(offer).findByRole("link", { name: "Priya Nair" })).toBeVisible();
     const sent = calls.filter((call) => call.endpoint.startsWith("PATCH"));
     expect(sent.map((call) => call.body)).toEqual([{ stage: "offer" }]);
+  });
+
+  it("marks who is hired, and draws it only for someone who was hired just now", async () => {
+    const nora: HiringPerson = {
+      ...omar,
+      candidate_name: "Nora Lind",
+      stage: "hired",
+      shortlisted_at: ago(33),
+      since: ago(2),
+    };
+    server([{ ...priya, shortlisted_at: ago(23) }, nora]);
+    open("/jobs/j1/hiring");
+    expect(await screen.findByText("Hired 31 days after the shortlist")).toBeVisible();
+    expect(document.querySelector(".pen")).toBeNull();
+    const card = screen.getByRole("link", { name: "Priya Nair" }).closest("li")!;
+    fireEvent.dragStart(card, { dataTransfer: carry });
+    fireEvent.drop(screen.getByRole("heading", { name: /^Hired/ }).closest("section")!);
+    expect(await screen.findByText("Hired 23 days after the shortlist")).toBeVisible();
+    expect(document.querySelectorAll(".pen")).toHaveLength(1);
   });
 
   it("puts someone back when the move was not saved, and says why", async () => {

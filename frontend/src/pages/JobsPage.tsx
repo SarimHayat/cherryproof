@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { ButtonLink } from "@/components/ButtonLink";
+import { EmptyPage, JobDrawing } from "@/components/EmptyPage";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Pages } from "@/components/Pages";
 import { type JobSummary, useJobs } from "@/features/jobs/api";
@@ -18,14 +19,18 @@ export function JobsPage() {
       <title>Jobs | Cherryproof</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Jobs</h1>
-        <ButtonLink to="/jobs/new">Add a job</ButtonLink>
+        {jobs.data?.total !== 0 && <ButtonLink to="/jobs/new">Add a job</ButtonLink>}
       </div>
       {jobs.isPending && <Loading what="jobs" rows={4} />}
       {jobs.isError && <LoadFailed error={jobs.error} onRetry={jobs.refetch} />}
       {jobs.data?.total === 0 && (
-        <p className="text-muted max-w-xl">
-          No jobs yet. Add one by pasting its description, and Cherryproof lists what it asks for.
-        </p>
+        <EmptyPage
+          title="Add your first job"
+          drawing={<JobDrawing />}
+          action={<ButtonLink to="/jobs/new">Add a job</ButtonLink>}
+        >
+          Paste its description, and Cherryproof lists what it asks for.
+        </EmptyPage>
       )}
       {jobs.data && jobs.data.total > 0 && (
         <>

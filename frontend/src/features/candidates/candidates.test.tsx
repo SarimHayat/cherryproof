@@ -144,7 +144,7 @@ describe("the profile", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("dialog", { name: "Delete Priya Nair?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete candidate" }));
-    expect(await screen.findByText(/No candidates yet/)).toBeVisible();
+    expect(await screen.findByText("Upload the first resumes")).toBeVisible();
     expect(router.state.location.pathname).toBe("/candidates");
   });
 });

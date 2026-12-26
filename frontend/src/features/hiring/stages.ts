@@ -60,6 +60,15 @@ export function hereSince(person: HiringPerson, now = new Date()): string {
   return days === 1 ? "Here since yesterday" : `Here for ${days} days`;
 }
 
+/** How long it took from the shortlist to the job. */
+export function hiredAfter(person: HiringPerson): string {
+  // Someone who left the shortlist and came back later has a date that says nothing about this.
+  if (Date.parse(person.shortlisted_at) > Date.parse(person.since)) return hereSince(person);
+  const days = daysSince(person.shortlisted_at, new Date(person.since));
+  if (days === 0) return "Hired on the day of the shortlist";
+  return `Hired ${days} ${days === 1 ? "day" : "days"} after the shortlist`;
+}
+
 /** Where someone was before they were not selected. */
 export function stageBefore({ entries }: HiringDetail): Stage {
   const moves = entries.flatMap(({ stage }) => stage ?? []);

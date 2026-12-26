@@ -113,3 +113,40 @@ it("lets a failed resume be retried or deleted", async () => {
   await user.click(within(dialog).getByRole("button", { name: "Delete resume" }));
   expect(await screen.findByText(/Uploaded resumes appear here/)).toBeVisible();
 });
+
+it("counts the files that are being read, and not the ones from before", async () => {
+  const names = ["a.pdf", "b.pdf", "c.pdf"];
+  const old = resume({ id: "old", original_filename: "old.pdf", status: "processed" });
+  let ready = 0;
+  let sent = false;
+  const files = () =>
+    names.map((name, n) =>
+      resume({
+        id: name,
+        original_filename: name,
+        status: n >= ready ? "processing" : name === "c.pdf" ? "failed" : "processed",
+        error_message: n < ready && name === "c.pdf" ? "This file is damaged." : null,
+      }),
+    );
+  fakeApi({
+    ...signedIn,
+    "GET /resumes": () => list(...(sent ? files() : []), old),
+    "POST /resumes": () => {
+      sent = true;
+      ready = 1; // one was ready before the list was asked for again
+      return Response.json(files().map((made) => ({ filename: made.original_filename, resume: made })));
+    },
+  });
+  const { user } = open("/resumes");
+  const field = await picker();
+  expect(await screen.findByText("old.pdf")).toBeVisible();
+  expect(screen.queryByText(/of \d+ read|All/)).not.toBeInTheDocument();
+  await user.upload(field, names.map(file));
+  expect(await screen.findByText("1 of 3 read")).toBeVisible();
+  expect(document.querySelector(".pen")).toBeNull();
+  ready = 3;
+  // The damaged one is finished, but it was not read.
+  const heard = await screen.findAllByText("2 of 3 read", {}, { timeout: 4000 });
+  expect(heard).toHaveLength(2); // on the page, and for screen readers
+  expect(document.querySelectorAll(".pen")).toHaveLength(1);
+});

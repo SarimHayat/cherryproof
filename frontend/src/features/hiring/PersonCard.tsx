@@ -1,20 +1,23 @@
 import { Link, type To } from "react-router";
-import { Avatar } from "@/components/Avatar";
 import { nameOf, percent } from "@/features/matching/format";
 import type { HiringPerson } from "./api";
+import { Face } from "./Face";
 import { Timing } from "./Timing";
 
 interface PersonCardProps {
   person: HiringPerson;
   to: To;
+  justHired?: boolean;
 }
 
 /** One person on the board: who they are, the newest note, and what they are waiting for. */
-export function PersonCard({ person, to }: PersonCardProps) {
+export function PersonCard({ person, to, justHired = false }: PersonCardProps) {
   return (
-    <article className="tile border-card-line hover:border-leaf/60 relative rounded-2xl border p-3 transition-colors">
+    <article
+      className={`tile relative rounded-2xl border p-3 transition-colors ${person.stage === "hired" ? "border-spark" : "border-card-line hover:border-leaf/60"}`}
+    >
       <div className="flex items-center gap-2.5">
-        <Avatar name={person.candidate_name} />
+        <Face person={person} justHired={justHired} />
         <div className="min-w-0 grow">
           <h3>
             <Link

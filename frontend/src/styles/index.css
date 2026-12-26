@@ -221,6 +221,62 @@
   }
 }
 
+/*
+  Small moments that answer something a person just did. They are short, they never hold anything
+  up, and without motion everything is simply there. The check mark of the logo is drawn by "pen";
+  the cherry under it grows first. A moment only plays for what happened on this page just now.
+*/
+@utility pen {
+  stroke-dasharray: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pen 420ms var(--wait, 0ms) cubic-bezier(0.5, 0, 0.15, 1) backwards;
+  }
+}
+@keyframes pen {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@utility grow-in {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: grow-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@keyframes grow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+/* One of several people who arrive one after the other. --i is their place in the row. */
+@utility land {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: land 300ms calc(420ms + 55ms * var(--i, 0)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+/* One bar of the dial, which fills after the bars before it. */
+@utility tick-on {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: tick-on 140ms calc(24ms * var(--i, 0)) linear backwards;
+  }
+}
+@keyframes tick-on {
+  from {
+    fill: var(--color-bar);
+  }
+}
+
 /* A panel that comes from the right side of the screen. */
 @utility slide-in {
   @media (prefers-reduced-motion: no-preference) {

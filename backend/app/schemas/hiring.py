@@ -17,6 +17,7 @@ class HiringPerson(BaseModel):
     match_id: uuid.UUID | None = Field(description="Empty when there is no score for this job")
     score: float | None = Field(description="Relevance to the job description, from 0 to 1")
     stage: HiringStage
+    shortlisted_at: datetime
     since: datetime = Field(description="When they came to this stage")
     last_activity: datetime = Field(description="The newest note or move")
     interview_at: datetime | None
@@ -58,7 +59,6 @@ class HiringDetail(HiringPerson):
     email: str | None
     phone: str | None
     resume_id: uuid.UUID | None = Field(description="The newest resume")
-    shortlisted_at: datetime
     entries: list[HiringEntryResponse] = Field(description="Newest first")
 
 

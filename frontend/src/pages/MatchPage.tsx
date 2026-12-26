@@ -119,7 +119,7 @@ function Total({ match }: { match: MatchDetail }) {
       <div>
         <h2 className="text-lg font-semibold">Relevance to this job</h2>
         <div className="my-5">
-          <Gauge share={match.score}>
+          <Gauge key={match.id} share={match.score} fills>
             <p className="text-4xl font-medium tracking-tight">{percent(match.score)}</p>
           </Gauge>
         </div>

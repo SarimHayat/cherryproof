@@ -72,6 +72,7 @@ def _person(row: Row[Any] | tuple[Any, ...], note: HiringEntry | None) -> Hiring
         match_id=match.id if match else None,
         score=match.final_score if match else None,
         stage=progress.stage if progress else HiringStage.SHORTLISTED,
+        shortlisted_at=shortlisted_at,
         since=since,
         last_activity=max(since, note.created_at) if note else since,
         interview_at=progress.interview_at if progress else None,
@@ -150,7 +151,7 @@ def detail(db: Session, job: Job, candidate_id: uuid.UUID) -> HiringDetail | Non
     row = db.execute(shortlisted(job).where(Candidate.id == candidate_id)).one_or_none()
     if row is None:
         return None
-    candidate, shortlisted_at, *_ = row
+    candidate = row[0]
     entries = db.scalars(
         select(HiringEntry)
         .where(HiringEntry.job_id == job.id, HiringEntry.candidate_id == candidate_id)
@@ -167,7 +168,6 @@ def detail(db: Session, job: Job, candidate_id: uuid.UUID) -> HiringDetail | Non
             .order_by(Resume.created_at.desc(), Resume.id)
             .limit(1)
         ),
-        shortlisted_at=shortlisted_at,
         entries=[HiringEntryResponse.model_validate(entry) for entry in entries],
     )
 

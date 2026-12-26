@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 | Phase | Status |
 |---|---|
@@ -160,7 +160,8 @@ Last updated: 2026-12-25
 - The Assistant page has a new layout. It starts with "What do you want to know?", the question field and four questions made from the recruiter's own skills and jobs. After that it is a chat: the field stays at the bottom, answers are low rows with a bar where there is a percentage, and up to three questions that fit the last answer are ready to press. The top menu has a button for light and dark next to the search (on a phone it is in the opened menu), and Settings moved into the account menu. Every suggested question was pressed in Chrome with invented people and got an answer. Looked at from 390 to 1536 pixels wide, in light and dark.
 - A new dark mode, chosen from pictures next to light mode: the same leaf green, marigold and slanted stripes on a warm, nearly black page, with a green light behind the menu and cards that are lighter than the page instead of outlined. The green is brighter for words, bars and the logo than for buttons, so that everything can be read. Light mode was compared picture by picture before and after on 21 pages, at 1440 and 390 pixels wide, and is exactly the same. In the dark, those pages were looked at in both widths, with a menu, a panel and a dialog open. The contrast check found no text under 4.5 to 1. People who ask their device for more contrast get stronger edges.
 - Less on each page, chosen from pictures before and after: things that were said twice are gone. The dashboard no longer repeats two charts from the analytics page or the person with the highest score, and is 45% shorter at 1536 by 700 pixels. The job, profile and analytics pages lost their rows of number boxes. Resume and job lines stand under a detail only while it still has to be checked, and always under skills. Shared words are hidden while they count for nothing, long lists of meanings are folded, and closing or deleting a job is in a small menu. The built pages were compared with the chosen pictures pixel by pixel, and looked at in Chrome with invented people at 390 and 1440 pixels wide, partly in dark.
-- 1,274 automated tests in the project: 370 backend, 219 frontend and 685 NLP.
+- Six small moments, chosen from a page where they could be tried, that answer something that really happened. The last decision of a review shows the cherry, the counts and the people on the shortlist. Shortlist draws the check mark of the logo. An upload of several files counts how many are read. Someone who is hired gets a gold edge and the days since the shortlist. The half-circle on the score page fills up. Empty pages have a drawing and one button. All of them stay still for people who turned animations off. The person you decide about on the To review list now stays open; before, the next person could take their place at once. Used in a browser with invented people at laptop width in light and phone width in dark.
+- 1,281 automated tests in the project: 371 backend, 225 frontend and 685 NLP.
 
 ## Outstanding
 

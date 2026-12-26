@@ -1,6 +1,6 @@
 import { CalendarDays, Clock } from "lucide-react";
 import type { HiringPerson } from "./api";
-import { hereSince, interviewTime, isOver, waitingDays } from "./stages";
+import { hereSince, hiredAfter, interviewTime, isOver, waitingDays } from "./stages";
 
 const PILL =
   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap";
@@ -19,6 +19,9 @@ export function Timing({ person }: { person: HiringPerson }) {
         </span>
       </p>
     );
+  }
+  if (person.stage === "hired") {
+    return <p className="text-[0.8125rem] font-medium">{hiredAfter(person)}</p>;
   }
   const waiting = waitingDays(person);
   if (waiting) {

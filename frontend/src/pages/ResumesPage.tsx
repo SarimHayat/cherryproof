@@ -1,7 +1,8 @@
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
-import { useState } from "react";
+import { CircleAlert, LoaderCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
+import { announce } from "@/components/Announcer";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LoadFailed, Loading } from "@/components/Loading";
@@ -15,6 +16,7 @@ import {
   useUpload,
 } from "@/features/resumes/api";
 import { DropZone } from "@/features/resumes/DropZone";
+import { useBatch } from "@/features/resumes/useBatch";
 
 export function ResumesPage() {
   const upload = useUpload();
@@ -51,13 +53,14 @@ export function ResumesPage() {
             </div>
           )}
         </div>
-        <ResumeTable />
+        <ResumeTable uploaded={upload.data?.flatMap(({ resume }) => resume?.id ?? []) ?? []} />
       </div>
     </>
   );
 }
 
-function ResumeTable() {
+/** `uploaded` are the files that were just sent. */
+function ResumeTable({ uploaded }: { uploaded: string[] }) {
   const resumes = useResumes();
   if (resumes.isPending) return <Loading what="your uploads" rows={6} />;
   if (resumes.isError) return <LoadFailed error={resumes.error} onRetry={resumes.refetch} />;
@@ -67,9 +70,7 @@ function ResumeTable() {
   }
   return (
     <section aria-labelledby="uploads" className="sheet overflow-hidden">
-      <h2 id="uploads" className="px-5 pt-5 pb-2 text-lg font-semibold">
-        Your uploads
-      </h2>
+      <Uploads items={items} uploaded={uploaded} />
       <ul className="divide-line divide-y">
         {items.map((resume) => (
           <ResumeRow key={resume.id} resume={resume} />
@@ -81,6 +82,35 @@ function ResumeTable() {
         </p>
       )}
     </section>
+  );
+}
+
+function Uploads({ items, uploaded }: { items: Resume[]; uploaded: string[] }) {
+  const batch = useBatch(items, uploaded);
+  const result = batch?.done ? batch.words : "";
+  useEffect(() => {
+    if (result) announce(result);
+  }, [result]);
+  return (
+    <div className="px-5 pt-5 pb-2">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="uploads" className="text-lg font-semibold">
+          Your uploads
+        </h2>
+        {batch && <p className="text-muted text-sm tabular-nums">{batch.words}</p>}
+      </div>
+      {batch && (
+        <div
+          aria-hidden
+          className={`bg-raised mt-3 h-2 overflow-hidden rounded-full transition-opacity duration-300 ${batch.done ? "opacity-0" : ""}`}
+        >
+          <div
+            className="hatched bg-leaf h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none forced-colors:bg-[Highlight]"
+            style={{ width: `${100 * batch.share}%` }}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -143,13 +173,35 @@ function ResumeRow({ resume }: { resume: Resume }) {
 }
 
 function Status({ resume }: { resume: Resume }) {
-  if (isWaiting(resume)) {
+  const waiting = isWaiting(resume);
+  const [waited, setWaited] = useState(waiting);
+  if (waiting && !waited) setWaited(true);
+  if (waiting) {
     return <LoaderCircle aria-hidden className="text-link size-5 motion-safe:animate-spin" />;
   }
   if (resume.status === "processed") {
-    return <CircleCheck aria-hidden className="text-found size-5" />;
+    return <Tick draw={waited} />;
   }
   return <CircleAlert aria-hidden className="text-danger size-5" />;
+}
+
+/** Is drawn when a file that was being read is ready. */
+function Tick({ draw }: { draw: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="text-found size-5"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" pathLength={1} className={draw ? "pen" : undefined} />
+    </svg>
+  );
 }
 
 /** The green tick already shows it, so the word is only there for a screen reader. */

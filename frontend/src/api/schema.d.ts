@@ -895,6 +895,11 @@ export interface components {
             score: number | null;
             stage: components["schemas"]["HiringStage"];
             /**
+             * Shortlisted At
+             * Format: date-time
+             */
+            shortlisted_at: string;
+            /**
              * Since
              * Format: date-time
              * @description When they came to this stage
@@ -1496,6 +1501,11 @@ export interface components {
             score: number | null;
             stage: components["schemas"]["HiringStage"];
             /**
+             * Shortlisted At
+             * Format: date-time
+             */
+            shortlisted_at: string;
+            /**
              * Since
              * Format: date-time
              * @description When they came to this stage
@@ -1520,11 +1530,6 @@ export interface components {
              * @description The newest resume
              */
             resume_id: string | null;
-            /**
-             * Shortlisted At
-             * Format: date-time
-             */
-            shortlisted_at: string;
             /**
              * Entries
              * @description Newest first
@@ -1576,6 +1581,11 @@ export interface components {
              */
             score: number | null;
             stage: components["schemas"]["HiringStage"];
+            /**
+             * Shortlisted At
+             * Format: date-time
+             */
+            shortlisted_at: string;
             /**
              * Since
              * Format: date-time

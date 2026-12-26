@@ -311,6 +311,51 @@ describe("the ranking", () => {
     );
   });
 
+  it("draws the check mark for someone who was just shortlisted, and ends the review", async () => {
+    let decision: Decision | null = null;
+    const decided = { ...priya, id: "m1" };
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": (_init, query) => {
+        const items = query.get("decision") === (decision ?? "none") ? [{ ...decided, decision }] : [];
+        const decisions = { ...nobody.decisions, [decision ?? "none"]: 1 };
+        return list({ items, total: items.length, decisions })();
+      },
+      "GET /matches/m1": () => Response.json({ ...detail, decision }),
+      "PUT /jobs/j1/decisions/c1": (init) => {
+        decision = JSON.parse(init.body as string).decision;
+        return new Response(null, { status: 204 });
+      },
+    });
+    const { user } = open("/jobs/j1/matches?list=none");
+    const button = await screen.findByRole("button", { name: "Shortlist" });
+    expect(button.querySelector("svg")).toBeNull();
+    await user.click(button);
+    expect(await screen.findByText("Everyone is reviewed")).toBeVisible();
+    expect(button.querySelector(".pen")).not.toBeNull();
+    const faces = within(screen.getByRole("list", { name: "Shortlisted" }));
+    expect((await faces.findByText("Priya Nair")).closest("li")).toHaveClass("land");
+  });
+
+  it("shows an earlier decision without drawing it", async () => {
+    fakeApi({ ...shown, "GET /matches/m1": () => Response.json({ ...detail, decision: "shortlist" }) });
+    open("/matches/m1");
+    const button = await screen.findByRole("button", { name: "Shortlist" });
+    expect(button.querySelector("svg")).not.toBeNull();
+    expect(button.querySelector(".pen")).toBeNull();
+  });
+
+  it("fills the dial on the score page, and not in the ranking", async () => {
+    fakeApi(shown);
+    open("/matches/m1");
+    await screen.findByRole("table");
+    expect(document.querySelectorAll(".tick-on")).toHaveLength(14); // 66% of 21
+    cleanup();
+    open("/jobs/j1/matches");
+    await screen.findByRole("heading", { name: "Where the score comes from" });
+    expect(document.querySelector(".tick-on")).toBeNull();
+  });
+
   it("says when someone leaves the hiring board, and can undo it", async () => {
     let decision: Decision | null = "shortlist";
     fakeApi({
@@ -527,10 +572,20 @@ describe("the ranking", () => {
 
   it("says when everyone is reviewed, and leads to the hiring board", async () => {
     const decisions = { none: 0, shortlist: 3, maybe: 0, no: 5 };
-    fakeApi({ ...shown, "GET /jobs/j1/matches": list({ items: [], total: 0, decisions }) });
+    fakeApi({
+      ...shown,
+      "GET /jobs/j1/matches": (_init, query) =>
+        query.get("decision") === "shortlist"
+          ? list({ items: [priya], total: 3, decisions })()
+          : list({ items: [], total: 0, decisions })(),
+    });
     open("/jobs/j1/matches?list=none");
-    expect(await screen.findByText(/Everyone is reviewed:/)).toBeVisible();
-    expect(screen.getByText(/3 shortlisted, 5 no\./)).toBeVisible();
+    expect(await screen.findByText("Everyone is reviewed")).toBeVisible();
+    expect(screen.getByText("3 shortlisted, 5 no")).toBeVisible();
+    const faces = within(screen.getByRole("list", { name: "Shortlisted" }));
+    expect(await faces.findByText("Priya Nair")).toBeInTheDocument();
+    // They were finished on an earlier visit, so nothing is drawn.
+    expect(document.querySelector(".pen, .land")).toBeNull();
     expect(screen.getByRole("link", { name: "Open the hiring board" })).toHaveAttribute(
       "href",
       "/jobs/j1/hiring",

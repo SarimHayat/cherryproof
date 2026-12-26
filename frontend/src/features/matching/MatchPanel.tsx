@@ -15,7 +15,7 @@ interface MatchPanelProps {
   /** Whether the keyboard decides and goes to the next person, and how to turn that on or off. */
   keys: boolean;
   onKeys: (on: boolean) => void;
-  onDecided: () => void;
+  onDecide: () => void;
 }
 
 /** One person next to the ranking: what the job asks for, what their resume says, your decision. */
@@ -34,7 +34,7 @@ interface PersonProps extends Omit<MatchPanelProps, "id"> {
  * The name and the decision stay in view while the rest scrolls between or below them: under the
  * name on a wide screen, at the bottom of the screen on a phone.
  */
-function Person({ match, job, keys, onKeys, onDecided }: PersonProps) {
+function Person({ match, job, keys, onKeys, onDecide }: PersonProps) {
   const name = nameOf(match);
   return (
     <article className="settle sheet flex flex-col lg:min-h-0">
@@ -57,7 +57,7 @@ function Person({ match, job, keys, onKeys, onDecided }: PersonProps) {
           name={name}
           decision={match.decision}
           keys={keys}
-          onDecided={onDecided}
+          onDecide={onDecide}
         />
         <p className="text-muted mt-2 text-sm max-lg:hidden pointer-coarse:hidden">
           {keys ? "Keys: S, M or N to decide, ← → for the next person. " : "Keys are off. "}

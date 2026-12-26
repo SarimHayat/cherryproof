@@ -29,6 +29,7 @@ import { DecisionTag } from "@/features/matching/Decision";
 import { DecideTogether } from "@/features/matching/DecideTogether";
 import { DECISIONS, nameOf, percent } from "@/features/matching/format";
 import { useKeysSetting } from "@/features/matching/keys";
+import { Finished } from "@/features/matching/Finished";
 import { MatchPanel } from "@/features/matching/MatchPanel";
 import { Meter } from "@/features/matching/Meter";
 import { Pips } from "@/features/matching/Pips";
@@ -105,6 +106,12 @@ function Matches({ job }: { job: Job }) {
 
   const { data } = matches;
   const everyone = data ? Object.values(data.decisions).reduce((sum, count) => sum + count) : 0;
+  // The list where someone was still waiting for a decision since this page was opened.
+  const group = filters.applicantsOnly ? "applicants" : "everyone";
+  const [hadWork, setHadWork] = useState("");
+  if (data && !matches.isPlaceholderData && data.decisions.none > 0 && hadWork !== group) {
+    setHadWork(group);
+  }
   const allReviewed = everyone > 0 && filters.decision === "none" && !filters.text;
   return (
     <div
@@ -194,17 +201,12 @@ function Matches({ job }: { job: Job }) {
                   />
                 )}
                 {data.total === 0 && allReviewed && (
-                  <div className="border-line order-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-4 border-t px-5 py-8">
-                    <p role="status">
-                      <span className="font-semibold">
-                        Everyone {filters.applicantsOnly ? "who applied " : ""}is reviewed:
-                      </span>{" "}
-                      {inWords(data.decisions)}.
-                    </p>
-                    {data.decisions.shortlist > 0 && (
-                      <ButtonLink to={`/jobs/${job.id}/hiring`}>Open the hiring board</ButtonLink>
-                    )}
-                  </div>
+                  <Finished
+                    jobId={job.id}
+                    decisions={data.decisions}
+                    applicantsOnly={filters.applicantsOnly}
+                    justNow={hadWork === group}
+                  />
                 )}
                 {data.total === 0 && !allReviewed && (
                   <p role="status" className="text-muted border-line order-3 border-t px-5 py-8">
@@ -274,7 +276,7 @@ function Matches({ job }: { job: Job }) {
             keys={keys}
             onKeys={setKeys}
             // A decision can move someone to another list. They stay open until you choose another.
-            onDecided={() =>
+            onDecide={() =>
               setAddress(changed({ person: shown }), { replace: true, preventScrollReset: true })
             }
           />
@@ -287,19 +289,6 @@ function Matches({ job }: { job: Job }) {
 /** Room for the picture and the first people. On a lower screen the whole left side scrolls. */
 function leastHeight(people: number): string | undefined {
   return people > 1 ? `${9 + 3.25 * Math.min(people, 3)}rem` : undefined;
-}
-
-/** Such as "3 shortlisted, 4 maybe, 5 no". */
-function inWords(decisions: MatchList["decisions"]): string {
-  const parts = [
-    [decisions.shortlist, "shortlisted"],
-    [decisions.maybe, "maybe"],
-    [decisions.no, "no"],
-  ] as const;
-  return parts
-    .filter(([count]) => count > 0)
-    .map(([count, word]) => `${count} ${word}`)
-    .join(", ");
 }
 
 function SearchBox({ text, onSearch }: { text: string; onSearch: (text: string) => void }) {

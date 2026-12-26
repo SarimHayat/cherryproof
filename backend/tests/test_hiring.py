@@ -163,6 +163,14 @@ def test_the_last_activity_is_the_newest_note_or_move(client, db, ana, job, priy
     assert person["last_activity"] == note["created_at"]
 
 
+def test_the_board_knows_when_someone_came_on_the_shortlist(client, ana, job, priya):
+    [person] = board(client, ana, job)
+    assert person["shortlisted_at"] == person["since"]
+    change(client, ana, job, priya, stage="hired")
+    [hired] = board(client, ana, job)
+    assert hired["shortlisted_at"] == person["shortlisted_at"] < hired["since"]
+
+
 def test_contact_details_and_the_resume_are_at_hand(client, ana, job, priya):
     person = one(client, ana, job, priya)
     assert (person["email"], person["phone"]) == (priya["email"], priya["phone"])

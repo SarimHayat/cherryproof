@@ -1,15 +1,17 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 const TICKS = 21;
 
 interface GaugeProps {
   share: number;
+  /** The bars fill one after the other when it appears. Not where it changes with every click. */
+  fills?: boolean;
   children: ReactNode;
   className?: string;
 }
 
 /** Half a clock of short bars, filled as far as the share. The number is written in the middle. */
-export function Gauge({ share, children, className = "" }: GaugeProps) {
+export function Gauge({ share, fills = false, children, className = "" }: GaugeProps) {
   const filled = Math.round(Math.max(0, Math.min(1, share)) * TICKS);
   return (
     <div className={`relative mx-auto w-full max-w-60 ${className}`}>
@@ -23,9 +25,10 @@ export function Gauge({ share, children, className = "" }: GaugeProps) {
             height="9"
             rx="3.5"
             transform={`rotate(${(180 / (TICKS - 1)) * tick} 100 100.5)`}
+            style={{ "--i": tick } as CSSProperties}
             className={
               tick < filled
-                ? "fill-leaf forced-colors:fill-[Highlight]"
+                ? `fill-leaf forced-colors:fill-[Highlight] ${fills ? "tick-on" : ""}`
                 : "fill-bar forced-colors:fill-[GrayText]"
             }
           />

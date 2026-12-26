@@ -4,6 +4,7 @@ import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Checkbox } from "@/components/Checkbox";
+import { EmptyPage, PeopleDrawing } from "@/components/EmptyPage";
 import { LoadFailed, Loading } from "@/components/Loading";
 import { Pages } from "@/components/Pages";
 import { type CandidateSummary, useCandidates } from "@/features/candidates/api";
@@ -25,6 +26,7 @@ export function CandidatesPage() {
   const searching = Boolean(location.state?.search);
   const filtered = toQuery(filters) !== "";
   const { data } = candidates;
+  const nobody = data?.total === 0 && !filtered;
 
   function show(next: Filters, nextPage = 0) {
     const changed = toAddress(next);
@@ -37,7 +39,7 @@ export function CandidatesPage() {
       <title>Candidates | Cherryproof</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Candidates</h1>
-        <ButtonLink to="/resumes">Upload resumes</ButtonLink>
+        {!nobody && <ButtonLink to="/resumes">Upload resumes</ButtonLink>}
       </div>
       {(filtered || (data && data.total > 0)) && (
         // The key puts the right words in the search field after "back" or "Clear filters".
@@ -50,10 +52,14 @@ export function CandidatesPage() {
       )}
       {candidates.isPending && <Loading what="candidates" rows={8} />}
       {candidates.isError && <LoadFailed error={candidates.error} onRetry={candidates.refetch} />}
-      {data?.total === 0 && !filtered && (
-        <p className="text-muted max-w-xl">
-          No candidates yet. Upload resumes, and each one that can be read becomes a candidate.
-        </p>
+      {nobody && (
+        <EmptyPage
+          title="Upload the first resumes"
+          drawing={<PeopleDrawing />}
+          action={<ButtonLink to="/resumes">Upload resumes</ButtonLink>}
+        >
+          Each one that can be read becomes a candidate.
+        </EmptyPage>
       )}
       {data && filtered && (
         <div className="flex flex-wrap items-center justify-between gap-3">

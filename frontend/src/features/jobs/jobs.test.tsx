@@ -59,7 +59,7 @@ describe("the job list", () => {
   it("says what to do when it is empty", async () => {
     fakeApi({ ...signedIn, "GET /jobs": emptyList });
     open("/jobs");
-    expect(await screen.findByText(/No jobs yet/)).toBeVisible();
+    expect(await screen.findByText("Add your first job")).toBeVisible();
     expect(screen.getByRole("link", { name: "Add a job" })).toHaveAttribute("href", "/jobs/new");
   });
 
@@ -221,7 +221,7 @@ describe("reviewing a job", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("dialog", { name: "Delete Data Analyst?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete job" }));
-    expect(await screen.findByText(/No jobs yet/)).toBeVisible();
+    expect(await screen.findByText("Add your first job")).toBeVisible();
   });
 
   it("says what is lost with a job, and offers to close it instead", async () => {
@@ -316,7 +316,7 @@ describe("editing requirements", () => {
     expect(screen.getByLabelText("Required skills")).toHaveValue("SQL\nExcel");
     await user.click(screen.getByRole("link", { name: "Jobs" }));
     await user.click((await ask()).getByRole("button", { name: "Leave without saving" }));
-    expect(await screen.findByText(/No jobs yet/)).toBeVisible();
+    expect(await screen.findByText("Add your first job")).toBeVisible();
     expect(router.state.location.pathname).toBe("/jobs");
   });
 

@@ -4,6 +4,7 @@ import { Alert } from "@/components/Alert";
 import { announce } from "@/components/Announcer";
 import { Button } from "@/components/Button";
 import { ButtonLink } from "@/components/ButtonLink";
+import { BoardDrawing, EmptyPage } from "@/components/EmptyPage";
 import { LeaveGuard } from "@/components/LeaveGuard";
 import { ListTabs } from "@/components/ListTabs";
 import { LoadFailed, Loading } from "@/components/Loading";
@@ -132,13 +133,13 @@ function Hiring({ job }: { job: Job }) {
 
 function Nobody({ job }: { job: Job }) {
   return (
-    <section className="sheet max-w-xl p-6">
-      <h2 className="text-lg font-semibold">Nobody is on the shortlist yet</h2>
-      <p className="text-muted mt-1 mb-5">
-        Press Shortlist next to someone in the ranking, and they appear here.
-      </p>
-      <ButtonLink to={`/jobs/${job.id}/matches`}>Open the ranking</ButtonLink>
-    </section>
+    <EmptyPage
+      title="Nobody is on the shortlist yet"
+      drawing={<BoardDrawing />}
+      action={<ButtonLink to={`/jobs/${job.id}/matches`}>Open the ranking</ButtonLink>}
+    >
+      Press Shortlist next to someone in the ranking, and they appear here.
+    </EmptyPage>
   );
 }
 
@@ -153,6 +154,10 @@ function Board({ people, to, onMove }: BoardProps) {
   const [address] = useSearchParams();
   const [dragged, setDragged] = useState<HiringPerson>();
   const [over, setOver] = useState<Column>();
+  // Who was hired before is no news. Anyone who joins them while this is open is.
+  const [hiredBefore] = useState(() =>
+    people.filter(({ stage }) => stage === "hired").map(({ candidate_id }) => candidate_id),
+  );
   const inColumn = (column: Column) => people.filter((person) => person.stage === column);
   const asked = COLUMNS.find((column) => column === address.get("stage"));
   const shown = asked ?? COLUMNS.find((column) => inColumn(column).length > 0) ?? COLUMNS[0];
@@ -224,7 +229,11 @@ function Board({ people, to, onMove }: BoardProps) {
                   }}
                   className={`min-w-0 ${dragged?.candidate_id === person.candidate_id ? "opacity-50" : ""}`}
                 >
-                  <PersonCard person={person} to={to(person)} />
+                  <PersonCard
+                    person={person}
+                    to={to(person)}
+                    justHired={!hiredBefore.includes(person.candidate_id)}
+                  />
                 </li>
               ))}
             </ul>

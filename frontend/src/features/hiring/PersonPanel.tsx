@@ -3,7 +3,6 @@ import { type FormEvent, type MouseEvent, type ReactNode, useId, useRef, useStat
 import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
 import { announce } from "@/components/Announcer";
-import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LoadFailed, Loading } from "@/components/Loading";
@@ -20,6 +19,7 @@ import {
   useDeleteNote,
   useHiringPerson,
 } from "./api";
+import { Face } from "./Face";
 import { COLUMNS, fieldValue, longMoment, stageBefore, STAGES } from "./stages";
 
 interface PersonPanelProps {
@@ -53,9 +53,10 @@ export function PersonPanel({ job, candidateId, draft, onDraft }: PersonPanelPro
 }
 
 function Header({ person }: { person: HiringDetail }) {
+  const [before] = useState(person.stage);
   return (
     <div className="flex items-center gap-3.5 pr-14">
-      <Avatar name={person.candidate_name} size="large" />
+      <Face person={person} large justHired={before !== "hired"} />
       <div className="min-w-0">
         <h2 className="text-xl leading-tight font-semibold tracking-tight wrap-anywhere">
           <Link to={`/candidates/${person.candidate_id}`} className="hover:text-link">

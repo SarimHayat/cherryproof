@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Alert } from "@/components/Alert";
 import { announce } from "@/components/Announcer";
 import { Button } from "@/components/Button";
+import { CherryCheck } from "@/components/Cherry";
 import { Tag } from "@/components/Tag";
 import { useKeys } from "@/components/useKeys";
 import { type Decision, useDecide } from "./api";
@@ -16,7 +17,7 @@ export function DecisionTag({ decision }: { decision: Decision | null }) {
 const CHOICES = Object.keys(DECISIONS) as Decision[];
 const KEYS: Record<Decision, string> = { shortlist: "s", maybe: "m", no: "n" };
 
-const pressed = {
+const looks = {
   shortlist: "aria-pressed:bg-action aria-pressed:text-on-action",
   maybe: "aria-pressed:bg-spark aria-pressed:text-on-spark",
   no: "aria-pressed:bg-ink aria-pressed:text-canvas",
@@ -34,26 +35,29 @@ interface DecisionButtonsProps {
   decision: Decision | null;
   /** The letters S, M and N decide too, wherever the focus is on the page. */
   keys?: boolean;
-  onDecided?: () => void;
+  /** Called when a choice is made, before it is saved. */
+  onDecide?: () => void;
 }
 
 /** Only a person decides. Pressing the chosen button again takes the decision back. */
 export function DecisionButtons(props: DecisionButtonsProps) {
-  const { jobId, candidateId, name, decision, keys = false, onDecided } = props;
+  const { jobId, candidateId, name, decision, keys = false, onDecide } = props;
   const decide = useDecide(jobId, candidateId);
   const [leftBoard, setLeftBoard] = useState(false);
+  const [justChosen, setJustChosen] = useState(false);
   const group = useRef<HTMLDivElement>(null);
   const chosen = decide.isPending ? decide.variables : decision;
 
   function save(next: Decision | null) {
     // Not "disabled" while saving, because that would take the focus away from the button.
     if (decide.isPending) return;
+    setJustChosen(next === "shortlist");
+    onDecide?.();
     const leaves = decision === "shortlist" && next !== "shortlist";
     decide.mutate(next, {
       onSuccess: () => {
         setLeftBoard(leaves);
         announce(inWords(next, name) + (leaves ? ". They left the hiring board." : ""));
-        onDecided?.();
       },
     });
   }
@@ -80,9 +84,19 @@ export function DecisionButtons(props: DecisionButtonsProps) {
             aria-disabled={decide.isPending || undefined}
             aria-keyshortcuts={keys ? KEYS[choice].toUpperCase() : undefined}
             onClick={() => save(chosen === choice ? null : choice)}
-            className={`tap bg-canvas not-aria-pressed:hover:text-link rounded-lg font-semibold shadow-xs transition-[background-color,color,transform] active:scale-[0.98] ${pressed[choice]}`}
+            className={`tap bg-canvas not-aria-pressed:hover:text-link rounded-lg font-semibold shadow-xs transition-[background-color,color,transform] active:scale-[0.98] ${looks[choice]}`}
           >
-            {DECISIONS[choice]}
+            {choice === "shortlist" && chosen === choice ? (
+              <span className="relative inline-block max-sm:translate-x-2">
+                <CherryCheck
+                  draw={justChosen}
+                  className="absolute top-1/2 right-full mr-1.5 h-4 -translate-y-1/2 max-sm:mr-1 max-sm:h-3.5"
+                />
+                {DECISIONS[choice]}
+              </span>
+            ) : (
+              DECISIONS[choice]
+            )}
           </button>
         ))}
       </div>
